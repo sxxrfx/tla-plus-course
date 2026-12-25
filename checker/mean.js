@@ -89,7 +89,7 @@ const NATURALS = {
 const INTEGERS = { ...NATURALS, Int: lib(0, () => V.Int), '-.': lib(1, a => inRange(-needNumber(a))) }
 const textOr = (v, text, other) => typeof v === 'string' ? text(v) : other(needRow(v))
 const SEQUENCES = {
-  Seq: lib(1, s => V.Rows(needSet(s))),
+  Seq: lib(1, s => new V.Rows(needSet(s))),
   Len: lib(1, v => textOr(v, a => a.length, a => a.vals.length)),
   Head: lib(1, v => needRow(v).vals.length ? needRow(v).vals[0] : broken('This takes the Head of an empty row.')),
   Tail: lib(1, v => needRow(v).vals.length ? V.row(needRow(v).vals.slice(1)) : broken('This takes the Tail of an empty row.')),
@@ -200,16 +200,16 @@ const COMPILE = {
   },
   function: (n, cx) => {
     const b = bounds(n.bounds, cx, n.self), body = compile(n.a, b.cx), free = body.refs.size ? new Set([...body.refs].filter(r => r < cx.depth)) : NONE
-    const c = code(n, [...b.sets, { ...body, refs: free }], 0, {
+    return code(n, [...b.sets, { ...body, refs: free }], 0, {
       ev: tag(n.at, (e, s, t) => {
         const sets = b.sets.map(x => needSet(x.ev(e, s, t)))
         const domain = sets.length === 1 ? sets[0] : new V.Product(sets)
-        const f = new V.LazyFn(domain, k => body.ev(b.fill(n.self ? push(f, e) : e, k), s, t))
-        if (t === PRIMED || t === STARTING || levelNow(c, e, cx.depth) > 1) f.whole()
+        // the open state goes on changing, and the function speaks about the state as it is now
+        const now = typeof t === 'string' ? s.slice() : s, then = Array.isArray(t) ? t.slice() : t
+        const f = new V.LazyFn(domain, k => body.ev(b.fill(n.self ? push(f, e) : e, k), now, then))
         return f
       }),
     })
-    return c
   },
   filter: (n, cx) => {
     const b = bounds([n.bound], cx), body = compile(n.a, b.cx)
@@ -531,6 +531,7 @@ function handOver(arg, want, cx, at) {
   return e => new Op(o.code, hop(e, cx.depth - o.depth), Math.max(o.level, 1), want.arity)
 }
 const value = (v, s, t) => v instanceof Lazy ? v.get(s, t) : v
+const noValue = name => `The constant ${name} has no value. Give it one in the settings.`
 
 // a name, used with its arguments
 function use(n, name, at, args, cx, entry = lookup(cx, name), instance = null) {
@@ -553,10 +554,11 @@ function use(n, name, at, args, cx, entry = lookup(cx, name), instance = null) {
       })
     }
     case 'later': {
+      if (!args.length) return code(n, [], 0, { ev: () => entry.v ??= entry.by.code.ev(null, null, null) })
       const put = args.map((a, i) => handOver(a, wants[i], cx, at))
       return code(n, args, 0, { ev: (e, s, t) => entry.by.code.ev(put.reduce((x, p) => push(p(e), x), null), s, t) })
     }
-    case 'constant': return stop(`The constant ${entry.name} has no value. Give it one in the settings.`, entry.at)
+    case 'constant': return stop(noValue(entry.name), entry.at)
     case 'lib': {
       const kids = args.map((a, i) => wants[i].arity ? null : a), fn = entry.fn
       if (!args.length) { const v = fn(); return code(n, [], 0, { ev: () => v }) }
@@ -719,7 +721,7 @@ class World {
   include(scope, name, at, instance) {
     if (!(name in this.files)) {
       if (!LIBRARY[name]) stop(`I don’t have a module called ${name}.`, at, true)
-      for (const [n, entry] of Object.entries(LIBRARY[name])) scope.add(n, this.library(name, n, entry), at)
+      for (const [n, entry] of Object.entries(LIBRARY[name])) scope.add(n, this.library(scope, n, entry), at)
       return
     }
     const cache = instance ? instance.loaded : this.loaded
@@ -728,9 +730,18 @@ class World {
     for (const n of from.names.keys()) if (from.shown(n)) scope.add(n, from.shown(n), at)
   }
 
-  library(module, name, entry) {
-    const same = LIBRARY.Naturals[name] ?? entry
-    return (this.shelf ??= new Map()).get(same) ?? (this.shelf.set(same, { ...same, name }), this.shelf.get(same))
+  library(scope, name, entry) {
+    const same = LIBRARY.Naturals[name] ?? entry, shelf = this.shelf ??= new Map()
+    if (!shelf.has(same)) shelf.set(same, this.replaced(scope, name, same) ?? { ...same, name })
+    return shelf.get(same)
+  }
+
+  // a common way to give Nat an end: Nat <- Few in the settings
+  replaced(scope, name, entry) {
+    const set = this.settings.constants.find(c => c.name === name)
+    if (!set) return null
+    if (entry.kind !== 'lib' || entry.ops) stop(`I can’t replace ${name} from the settings.`, set.at, true)
+    return this.constant(scope, { name, arity: entry.arity, at: set.at })
   }
 
   unit(scope, u, instance) {
@@ -756,11 +767,11 @@ class World {
 
   constant(scope, u) {
     const set = this.settings.constants.filter(c => c.name === u.name)
-    if (set.length > 1) stop(`The settings give ${u.name} two values.`, set[1].at)
-    if (!set.length) return { kind: 'constant', name: u.name, at: u.at, arity: u.arity }
+    if (set.length > 1) stop(`The settings give ${u.name} two values.`, set[1].at, true)
+    if (!set.length) { this.bare ??= { name: u.name, at: u.at, module: scope.module }; return { kind: 'constant', name: u.name, at: u.at, arity: u.arity } }
     set[0].used = true
     if (set[0].by) { const entry = { kind: 'later', name: u.name, at: u.at, arity: u.arity }; (this.later ??= []).push([entry, set[0], scope]); return entry }
-    if (u.arity) stop(`${u.name} takes arguments, so a single value can’t stand for it.`, set[0].at)
+    if (u.arity) stop(`${u.name} takes arguments, so a single value can’t stand for it.`, set[0].at, true)
     return { kind: 'value', name: u.name, v: this.given(set[0].value), at: u.at }
   }
 
@@ -785,7 +796,7 @@ class World {
     if (!(u.module in this.files)) {
       if (!LIBRARY[u.module]) stop(`I don’t have a module called ${u.module}.`, u.where, true)
       const box = new Scope(this, u.module)
-      for (const [n, entry] of Object.entries(LIBRARY[u.module])) box.add(n, this.library(u.module, n, entry), u.at)
+      for (const [n, entry] of Object.entries(LIBRARY[u.module])) box.add(n, this.library(scope, n, entry), u.at)
       if (!u.name) for (const [n, entry] of box.names) scope.add(n, entry, u.at, u.local)
       else scope.add(u.name, { kind: 'instance', scope: box, params: [], depth: cx.depth }, u.at, u.local)
       return
@@ -834,7 +845,8 @@ export function load(files, root, settingsText) {
     entry.by = by
   }
   for (const entry of scope.names.values()) if (entry.kind === 'recursive') stop(`${entry.name} is announced with RECURSIVE and never defined.`, entry.at)
-  for (const c of settings.constants) if (!c.used) stop(`The settings give a value to ${c.name}, and the spec has no constant with that name. The TLA+ tools step over a line like that.`, c.at, true)
+  for (const c of settings.constants) if (!c.used) stop(`The settings give a value to ${c.name}, and the spec has no constant with that name.${c.by ? '' : ' The TLA+ tools step over a line like that.'}`, c.at, !c.by)
+  if (world.bare) throw Object.assign(new Unreadable(noValue(world.bare.name), world.bare.at), { module: world.bare.module })
   return { world, scope, settings }
 }
 

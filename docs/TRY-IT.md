@@ -10,7 +10,7 @@ A new reader starts with lesson 1. These four show what is new:
 
 - **Lesson 13, The last ticket.** Press the steps under the drawing. The line of the spec that allowed each one lights up. Then press "Check every state", and the course shows the shortest run that sells one ticket twice.
 - **Its first exercise.** Write a wrong answer on purpose. The checker draws the run that goes wrong.
-- **Lesson 25, Fairness.** You never judged the pilot of this lesson. This one is new, and the pilot is under "The longer text" at its end.
+- **Lesson 25, Fair turns.** You never judged the pilot of this lesson. This one is new, and the pilot is under "The longer text" at its end.
 - **Practice.** Write a spec of your own and check it.
 
 To bring your notes from the old Mac app, open Settings, choose "Choose a file" and pick `~/Library/Application Support/TLA+ Course/progress.json`. The notes are added to what the new page has, and the old file stays as it is.

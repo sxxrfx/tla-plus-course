@@ -1,5 +1,5 @@
 // Rarely used parts of the language, each in a small spec. test/broken.mjs and test/known.mjs use the answers TLC gave to them.
-//   node test/corners.mjs    the page's checker against TLC itself
+//   node test/corners.mjs [FIRST]    the page's checker against TLC itself, all of them or from this one on
 import { ours, rest } from './ours.mjs'
 import { judge, tell } from './judge.mjs'
 import { tlc, warm, pool } from './tlc.mjs'
@@ -11,6 +11,7 @@ const run = (p, fair = '', head = COUNT, v = 'x') => ['SPECIFICATION Spec\nPROPE
 const two = (p, fair = '') => run(p, fair, TWO, 'vars')
 const M = `---- MODULE M ----\nEXTENDS Naturals\nCONSTANT K\nVARIABLE v\nLow == v < K\nUp(n) == v + n\nGo == v' = (v + 1) % K\nMSpec == v = 0 /\\ [][Go]_v\nLive == []<>(v = 0)\nCan == ENABLED (v < 2 /\\ v' = v + 1)\n====\n`
 const with_ = (settings, body) => [settings, body, { M }]
+const LAZY = 'DIV == [i \\in 0..2 |-> 4 \\div i]\nfact[n \\in Nat] == IF n = 0 THEN 1 ELSE n * fact[n - 1]\nAt(f, i) == f[i]\n'
 
 export const CORNERS = [
   // ENABLED
@@ -97,17 +98,48 @@ export const CORNERS = [
   with_(plain + 'INVARIANT P\n' + free, `I == INSTANCE M WITH K <- 3, v <- x\n${COUNT}P == I!Low /\\ I!Up(2) = x + 2`), with_(plain + 'INVARIANT P\n' + free, `I(k) == INSTANCE M WITH K <- k, v <- x\n${COUNT}P == I(3)!Low /\\ I(2)!Low`), with_(plain + 'INVARIANT P\n' + free, `I(k) == INSTANCE M WITH K <- k, v <- x + k\n${COUNT}P == I(3)!Up(1) = x + 4 /\\ \\A k \\in {1, 2} : I(k)!Up(k) = x + 2 * k`),
   with_('SPECIFICATION Spec\nPROPERTY P\n' + free, `I == INSTANCE M WITH K <- 3, v <- x\n${COUNT}Spec == Init /\\ [][Next]_x\nP == I!MSpec`), with_('SPECIFICATION Spec\nPROPERTY P\n' + free, `I == INSTANCE M WITH K <- 2, v <- x\n${COUNT}Spec == Init /\\ [][Next]_x\nP == I!MSpec`), with_('SPECIFICATION Spec\nPROPERTY P\n' + free, `VARIABLE h\nI == INSTANCE M WITH K <- 3, v <- h \\div 2\nInit == x = 0 /\\ h = 0\nNext == h' = (h + 1) % 6 /\\ x' = 1 - x\nSpec == Init /\\ [][Next]_<<x, h>>\nP == I!MSpec`),
   with_('SPECIFICATION Spec\nPROPERTY P\n' + free, `I(k) == INSTANCE M WITH K <- k, v <- x\n${COUNT}Spec == Init /\\ [][Next]_x /\\ WF_x(Next)\nP == I(3)!Live /\\ I(3)!MSpec`), with_('INIT Low\nNEXT Next\n' + free + 'CONSTANT K = 2\n', `VARIABLE v\nCONSTANT K\nINSTANCE M\nInit == x = 0 /\\ v = 0\nNext == Go /\\ x' = v`), with_('INIT Init\nNEXT Next\n' + free + 'CONSTANT K = 2\nINVARIANT Low\n', `VARIABLE v\nCONSTANT K\nLOCAL INSTANCE M\nInit == x = 0 /\\ v = 0\nNext == Go /\\ x' = v`), [plain + 'INVARIANT P\n' + free, `LOCAL S == INSTANCE Sequences\n${COUNT}P == S!Len(<<x>>) = 1`],
+  // a function works out only the places somebody asks for, also at the start and in a step
+  ...[
+    ['', 'x = DIV[2]'], ['', 'x = DIV[0]'], ['', 'x = [i \\in Nat |-> i + 1][2]'], ['', 'x = fact[3]'], ['', 'x \\in {DIV[2], fact[2]}'], ['', 'x = [a |-> [i \\in Nat |-> i]].a[3]'], ['', 'x = Len(<<[i \\in Nat |-> i], 2>>)'],
+    ['', 'x = [DIV EXCEPT ![1] = 7][1]'], ['', 'x = [DIV EXCEPT ![1] = 7][0]'], ['', 'x = IF 2 \\in DOMAIN DIV THEN 1 ELSE 0'], ['', 'x = CHOOSE v \\in 0..3 : v = DIV[2]'], ['', 'x = At(DIV, 1)'], ['', 'x = At(DIV, 0)'], ['', 'x = LET f == DIV IN f[1]'],
+    ['', 'x = LET f[n \\in Nat] == IF n = 0 THEN 1 ELSE f[n - 1] IN f[2]'], ['', 'x = Cardinality({DIV[1], DIV[2]})'], ['', 'x = 0 /\\ DIV = DIV'], ['', 'x \\in {0} /\\ [i \\in Nat |-> i] # 3'],
+  ].flatMap(([, e]) => [[plain + free, `${LAZY}Init == ${e}\nNext == UNCHANGED x`], [plain + free, `${LAZY}Init == x = 1\nNext == ${e.replace(/^x/, "x'")}`]]),
+  ...[
+    "x' = 1 - x /\\ y' = (fact[x])'", "x' = 1 - x /\\ y' = fact[x']", "x' = 1 - x /\\ y' = [i \\in 1..2 |-> x'][1]", "y' = [i \\in 1..2 |-> x'][1] /\\ x' = 1 - x", "LET f[n \\in Nat] == IF n = 0 THEN x' ELSE f[n - 1] + 1 IN x' = 1 - x /\\ y' = f[2]",
+    "LET f == [i \\in 1..2 |-> x'] IN x' = 1 - x /\\ y' = f[1]", "\\E f \\in {[i \\in 1..2 |-> x + i]} : x' = 1 - x /\\ y' = f[2]", "x' = 1 - x /\\ LET f == DIV IN y' = f[x']", "x' = 1 - x /\\ LET f == DIV IN y' = f[x' + 1]", "x' = 1 - x /\\ y' = At([i \\in Nat |-> i + x'], 2)",
+    "x' = 1 - x /\\ y' = (LET f == [i \\in Nat |-> i + x] IN f[1])'", "\\/ x' = 1 - x /\\ y' = [i \\in Nat |-> i + x'][1]\n        \\/ x' = x /\\ y' = [i \\in Nat |-> i + x'][2]", "x' = 1 - x /\\ y' = [i \\in 0..2 |-> 4 \\div i]", "x' = 1 - x /\\ y' = [i \\in 1..2 |-> [j \\in Nat |-> i + j + x']][1][2]",
+    "x' = 1 - x /\\ y' = [[i \\in Nat |-> i] EXCEPT ![x'] = 5][x]", "ENABLED (x' = [i \\in Nat |-> i][3]) /\\ x' = 1 - x /\\ y' = 0", "x' = 1 - x /\\ UNCHANGED [i \\in Nat |-> y][3]",
+  ].map(e => [plain + free, `${LAZY}VARIABLE y\nInit == x = 0 /\\ y = 0\nNext == ${e}`]),
+  ...['[][fact[x]\' < 24]_x', '[][fact[x]\' < 2]_x', '[][DIV[x + 1] > 0]_x', '[][DIV[x\' + 1] > 0]_x', '[][DIV[x\'] > 0]_x', '[]<>(fact[x] = 1)', '[][([i \\in Nat |-> x + i][1])\' < 3]_x'].map(p => ['SPECIFICATION Spec\nPROPERTY P\n' + free, `${LAZY}Init == x = 0\nNext == x' = (x + 1) % 3\nSpec == Init /\\ [][Next]_x\nP == ${p}`]),
+  // sets without an end, held against each other
+  ...['Nat = Int', 'Nat # Int', 'Nat = Nat', 'Int = Nat', 'Nat = STRING', 'STRING = STRING', 'Nat = {1}', '{1} = Nat', 'Nat # {}', 'Nat \\in {Nat}', 'Nat \\in {Int}', 'Int \\in {Int, Nat}', 'Cardinality({Nat, Int}) = 2', 'Cardinality({Nat, Nat}) = 1', 'Seq(Nat) = Seq(Nat)', 'Seq(Nat) = Seq(Int)', 'Nat = Seq(Nat)', 'Seq({1}) = Seq({1})',
+    'SUBSET Nat = SUBSET Nat', 'SUBSET Nat = SUBSET Int', '[1..2 -> Nat] = [1..2 -> Nat]', '[1..2 -> Nat] = [1..2 -> Int]', 'Nat \\X Nat = Nat \\X Nat', '[a : Nat] = [a : Nat]', '[a : Nat] = [a : Int]', 'Nat \\subseteq Nat', 'Nat \\subseteq Int', 'Nat \\cup {1} = Nat', 'Nat = Nat \\cup {1}', 'Nat \\ {0} # Nat', 'Nat = 1', 'Nat = "a"', 'Nat = <<>>', 'Nat = [i \\in 1..2 |-> i]', 'BOOLEAN = {TRUE, FALSE}', 'BOOLEAN = Nat', '<<Nat>> = <<Int>>', '[a |-> Nat] = [a |-> Nat]', 'LET N == Nat IN N = Nat /\\ N # Int'].map(inv),
+  // constants without a value, and names from the libraries replaced from the settings
+  ...[['', 'CONSTANT N'], ['', 'CONSTANT N, K', 'N = 1\n'], ['', 'CONSTANT F(_)'], ['', 'CONSTANT N\nTwo == N + 1'], ['', 'CONSTANT N\nASSUME TRUE'], ['M', 'I == INSTANCE M WITH K <- 2, v <- x'], ['M', 'CONSTANT K\nI == INSTANCE M WITH v <- x'], ['M', 'CONSTANT K\nI == INSTANCE M WITH v <- x', 'K = 2\n']].map(([, d, c = '']) => with_(plain + free + (c && 'CONSTANT ' + c), `${d}\n${COUNT}`)),
+  ['', 'CONSTANT N\nASSUME TRUE'], [plain + free, `CONSTANT N\n${COUNT}`.replace('CONSTANT', 'CONSTANTS')],
+  ...[
+    ['Nat <- Few', 'Few == 0..3', 'Nat'], ['Int <- Few', 'Few == 0..3', 'Int'], ['Int <- Few', 'Few == -1..1', '{-1}'], ['Nat <- Few', 'Few == 0..3', 'Int'], ['Seq <- Short', 'Short(S) == UNION {[1..n -> S] : n \\in 0..2}', '{Len(s) : s \\in Seq({1, 2})}'], ['Nat <- Few', 'Few == 0..3', '{Cardinality([1..2 -> Nat])}'],
+    ['Nat = 3', 'Few == 1', '{Nat}'], ['Nat = {1, 2}', 'Few == 1', 'Nat'], ['Len <- One', 'One(s) == 1', '{Len(<<4, 5>>)}'], ['Cardinality <- Size', 'Size(s) == 7', '{Cardinality({4})}'], ['Nat <- Missing', 'Few == 1', '{1}'], ['Seq <- Few', 'Few == 1', '{1}'], ['Nothing <- Few', 'Few == 1', '{1}'], ['Nothing = 3', 'Few == 1', '{1}'], ['Nat <- Few', 'Few == x', '{1}'],
+    ['Nat <- Few', 'Few == {n \\in 0..5 : n \\in Int}', 'Nat'], ['Nat <- Few', 'Few == 0..3\nTwo == Nat', 'Two'], ['Nat <- Few', 'Few == 0..3\nI == INSTANCE N', 'I!All'], ['Nat <- Few', 'Few == 0..3\nINSTANCE N', 'All'], ['STRING <- Few', 'Few == 1', '{1}'], ['+ <- Few', 'Few(a, b) == 1', '{1}'],
+  ].map(([c, d, set]) => [plain + free + `CONSTANT ${c}\n`, `${d}\nInit == x \\in ${set}\nNext == UNCHANGED x`, { N: '---- MODULE N ----\nEXTENDS Naturals\nAll == Nat\n====\n' }]),
+  // ways to write numbers, names for parts of a line, and signs behind a name
+  ...['\\hFF = 255', '\\HfF = 255', '\\b11 = 3', '\\B101 = 5', '\\o17 = 15', '\\O7 = 7', 'x < \\h0A', '\\b2 = 2', '\\hFFFFFFFF > 0', 'P0:: x < 9', 'P0:: x < 1', '\\A i \\in 1..2 : P1(i):: i > x - 3', '(P0:: x < 9) /\\ TRUE'].map(inv),
+  [plain + free, `a^+ == a + 1\n${COUNT}`], [plain + free, `a^# == a + 1\nInit == x = 1^#\nNext == UNCHANGED x`], [plain + free, `-. a == a + 1\n${COUNT}`],
+  ...['DIV = DIV', '<<DIV>> = <<DIV>>', '{DIV} = {DIV}', 'LET f == DIV IN f = f', 'LET f == [i \\in Nat |-> i] IN f = f', 'LET f == [i \\in Nat |-> i] IN f[2] = 2', 'LET s == {n \\in Nat : n > 2} IN s = s', '3 \\in {n \\in Nat : n > 2}', 'LET s == SUBSET Nat IN s = s', 'LET r == [a |-> DIV] IN r = r', 'LET r == [a |-> DIV] IN r.a[1] = 4', 'DIV \\in {DIV}', 'DIV # 3',
+    '(IF x = 5 THEN DIV ELSE <<1>>) = <<1>>', 'LET f == [i \\in 1..2 |-> x] IN f = f', 'fact = fact', '[DIV EXCEPT ![0] = 1][0] = 1', '[DIV EXCEPT ![0] = 1] = <<4, 2>>', 'DOMAIN [i \\in Nat |-> i] = Nat', '2 \\in DOMAIN fact', 'DOMAIN fact = DOMAIN fact'].map(p => [plain + 'INVARIANT P\n' + free, `${LAZY}${COUNT}P == ${p}`]),
+  ...[['Nat <- Few', 'Few == {n \\in Nat : n < 4}', 'Nat'], ['Nat = 3\nCONSTANT Nat <- Few', 'Few == 0..3', 'Nat'], ['SelectSeq <- Few', 'Few(s, T(_)) == s', '{1}'], ['RandomElement <- Few', 'Few(s) == 1', '{RandomElement({1, 2})}'], ['Nat <- Few', 'Few == 0..3', '{4} /\\ x \\in Nat'], ['Nat <- Few', 'Few == 0..3\nf[n \\in Nat] == IF n = 0 THEN 1 ELSE n * f[n - 1]', '{f[3]} /\\ f = f'], ['Nat <- Few', 'Few == 0..3', 'Seq(Nat)'], ['Len = 3', 'Few == 1', '{1}']]
+    .map(([c, d, set]) => [plain + free + `CONSTANT ${c}\n`, `${d}\nInit == x \\in ${set}\nNext == UNCHANGED x`]),
 ].map((c, i) => c.raw ? { id: `corner ${i + 1}`, root: 'G', settings: c.settings, files: c.files } : (([settings, body, more = {}]) => ({ id: `corner ${i + 1}`, settings, root: 'G', files: { G: `---- MODULE G ----\nEXTENDS Integers, Sequences, FiniteSets, TLC\nVARIABLE x\n${body}\n====\n`, ...more } }))(c))
 
 if (process.argv[1] === import.meta.filename) {
   warm()
-  const tally = {}
-  await pool(CORNERS, 5, async ({ id, files, root, settings }) => {
+  const tally = {}, some = CORNERS.slice(+(process.argv[2] ?? 1) - 1)
+  await pool(some, 5, async ({ id, files, root, settings }) => {
     const [a, b] = await Promise.all([ours(files, root, settings, { most: 5000, seconds: 20 }), tlc(files, root, settings, { seconds: 20, memory: 200 })]), sort = judge(a, b)
     tally[sort] = (tally[sort] ?? 0) + 1
     if (sort !== 'same') console.log(`${sort}  ${files.G.split('\n').slice(1, -2).join('\n        ')}\n${tell({ id, ours: a, theirs: b })}`)
   })
   rest()
-  console.log(`${CORNERS.length} corners of the language: ${JSON.stringify(tally)}`)
+  console.log(`${some.length} corners of the language: ${JSON.stringify(tally)}`)
   process.exitCode = tally.DIFFERENT ? 1 : 0
 }

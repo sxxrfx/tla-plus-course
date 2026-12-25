@@ -99,6 +99,12 @@ export function tokenise(text) {
     const number = /^[0-9]+/.exec(text.slice(i, i + 40))
     if (number && Number(number[0]) > 2147483647) throw new Unreadable('This number is too big. The largest one here is 2147483647, as in the TLA+ tools.', at(number[0].length))
     if (number) { out.push({ k: 'number', v: number[0], at: at(number[0].length) }); i += number[0].length; continue }
+    const based = /^\\(?:([hH])[0-9a-fA-F]+|([oO])[0-7]+|[bB][01]+)/.exec(text.slice(i, i + 40))
+    if (based) {
+      const v = parseInt(based[0].slice(2), based[1] ? 16 : based[2] ? 8 : 2)
+      if (v > 2147483647) throw new Unreadable('This number is too big. The largest one here is 2147483647, as in the TLA+ tools.', at(based[0].length))
+      out.push({ k: 'number', v: String(v), at: at(based[0].length) }); i += based[0].length; continue
+    }
     const rule = /^(-{4,}|={4,})/.exec(text.slice(i, i + 400))
     if (rule) { out.push({ k: rule[0][0] === '-' ? 'rule' : 'end', v: rule[0], at: at(rule[0].length) }); i += rule[0].length; continue }
     const named = /^\\[A-Za-z]+/.exec(text.slice(i, i + 30))
@@ -253,7 +259,11 @@ class Reader {
     if (t.k === 'edge' || t.k === 'eof' || t.k === 'rule' || t.k === 'end') this.fail(`Something is missing before ${t.v}.`)
     if (t.k === 'number') { this.take(); return done({ t: 'number', v: Number(t.v) }) }
     if (t.k === 'string') { this.take(); return done({ t: 'string', v: t.v }) }
-    if (t.k === 'name') return this.qualified(true)
+    if (t.k === 'name') {
+      const e = this.qualified(true)
+      if (this.is('::')) this.refuse(`I can’t read a name for a part of a line, such as ${t.v}::.`)
+      return e
+    }
     switch (t.v) {
       case '/\\': case '\\/': return this.junction(t)
       case 'TRUE': case 'FALSE': this.take(); return done({ t: 'bool', v: t.v === 'TRUE' })
@@ -447,7 +457,7 @@ class Reader {
       out.push({ kind: 'define', name: op.v, params: [{ name: a.v, arity: 0 }, { name: b.v, arity: 0 }], body, at: join(from, body.at), head: op.at })
       return
     }
-    if (this.is('-') || PREFIX[this.peek().v]) this.refuse('I can’t read a new meaning for this sign.')
+    if (this.is('-') || PREFIX[this.peek().v] || this.peek().k === 'name' && ['^+', '^*', '^#'].includes(next.v)) this.refuse('I can’t read a new meaning for this sign.')
     const n = this.name('the name of a definition')
     if (this.is('[')) {
       this.take()
@@ -614,7 +624,7 @@ export function readSettings(text) {
   }
   while (tokens[i].k !== 'eof') {
     const t = tokens[i], what = t.k === 'string' ? undefined : SETTINGS[t.v]
-    if (what === undefined) fail(`I don’t know the setting ${t.v}.`)
+    if (what === undefined) throw new Unreadable(`I don’t know the setting ${t.v}.`, t.at, t.k === 'op')
     if (what === 0) throw new Unreadable(t.v === 'SYMMETRY' ? 'SYMMETRY is a shortcut for big specs, and I don’t have it. Take this line out and I check every state one by one.' : `I can’t read the setting ${t.v}.`, t.at, true)
     i++
     if (what === 'spec' || what === 'init' || what === 'next') {

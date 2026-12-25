@@ -33,7 +33,7 @@ const clash = (a, b) => { throw new Broken(`This compares ${show(a, 60)}, which 
 
 // the order TLC keeps the elements of a set in, which decides what CHOOSE picks
 export function compare(a, b) {
-  if (a === b) return 0
+  if (a === b) { if (typeof a === 'object') settle(a); return 0 }
   if (a instanceof Named || b instanceof Named) {
     if (a instanceof Named && b instanceof Named) {
       if (a.kind !== b.kind && a.kind && b.kind) clash(a, b)
@@ -50,6 +50,7 @@ export function compare(a, b) {
   if (a.key !== undefined && a.key === b.key) return 0
   if (a instanceof SetV) {
     if (!(b instanceof SetV)) clash(a, b)
+    if (a.like && a.constructor === b.constructor && !(a.finite() && b.finite())) return a.like(b)
     const x = a.list(), y = b.list()
     if (x.length !== y.length) return x.length - y.length
     for (let i = 0; i < x.length; i++) { const c = compare(x[i], y[i]); if (c) return c }
@@ -65,7 +66,16 @@ export function compare(a, b) {
   return 0
 }
 
-export const equal = (a, b) => a === b || compare(a, b) === 0
+export const equal = (a, b) => compare(a, b) === 0
+
+// A thing is equal to itself only if it has a value everywhere, and a function works its values out late.
+function settle(v) {
+  if (v.settled || v.key !== undefined) return
+  if (v instanceof LazyFn || v instanceof Fn) v.whole().vals.forEach(x => { if (typeof x === 'object') settle(x) })
+  else if (!v.like && !(v instanceof Range)) v.list()
+  v.settled = true
+}
+const inTurn = (xs, ys) => { for (let i = 0; i < xs.length; i++) { const c = compare(xs[i], ys[i]); if (c) return c } return 0 }
 
 export class SetV {
   makeKey() { return '#' + intern('{' + this.list().map(key).join() + '}') }
@@ -119,6 +129,7 @@ export class Endless extends SetV {
   size() { return this.list() }
   finite() { return false }
   makeKey() { return '#' + this.label }
+  like(b) { return this.label === b.label ? 0 : this === Text || b === Text ? this.list() : this === Nat ? -1 : 1 }
 }
 const number = name => v => {
   if (typeof v === 'number') return name === 'Int' || v >= 0
@@ -155,6 +166,7 @@ export class Pow extends SetV {
   constructor(base) { super(); this.base = base }
   size() { return 2 ** this.base.size() }
   finite() { return this.base.finite() }
+  like(b) { return compare(this.base, b.base) }
   has(v) { return needSet(v).list().every(x => this.base.has(x)) }
   list() {
     if (this.items) return this.items
@@ -170,6 +182,7 @@ export class Functions extends SetV {
   constructor(from, to) { super(); this.from = from; this.to = to }
   size() { return this.to.size() ** this.from.size() }
   finite() { return this.from.finite() && this.to.finite() }
+  like(b) { return inTurn([this.from, this.to], [b.from, b.to]) }
   has(v) {
     if (v instanceof Named && !v.kind) return false
     const f = needFunction(v)
@@ -223,15 +236,18 @@ export class Product extends SetV {
   }
 }
 
-export const Rows = base => {
-  const s = new Endless('Seq', v => {
-    if (v instanceof Named && !v.kind) return false
-    const f = needFunction(v).whole()
-    if (f.shape() !== 'row' && f.vals.length) fail(`This asks whether ${show(v, 60)} is a row, and it is ${what(v)}.`)
-    return f.vals.every(x => base.has(x))
-  })
-  s.makeKey = () => '#Seq' + key(base)
-  return s
+export class Rows extends Endless {
+  constructor(base) {
+    super('Seq', v => {
+      if (v instanceof Named && !v.kind) return false
+      const f = needFunction(v).whole()
+      if (f.shape() !== 'row' && f.vals.length) fail(`This asks whether ${show(v, 60)} is a row, and it is ${what(v)}.`)
+      return f.vals.every(x => base.has(x))
+    })
+    this.base = base
+  }
+  makeKey() { return '#Seq' + key(this.base) }
+  like(b) { return compare(this.base, b.base) }
 }
 
 export const cup = (a, b) => lazily(v => a.has(v) || b.has(v), () => new Few([...a.list(), ...b.list()]).list(), () => countable(a) && countable(b))
