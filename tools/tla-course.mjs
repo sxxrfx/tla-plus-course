@@ -42,7 +42,7 @@ const [name, ...rest] = args, before = file + '.before'
 const PAGE = path.resolve(import.meta.dirname, '../dist/index.html')
 
 const stop = (error, code = 1) => { console.error(JSON.stringify({ error })); process.exit(code) }
-const text = f => { if (!f) stop('This command needs a file.', 2); try { return fs.readFileSync(f, 'utf8') } catch (x) { stop(`I can’t read ${f}: ${x.code}.`) } }
+const text = f => { try { return fs.readFileSync(f, 'utf8') } catch (x) { stop(`I can’t read ${f}: ${x.code}.`) } }
 const say = x => console.log(typeof x === 'string' ? x : JSON.stringify(x, null, 1))
 
 // Each thing kept is one file, written beside the old one first and then put in its place, so a crash leaves the old one whole.
@@ -106,7 +106,6 @@ const DOES = {
   undo: () => { if (!fs.existsSync(before)) stop('There is nothing to take back.'); const old = fs.readFileSync(before, 'utf8'); keep(); put(file, old); return { undone: true } },
   page: () => ({ page: PAGE, built: fs.existsSync(PAGE) }),
   screenshot(C, screen, out, size = '1280x900', script) {
-    if (!out) stop('A picture needs a screen and a file name.', 2)
     if (!fs.existsSync(PAGE)) stop('There is no page yet. Run node tools/build.mjs first.')
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tla-course-')), js = path.join(dir, 'look.js')
     try {
@@ -119,6 +118,8 @@ const DOES = {
 
 if (!name || ['help', '--help', '-h'].includes(name)) { console.log(HELP); process.exit(name ? 0 : 2) }
 if (!Object.hasOwn(DOES, name)) stop(`I don’t know ${name}. Try: tla-course help`, 2)
+const needs = HELP.match(new RegExp(`^  (${name}(?: [A-Z.]+)*)`, 'm'))[1]
+if (rest.length < needs.split(' ').length - 1) stop(`This command needs more: ${needs}`, 2)
 try {
   const r = locked(() => {
     const C = open(box), r = DOES[name](C, ...rest)

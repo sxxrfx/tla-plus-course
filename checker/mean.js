@@ -106,7 +106,7 @@ const SEQUENCES = {
 }
 const FINITESETS = {
   IsFiniteSet: lib(1, s => needSet(s).finite()),
-  Cardinality: lib(1, s => needSet(s).finite() ? s.size() : broken('This set has no end, so it has no size.')),
+  Cardinality: lib(1, s => needSet(s).finite() ? inRange(s.size()) : broken('This set has no end, so it has no size.')),
 }
 const refused = name => ({ kind: 'refused', why: `I can’t run ${name}.` })
 const TLC = {
@@ -137,15 +137,18 @@ const SIGNS = {
 }
 
 class Scope {
-  constructor(world, module) { this.world = world; this.module = module; this.names = new Map() }
-  add(name, entry, at) {
+  constructor(world, module) { this.world = world; this.module = module; this.names = new Map(); this.local = new Set() }
+  add(name, entry, at, local = false) {
     const old = this.names.get(name)
+    if (!local) this.local.delete(name)
+    else if (!old) this.local.add(name)
     if (old && old !== entry) {
       if (old.kind === 'recursive' && entry.kind === 'define') return
-      stop(`${name} already has a meaning.`, at)
+      stop(`${name} already has a meaning.`, at, old.kind === 'variable' && entry.kind === 'variable')
     }
     this.names.set(name, entry)
   }
+  shown(name) { return this.local.has(name) ? undefined : this.names.get(name) }
 }
 
 // cx: the scope, how many names are bound around this node, and those names
@@ -243,7 +246,7 @@ const COMPILE = {
   },
   if: (n, cx) => {
     const c = compile(n.c, cx), a = compile(n.a, cx), b = compile(n.b, cx)
-    if (c.level === 3) stop('IF can’t ask about a whole run.', n.c.at)
+    if (c.level === 3) stop('IF can’t ask about a whole run.', n.c.at, true)
     return code(n, [c, a, b], 0, {
       ev: (e, s, t) => (bool(c, e, s, t) ? a : b).ev(e, s, t),
       go: (e, s, t, k) => (bool(c, e, s, t) ? a : b).go(e, s, t, k),
@@ -260,7 +263,7 @@ const COMPILE = {
     let c = { ...cx, scope }
     for (const d of n.defs) {
       if (d.kind === 'instance') stop('I can’t read INSTANCE inside a LET.', d.at, true)
-      if (d.kind === 'define' && !d.params.length && !(scope.names.get(d.name)?.kind === 'recursive')) {
+      if (d.kind === 'define' && !d.params.length && !scope.open) {
         const body = compile(d.body, c)
         c = bindName(c, d.name, 'lazy', d.at)
         Object.assign(c.bound, { level: body.level, refs: body.refs, mapped: body.mapped, primedMap: body.primedMap })
@@ -387,8 +390,8 @@ const COMPILE = {
     if (n.path.length > 2) stop('I can read M!Name, but not a longer chain of !.', n.at, true)
     if (!entry) stop(`I don’t know the name ${first.name}.`, n.at)
     if (entry.kind !== 'instance') stop(`${first.name} isn’t an INSTANCE of a module, so ! can’t look inside it.`, n.at)
-    const inside = entry.scope.names.get(n.path[1].name)
-    if (!inside || inside.local) stop(`The module ${entry.scope.module} has no ${n.path[1].name}.`, n.at)
+    const inside = entry.scope.shown(n.path[1].name)
+    if (!inside) stop(`The module ${entry.scope.module} has no ${n.path[1].name}.`, n.at)
     const given = (first.args ?? []).map(a => argument(a, cx))
     if (given.length !== entry.params.length) stop(`${first.name} needs ${entry.params.length} arguments here.`, n.at)
     const args = (n.path[1].args ?? []).map(a => argument(a, cx))
@@ -574,6 +577,7 @@ function use(n, name, at, args, cx, entry = lookup(cx, name), instance = null) {
       if (h < 0) stop('I can’t read this use of a module.', at, true)
       return code(n, [{ ...c }], 0, {
         mapped: c.level > 0, ev: (e, s, t) => c.ev(hop(e, h), s, t), slot: c.slot && (e => c.slot(hop(e, h))), go: (e, s, t, k) => c.go(hop(e, h), s, t, k),
+        keep: c.keep && ((e, s, t, k) => c.keep(hop(e, h), s, t, k)),
         vars: c.vars && (e => c.vars(hop(e, h))),
       })
     }
@@ -595,6 +599,7 @@ function use(n, name, at, args, cx, entry = lookup(cx, name), instance = null) {
         go: (e, s, t, k) => { const v = lazy(e); return v instanceof Lazy ? v.code.go(v.e, s, t, k) : needBool(v) ? k() : false },
         slot: e => { const v = lazy(e); return v instanceof Lazy ? v.code.slot?.(v.e) ?? -1 : -1 },
         next: e => { const v = lazy(e); return v instanceof Lazy ? v.code.next?.(v.e) ?? -1 : -1 },
+        keep: (e, s, t, k) => { const v = lazy(e); return v instanceof Lazy ? keep(v.code, v.e, s, t, k) : k() },
         tem: e => { const v = lazy(e); return tem(v.code, v.e) },
       })
     }
@@ -650,29 +655,38 @@ function compile(n, cx) {
 
 function define(d, cx) {
   const { scope } = cx
+  const everything = new Set(Array.from({ length: cx.depth }, (_, i) => i))
   if (d.kind === 'recursive') {
-    scope.add(d.name, { kind: 'recursive', name: d.name, arity: d.arity, level: 2, depth: cx.depth, at: d.at }, d.at)
+    (scope.open ??= { waiting: 0, defs: [] }).waiting++
+    scope.add(d.name, { kind: 'recursive', name: d.name, arity: d.arity, level: 0, refs: everything, depth: cx.depth, at: d.at }, d.at)
     return
   }
   const old = scope.names.get(d.name)
   if (old?.kind === 'recursive' && old.arity !== d.params.length) stop(`${d.name} was announced with ${old.arity} arguments.`, d.at)
   const entry = old?.kind === 'recursive' && !old.code ? old : { name: d.name }
   if (entry !== old && lookup(cx, d.name)) stop(`${d.name} already has a meaning.`, d.head ?? d.at)
-  Object.assign(entry, { params: d.params, arity: d.params.length, depth: cx.depth, at: d.at, module: scope.module, local: d.local })
+  Object.assign(entry, { params: d.params, arity: d.params.length, depth: cx.depth, at: d.at, module: scope.module })
   let c = cx
   for (const p of d.params) { c = bindName(c, p.name, p.arity ? 'op' : 'lazy', d.at, p.arity); if (p.arity) c.bound.params = Array.from({ length: p.arity }, () => ({ arity: 0 })) }
-  if (entry === old) {
-    entry.refs = new Set(Array.from({ length: cx.depth }, (_, i) => i))
-    for (entry.level = 0; ;) {
-      entry.code = compile(d.body, c)
-      if (entry.code.level <= entry.level) break
-      entry.level = entry.code.level
-    }
-  } else entry.code = compile(d.body, c)
-  entry.level = entry.code.level
-  entry.refs = new Set([...entry.code.refs].filter(r => r < cx.depth))
+  const read = () => {
+    const { level, mapped, primedMap } = entry.code ?? {}
+    entry.code = compile(d.body, c)
+    entry.level = entry.code.level
+    entry.refs = entry === old ? everything : new Set([...entry.code.refs].filter(r => r < cx.depth))
+    return level !== entry.level || mapped !== entry.code.mapped || primedMap !== entry.code.primedMap
+  }
+  read()
   entry.kind = 'define'
   if (entry !== old) scope.names.set(d.name, entry)
+  if (d.local) scope.local.add(d.name)
+  if (!scope.open) return
+  // what an announced definition speaks about is known only when all of them are there, so they are read again until nothing changes
+  scope.open.defs.push(read)
+  if (entry === old && !--scope.open.waiting) {
+    const { defs } = scope.open
+    scope.open = null
+    while (defs.map(again => again()).some(Boolean));
+  }
 }
 
 class World {
@@ -710,7 +724,8 @@ class World {
     }
     const cache = instance ? instance.loaded : this.loaded
     if (!cache.has(name)) cache.set(name, this.load(name, at, instance))
-    for (const [n, entry] of cache.get(name).names) if (!entry.local) scope.add(n, entry, at)
+    const from = cache.get(name)
+    for (const n of from.names.keys()) if (from.shown(n)) scope.add(n, from.shown(n), at)
   }
 
   library(module, name, entry) {
@@ -726,6 +741,7 @@ class World {
       scope.add(u.name, this.constant(scope, u), u.at)
       return
     }
+    if (scope.open && ['assume', 'instance'].includes(u.kind)) stop('Something is announced with RECURSIVE and not written yet. Put its definition before this line.', u.at, true)
     if (u.kind === 'assume') {
       const c = compile(u.a, cx)
       if (c.level) stop('ASSUME can only speak about things that never change.', u.at)
@@ -770,12 +786,14 @@ class World {
       if (!LIBRARY[u.module]) stop(`I don’t have a module called ${u.module}.`, u.where, true)
       const box = new Scope(this, u.module)
       for (const [n, entry] of Object.entries(LIBRARY[u.module])) box.add(n, this.library(u.module, n, entry), u.at)
-      if (!u.name) for (const [n, entry] of box.names) scope.add(n, u.local ? entry : entry, u.at)
-      else scope.add(u.name, { kind: 'instance', scope: box, params: [], depth: cx.depth, local: u.local }, u.at)
+      if (!u.name) for (const [n, entry] of box.names) scope.add(n, entry, u.at, u.local)
+      else scope.add(u.name, { kind: 'instance', scope: box, params: [], depth: cx.depth }, u.at, u.local)
       return
     }
     const withs = new Map(u.withs.map(w => [w.name, w])), taken = new Set()
-    const swap = d => {
+    let moving = null, varies = false
+    const replace = d => {
+      varies ||= d.kind === 'variable'
       const w = withs.get(d.name)
       withs.delete(d.name)
       if (d.kind === 'constant' && d.arity) stop('I can’t replace an operator in INSTANCE.', u.at, true)
@@ -785,16 +803,21 @@ class World {
       while (bare.t === 'paren') bare = bare.a
       const plain = bare.t === 'name' && bare.path.length === 1 && !bare.path[0].args ? lookup(c, bare.path[0].name) : null
       const code = compile(node, c)
-      if (d.kind === 'constant' && code.level) stop(`${d.name} never changes in ${u.module}, so it can’t be replaced by something that does.`, node.at)
+      if (d.kind === 'constant' && code.level) moving = { name: d.name, at: node.at }
       if (code.level > 1) stop(`${d.name} must be replaced by something about one state.`, node.at)
       if (plain?.kind === 'variable' && !taken.has(plain)) { taken.add(plain); return plain }
       if (plain?.kind === 'value') return plain
       return { kind: 'map', name: d.name, code, depth: c.depth, params: [], at: u.at }
     }
+    const swap = d => { try { return replace(d) } catch (x) { if (x instanceof Unreadable) x.module ??= scope.module; throw x } }
     const inside = this.load(u.module, u.where, { depth: c.depth, swap, loaded: new Map() })
+    if (moving && varies) stop(`${moving.name} never changes in ${u.module}, so it can’t be replaced by something that does.`, moving.at)
     for (const w of withs.values()) stop(`The module ${u.module} has nothing called ${w.name} to replace.`, w.a.at)
-    if (u.name) scope.add(u.name, { kind: 'instance', scope: inside, params: u.params, depth: cx.depth, local: u.local }, u.at)
-    else for (const [n, entry] of inside.names) if (!entry.local && !['variable', 'map', 'value'].includes(entry.kind)) scope.add(n, u.local && entry.kind !== 'lib' ? { ...entry, local: true } : entry, u.at)
+    if (u.name) scope.add(u.name, { kind: 'instance', scope: inside, params: u.params, depth: cx.depth }, u.at, u.local)
+    else for (const n of inside.names.keys()) {
+      const entry = inside.shown(n)
+      if (entry && !['variable', 'map', 'value'].includes(entry.kind)) scope.add(n, entry, u.at, u.local)
+    }
   }
 }
 
@@ -811,7 +834,7 @@ export function load(files, root, settingsText) {
     entry.by = by
   }
   for (const entry of scope.names.values()) if (entry.kind === 'recursive') stop(`${entry.name} is announced with RECURSIVE and never defined.`, entry.at)
-  for (const c of settings.constants) if (!c.used) stop(`The settings give a value to ${c.name}, and the spec has no constant with that name.`, c.at)
+  for (const c of settings.constants) if (!c.used) stop(`The settings give a value to ${c.name}, and the spec has no constant with that name. The TLA+ tools step over a line like that.`, c.at, true)
   return { world, scope, settings }
 }
 

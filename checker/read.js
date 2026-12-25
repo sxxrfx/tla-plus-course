@@ -65,7 +65,7 @@ export function tokenise(text) {
     const c = text[i]
     if (c === '\n') { skipLine(); i++; continue }
     if (c === ' ' || c === '\r' || c === '\f') { i++; continue }
-    if (c === '\t') throw new Unreadable('This line has a tab in it. Use spaces, because the columns carry meaning.', at(1))
+    if (c === '\t') throw new Unreadable('This line has a tab in it. Use spaces, because the columns carry meaning.', at(1), true)
     if (text.startsWith('\\*', i)) { while (i < text.length && text[i] !== '\n') i++; continue }
     if (text.startsWith('(*', i)) {
       const from = at(2)
@@ -97,6 +97,7 @@ export function tokenise(text) {
       continue
     }
     const number = /^[0-9]+/.exec(text.slice(i, i + 40))
+    if (number && Number(number[0]) > 2147483647) throw new Unreadable('This number is too big. The largest one here is 2147483647, as in the TLA+ tools.', at(number[0].length))
     if (number) { out.push({ k: 'number', v: number[0], at: at(number[0].length) }); i += number[0].length; continue }
     const rule = /^(-{4,}|={4,})/.exec(text.slice(i, i + 400))
     if (rule) { out.push({ k: rule[0][0] === '-' ? 'rule' : 'end', v: rule[0], at: at(rule[0].length) }); i += rule[0].length; continue }
@@ -590,7 +591,8 @@ const SETTINGS = {
 }
 
 export function readSettings(text) {
-  const tokens = tokenise(text)
+  let tokens
+  try { tokens = tokenise(text) } catch (x) { if (x.at) x.at.settings = true; throw x }
   for (const t of tokens) t.at.settings = true
   const out = { spec: null, init: null, next: null, invariants: [], properties: [], constraints: [], deadlock: true, constants: [] }
   let i = 0
@@ -599,7 +601,7 @@ export function readSettings(text) {
   const value = () => {
     const t = tokens[i++]
     if (t.k === 'number') return { v: Number(t.v) }
-    if (t.v === '-' && tokens[i].k === 'number') return { v: -Number(tokens[i++].v) }
+    if (t.v === '-') fail('A number in the settings can’t be below 0. Write a definition in the spec, such as Low == -2, and use NAME <- Low here.', t.at)
     if (t.k === 'string') return { v: t.v }
     if (t.v === 'TRUE' || t.v === 'FALSE') return { v: t.v === 'TRUE' }
     if (t.k === 'name') return { model: t.v }

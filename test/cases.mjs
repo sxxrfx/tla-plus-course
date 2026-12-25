@@ -35,6 +35,10 @@ const CASES = [
   ['a promise that is not written anywhere', 'unreadable', null, 0, 0, plain + 'INVARIANT Gone\n', `Init == x = 0\nNext == x' = x`, /^\.cfg line 3: .*Gone/],
   ['a promise about one step only', 'unreadable', null, 0, 0, plain + 'PROPERTY Up\n', `Init == x = 0\nNext == x' = x\nUp == x' = x`, /^G line 6: Up/],
   ['a set with no end is refused', 'unreadable', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == \\A n : n = n`],
+  ['a written number past the largest one', 'unreadable', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == 9007199254740993 = 9007199254740992`, /line 6: .*2147483647/],
+  ['a setting past the largest number', 'unreadable', null, 0, 0, plain + 'CONSTANT N = 2147483648\nINVARIANT Inv\n', `CONSTANT N\nInit == x = 0\nNext == x' = x\nInv == x < N`, /^\.cfg line 3: .*2147483647/],
+  ['the largest number', 'holds', null, 1, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == 2147483647 > 2147483646`],
+  ['a size past the largest number', 'senseless', null, 1, 1, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == Cardinality(-2147483647..2147483647) > 0`],
   ['CHOOSE takes the text that was met first as a name', 'holds', null, 1, 0, plain + 'INVARIANT Inv\n', `zed == 1\nInit == x = 0\nNext == x' = x\nInv == (CHOOSE s \\in {"abc", "zed"} : TRUE) = "zed"`],
   ['a membership at the front of square brackets', 'unreadable', null, 0, 0, plain, `Init == x = 0\nNext == x' = x\nOdd(p) == [p \\in Nat EXCEPT !.n = 1]`],
   ['a PlusCal program without its translation', 'unreadable', null, 0, 0, 'SPECIFICATION Spec\n', `(* --algorithm Count {\n  variables n = 0;\n  { a: n := n + 1 }\n} *)`, /line 4.*PlusCal/],
@@ -44,7 +48,7 @@ const real = process.argv[2] === '--tlc' ? await import('./tlc.mjs') : null
 real?.warm()
 let bad = 0, same = 0
 for (const [name, verdict, kind, states, long, settings, body, says] of CASES) {
-  const files = { G: `---- MODULE G ----\nEXTENDS Integers\nVARIABLE x\n${body}\n====\n` }, r = check(files, 'G', settings)
+  const files = { G: `---- MODULE G ----\nEXTENDS Integers, FiniteSets\nVARIABLE x\n${body}\n====\n` }, r = check(files, 'G', settings)
   const got = [r.verdict, r.kind ?? null, r.states, r.trace.length], want = [verdict, kind, states, long]
   if (String(got) !== String(want)) { bad++; console.log(`WRONG  ${name}: expected ${want}, got ${got} ${r.message ?? ''}`) }
   if (says && !says.test(`${r.module ?? 'G'} line ${r.at?.[0]}: ${r.message}`)) { bad++; console.log(`WRONG  ${name}: it said, on line ${r.at?.[0]}, “${r.message}”`) }

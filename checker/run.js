@@ -1,6 +1,6 @@
 // Runs a spec: visits every state it can reach, in order of distance from the start, and tests every promise.
 import { Unreadable } from './read.js'
-import { load, trail, STARTING } from './mean.js'
+import { load, trail, tem, STARTING } from './mean.js'
 import * as V from './value.js'
 import { liveness, Watch } from './live.js'
 
@@ -40,7 +40,7 @@ function build(files, root, settingsText) {
     inside(spec, () => takeApart(spec.code, null, (code, e) => {
       if (code.level < 2) return model.init.push({ code, e })
       if (code.always?.level === 2) return takeStep(code.always, e, (a, v, x) => { covers(v, x, names, code.at); model.next.push({ code: a, e: x }) })
-      if (code.fair) return model.fair.push(code.tem(e))
+      if (code.fair) return model.fair.push(tem(code, e))
       throw new Unreadable('I can read Init, [][Next]_vars and fairness in a spec, but not this part.', code.at, true)
     }))
     if (model.next.length !== 1) inside(spec, () => { throw new Unreadable(model.next.length ? 'This spec has more than one [][Next]_vars. I can only follow one.' : 'This spec never says what a step is. It needs [][Next]_vars.', spec.at, model.next.length > 1) })
@@ -62,7 +62,7 @@ function build(files, root, settingsText) {
       if (code.level === 2) throw new Unreadable(`${p.name} speaks about one step. As a promise it needs [][…]_vars around it.`, p.at)
       if (code.always && code.always.level < 2) return model.invariants.push({ ...named, code: code.always })
       if (code.always?.level === 2) return model.steps.push({ ...named, code: code.always })
-      return model.runs.push({ ...named, formula: code.tem(e) })
+      return model.runs.push({ ...named, formula: tem(code, e) })
     }))
   }
   return model

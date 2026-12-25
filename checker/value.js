@@ -241,7 +241,6 @@ export const cap = (a, b) => {
 }
 export const minus = (a, b) => lazily(v => a.has(v) && !b.has(v), () => a.list().filter(x => !b.has(x)), () => countable(a))
 export const filter = (a, test) => countable(a) ? new Few(a.list().filter(test), true) : lazily(v => a.has(v) && test(v), () => a.list(), () => false)
-export const subset = (a, b) => a.list().every(x => b.has(x))
 
 // keys is null for a row, whose names are 1, 2, 3 and so on
 export class Fn {
@@ -335,15 +334,4 @@ function write(v) {
   if (!f.keys || !f.vals.length) return '<<' + f.vals.map(write).join(', ') + '>>'
   if (f.shape() === 'record') return '[' + f.keys.map((k, i) => k + ' |-> ' + write(f.vals[i])).join(', ') + ']'
   return '(' + f.keys.map((k, i) => write(k) + ' :> ' + write(f.vals[i])).join(' @@ ') + ')'
-}
-
-// a spec's value as plain JSON, for the page and the command line
-export function plain(v) {
-  if (typeof v !== 'object') return v
-  if (v instanceof Named) return v.name
-  if (v instanceof SetV) return { set: v.list().map(plain) }
-  const f = v.whole()
-  if (!f.keys) return f.vals.map(plain)
-  if (f.shape() === 'record') return Object.fromEntries(f.keys.map((k, i) => [k, plain(f.vals[i])]))
-  return { map: f.keys.map((k, i) => [plain(k), plain(f.vals[i])]) }
 }

@@ -11,6 +11,7 @@ export function judge(a, b) {
   if (a.verdict === 'unreadable' && a.unsupported || a.verdict === 'unfinished') return 'declined'
   if (b.verdict === 'unfinished' || b.verdict === 'refused') return 'lost'
   if (['empty', 'senseless'].includes(a.verdict) && b.verdict === 'holds' && b.states === 0) return 'same'
+  if (b.verdict === 'always') return a.verdict === 'holds' ? 'same' : 'DIFFERENT'
   if (['breaks', 'senseless'].includes(a.verdict) && ['breaks', 'senseless'].includes(b.verdict) && a.verdict !== b.verdict) return 'order'
   if (a.verdict !== b.verdict) return 'DIFFERENT'
   if (a.verdict === 'breaks') {

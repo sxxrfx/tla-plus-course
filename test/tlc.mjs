@@ -57,6 +57,7 @@ export function read(log) {
   for (const [code, kind] of [[2104, 'assume'], [2110, 'invariant'], [2107, 'invariant'], [2230, 'invariant'], [2112, 'step'], [2108, 'start'], [2114, 'stuck'], [2116, 'run']]) if (has(code)) return said('breaks', kind, has(code))
   const odd = [2213, 2214, 2115, 2236, 2280].map(has).find(Boolean) ?? messages.find(m => m.code === 1000 && /In evaluation, the identifier \S+ is either undefined/.test(m.text))
   if (odd) return said('refused', null, odd)
+  if (has(2253)) return said('always', null, has(2253))   // TLC refuses to test what can't be false
   if (has(2118)) return said('empty')
   if (/Parsing or semantic analysis failed|Could not parse module|\*\*\* (Errors|Parse Error)|Lexical error/.test(log)) return said('unreadable', null, { text: log.slice(-1500) })
   const wrong = messages.find(m => m.kind === 1)

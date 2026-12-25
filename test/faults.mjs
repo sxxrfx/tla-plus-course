@@ -26,5 +26,8 @@ export const FAULTS = [
   at('mean.js', 'SubSeq starts one place late', 'xs.slice(m - 1, n)', 'xs.slice(m, n)'),
   at('mean.js', 'an IF in a step always goes one way', 'go: (e, s, t, k) => (bool(c, e, s, t) ? a : b).go(e, s, t, k)', 'go: (e, s, t, k) => a.go(e, s, t, k)'),
   at('mean.js', 'only the last change of an EXCEPT is made', 'changes.reduce(', 'changes.slice(-1).reduce('),
+  at('mean.js', 'definitions that call each other are read only once', 'while (defs.map(again => again()).some(Boolean));', ''),
+  at('mean.js', 'UNCHANGED can’t take apart a list it is handed', 'keep: (e, s, t, k) => { const v = lazy(e); return v instanceof Lazy ? keep(v.code, v.e, s, t, k) : k() },', ''),
+  at('mean.js', 'names marked LOCAL can be seen from outside', 'return this.local.has(name) ? undefined : this.names.get(name)', 'return this.names.get(name)'),
   at('order.js', 'names are not put in the order TLC meets them', 'return [...line, ...text]', 'return [...text, ...line]'),
 ]

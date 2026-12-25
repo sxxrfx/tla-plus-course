@@ -11,6 +11,7 @@ const settings = 'INIT Init\nNEXT Next\nPROPERTY Run\n'
 const SLIPS = [
   ['<>(TRUE)', true], ['<>(1 = 1)', true], ['(1 = 2) ~> (x = 1)', true], ['[](1 = 1 \\/ <>[](x = 1))', true],
   ['[](x = 0 => <>(1 = 1))', true], ['[](1 = 2 => <>(x = 1))', true], ['[](1 = 2 => [](x = 1))', true], ['(1 = 1) \\/ <>(x = 1)', true],
+  ['[](\\A i \\in 2147483646..2147483647 : i > x)', true],   // the range ends at the largest number, and TLC counts past it
 ]
 
 const { pick, chance } = dice(7)

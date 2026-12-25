@@ -103,6 +103,7 @@ try { // the command line
   is('a right answer', [say('answer', '4', x.id, x.answer).out.ok, say('state').out.exercises], [true, [`4/${x.id}`]])
   is('a wrong answer ends with 1', say('answer', '4', x.id, x.wrong[0].text).code, 1)
   is('an unknown command ends with 2', say('dance').code, 2)
+  { const r = say('look', 'theme'); is('a command that lacks something says what it needs', [r.code, /look NAME VALUE/.test(r.err)], [2, true]) }
   is('an unknown lesson ends with 1', say('lesson', '99').code, 1)
   await Promise.all(Array.from({ length: 12 }, (_, i) => promisify(execFile)(process.execPath, [CLI, 'mark', '1', String(i + 1), '--data', data])))
   is('twelve commands at once lose nothing', say('state').out.marks.length, 12)
