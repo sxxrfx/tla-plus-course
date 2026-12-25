@@ -1,6 +1,6 @@
 // A test that has never failed proves nothing. This breaks the checker on purpose, one mistake at a time, and asks whether the tests notice.
 //   node test/broken.mjs [A B]    every mistake, or those from A to B, against the kept answers
-//   node test/broken.mjs --tlc N  mistake number N against the real TLC, on 40 new random specs
+//   node test/broken.mjs --tlc N  mistake number N against the real TLC, on 150 new random specs
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { FAULTS } from './faults.mjs'
@@ -17,7 +17,7 @@ const run = (fault, ...args) => new Promise(done => {
 const TESTS = [['cases', 'test/cases.mjs'], ['kept answers', 'test/known.mjs', '--first'], ['lessons', 'test/lessons.mjs', '--quick']]
 
 if (process.argv[2] === '--tlc') {
-  const n = Number(process.argv[3]), { out, failed } = await run(n, 'test/random.mjs', '700000', '40')
+  const n = Number(process.argv[3]), { out, failed } = await run(n, 'test/random.mjs', '1700000', '150')
   console.log(`${FAULTS[n].what}:\n${out}`)
   process.exit(failed ? 0 : 1)
 }

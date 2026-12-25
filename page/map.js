@@ -2,12 +2,12 @@
 import { $, $$, esc } from './show.js'
 import { lessonLink } from './lesson.js'
 
-const WIDE = 920
+const WIDE = 960
 let spots = null
 function place(heads) {
   const deep = {}, layers = [], spot = {}
   for (const l of heads) { deep[l.id] = l.needs.length ? 1 + Math.max(...l.needs.map(n => deep[n])) : 0; (layers[deep[l.id]] ??= []).push(l.id) }
-  const put = row => row.forEach((id, i) => { spot[id] = { x: WIDE / 2 + (i - (row.length - 1) / 2) * 148, y: 60 + deep[id] * 100 } })
+  const put = row => row.forEach((id, i) => { spot[id] = { x: WIDE / 2 + (i - (row.length - 1) / 2) * 138, y: 60 + deep[id] * 100 } })
   layers.forEach(put)
   // each lesson moves towards its neighbours a few times, so fewer lines cross
   for (let k = 0; k < 12; k++) for (const row of k % 2 ? [...layers].reverse() : layers) {

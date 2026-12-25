@@ -54,10 +54,10 @@ export function run(C, view) {
     if (!out.isConnected) return
     if (!r.done) { $('[data-n]', out).textContent = `${count(r.states, 'state')} so far`; return }
     work = null
-    const root = /-{4,} *MODULE +(\w+)/.exec(s.text)?.[1] ?? 'Spec', mine = !r.module || r.module === root, line = r.at && mine ? r.at[0] : null, text = line && s.text.split('\n')[line - 1]
-    out.innerHTML = `<div class="res ${r.ok ? 'ok' : 'no'}"><div class="head"><h3>${esc(r.head)}</h3><p>${esc(r.say)}${r.at && !mine ? ` Look at line ${r.at[0]} of ${esc(r.module)}.` : ''}</p></div>${text ? `<button class="where" data-line="${line}"><b>Line ${line}</b>${esc(text.trim())}</button>` : ''}${r.unsupported ? '<p class="hint">This is a gap in this checker, and may be fine TLA+. The TLA+ tools can check it.</p>' : ''}${r.trace.length ? '<div class="bench"></div>' : ''}</div>`
+    const root = /-{4,} *MODULE +(\w+)/.exec(s.text)?.[1] ?? 'Spec', set = r.module === '.cfg', mine = set || !r.module || r.module === root, line = r.at && mine ? r.at[0] : null, text = line && (set ? s.set : s.text).split('\n')[line - 1]
+    out.innerHTML = `<div class="res ${r.ok ? 'ok' : 'no'}"><div class="head"><h3>${esc(r.head)}</h3><p>${esc(r.say)}${r.at && !mine ? ` Look at line ${r.at[0]} of ${esc(r.module)}.` : ''}</p></div>${text ? `<button class="where" data-line="${line}"${set ? ' data-set' : ''}><b>Line ${line}${set ? ' of What to check' : ''}</b>${esc(text.trim())}</button>` : ''}${r.unsupported ? '<p class="hint">This is a gap in this checker, and may be fine TLA+. The TLA+ tools can check it.</p>' : ''}${r.trace.length ? '<div class="bench"></div>' : ''}</div>`
     if (r.trace.length) { const b = bench($('.bench', out), { specs: { it: { text: s.text, labels: {} } } }, { spec: 'it', trace: r.trace, loop: r.loop, kind: r.kind, names: r.names, bad: r.verdict === 'senseless' ? r.message : undefined }); b.to(b.length - 1) }
-    numbers(r.ok ? null : line); files(C, view)
+    numbers(r.ok || set ? null : line); files(C, view)
   })
 }
 export function practiceClick(C, view, b) {
@@ -69,7 +69,7 @@ export function practiceClick(C, view, b) {
   else if (d.del) { save(C); gone = C.does.remove(d.del); work?.stop(); work = null; practice(C, view) }
   else if (d.key) { $('.text textarea', view).focus(); document.execCommand('insertText', false, d.key) }
   else if (d.line) {
-    const t = $('.text textarea', view), rows = t.value.split('\n'), from = rows.slice(0, d.line - 1).join('\n').length + (d.line > 1 ? 1 : 0)
+    const t = $('set' in d ? '.sets textarea' : '.text textarea', view), rows = t.value.split('\n'), from = rows.slice(0, d.line - 1).join('\n').length + (d.line > 1 ? 1 : 0)
     t.focus(); t.setSelectionRange(from, from + rows[d.line - 1].length)
   } else return false
   return true

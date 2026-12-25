@@ -1,8 +1,8 @@
 // Thousands of small random specs, through the page's checker and through the real TLC.
-//   node test/random.mjs FIRST HOW_MANY
+//   node test/random.mjs FIRST HOW_MANY    from a million on they are machines (test/deep.mjs)
 import fs from 'node:fs'
 import path from 'node:path'
-import { growSpec } from './grow.mjs'
+import { grow } from './deep.mjs'
 import { ours, rest } from './ours.mjs'
 import { judge, tell } from './judge.mjs'
 import { tlc, warm, pool, WORK } from './tlc.mjs'
@@ -11,7 +11,7 @@ const first = Number(process.argv[2] ?? 1), many = Number(process.argv[3] ?? 200
 warm()
 const tally = {}, verdicts = {}, odd = []
 await pool(Array.from({ length: many }, (_, i) => first + i), 5, async seed => {
-  const { files, root, settings } = growSpec(seed)
+  const { files, root, settings } = grow(seed)
   const [mine, real] = await Promise.all([ours(files, root, settings, { most: 20000, seconds: 20 }), tlc(files, root, settings, { seconds: 40, memory: 200, keep: false })])
   const sort = judge(mine, real), what = `${real.verdict} ${real.kind ?? ''}`.trim()
   tally[sort] = (tally[sort] ?? 0) + 1

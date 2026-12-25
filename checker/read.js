@@ -591,6 +591,7 @@ const SETTINGS = {
 
 export function readSettings(text) {
   const tokens = tokenise(text)
+  for (const t of tokens) t.at.settings = true
   const out = { spec: null, init: null, next: null, invariants: [], properties: [], constraints: [], deadlock: true, constants: [] }
   let i = 0
   const fail = (message, at = tokens[i].at) => { throw new Unreadable(message, at) }

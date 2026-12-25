@@ -24,7 +24,7 @@ const BLOCK = {
   calc: (b, c, i) => `<div class="calc" data-calc="${i}">${b.sums.map(x => `<div><input value="${esc(x.text)}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Type something else to work it out"><output></output>${x.say ? `<p>${prose(x.say)}</p>` : ''}</div>`).join('')}</div>`,
   table: b => `<div class="tab"><table><tr>${b.head.map(h => `<th scope="col">${prose(h)}</th>`).join('')}</tr>${b.rows.map(r => `<tr>${r.map(x => `<td>${prose(x)}</td>`).join('')}</tr>`).join('')}</table></div>`,
   two: b => `<div class="two">${b.items.map(x => `<div class="${x.good ? 'good' : 'bad'}"><h3>${x.good ? 'Works' : 'Fails'}</h3><div class="lines">${listing(x.code)}</div><p class="verdict">${prose(x.say ?? '')}</p></div>`).join('')}</div>`,
-  ask: (b, c) => `<div class="ask" id="q-${b.id}" data-q="${b.id}"><h3>${prose(b.ask)}</h3><ul>${b.options.map((o, i) => `<li><button data-opt="${i}"><span>${prose(o.text)}</span><b></b></button></li>`).join('')}</ul><p class="why" role="status"></p></div>`,
+  ask: (b, c) => `<div class="ask" id="q-${b.id}" data-q="${b.id}"><h3>${prose(b.ask)}</h3><ul>${b.options.map((o, i) => `<li><button data-opt="${i}"><span>${prose(o.text)}</span> <b></b></button></li>`).join('')}</ul><p class="why" role="status"></p></div>`,
   ex: (x, c) => {
     c.heads.push(['ex-' + x.id, x.title])
     const k = `${c.l.id}/${x.id}`, done = c.C.now.solved[k]

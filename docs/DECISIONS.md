@@ -20,4 +20,4 @@
 
 **The builder checks first.** It writes both files into a new folder and swaps the folders only if every check passed.
 
-**Fairness.** Lesson 25 is new. It keeps one idea from the pilot on fairness, starting with somebody who is kept waiting, and drops the rest of that style.
+**Fairness.** Lesson 25 is new. The fairness pilot of the first version was never judged, so only two of its habits are used, where they are clearer: a run that goes wrong comes before the rule that forbids it, and a question comes before its answer. The pilot itself is the longer text of lesson 25, with every word kept.

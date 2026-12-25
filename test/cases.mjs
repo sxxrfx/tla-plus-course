@@ -31,7 +31,9 @@ const CASES = [
   ['fairness as a promise asks nothing at the start', 'breaks', 'step', 2, 2, 'SPECIFICATION Spec\nPROPERTY Fair\nPROPERTY Down\n', `Init == x = 0\nNext == x' = 1\nSpec == Init /\\ [][Next]_x\nFair == WF_x(x' = 1 /\\ (CHOOSE q \\in {} : TRUE) = x)\nDown == [][x' < x]_x`],
   ['nothing is a part of anything', 'holds', null, 1, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == {} \\subseteq <<x>>`],
   ['a promise that is a number', 'senseless', null, 0, 0, plain + 'INVARIANT Wrong\nINVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nWrong == x = 1\nInv == 1 + 1`],
-  ['symmetry is refused', 'unreadable', null, 0, 0, plain + 'SYMMETRY Perms\n', `Init == x = 0\nNext == x' = x\nPerms == {}`],
+  ['symmetry is refused', 'unreadable', null, 0, 0, plain + 'SYMMETRY Perms\n', `Init == x = 0\nNext == x' = x\nPerms == {}`, /^\.cfg line 3: SYMMETRY/],
+  ['a promise that is not written anywhere', 'unreadable', null, 0, 0, plain + 'INVARIANT Gone\n', `Init == x = 0\nNext == x' = x`, /^\.cfg line 3: .*Gone/],
+  ['a promise about one step only', 'unreadable', null, 0, 0, plain + 'PROPERTY Up\n', `Init == x = 0\nNext == x' = x\nUp == x' = x`, /^G line 6: Up/],
   ['a set with no end is refused', 'unreadable', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == \\A n : n = n`],
   ['CHOOSE takes the text that was met first as a name', 'holds', null, 1, 0, plain + 'INVARIANT Inv\n', `zed == 1\nInit == x = 0\nNext == x' = x\nInv == (CHOOSE s \\in {"abc", "zed"} : TRUE) = "zed"`],
   ['a membership at the front of square brackets', 'unreadable', null, 0, 0, plain, `Init == x = 0\nNext == x' = x\nOdd(p) == [p \\in Nat EXCEPT !.n = 1]`],
@@ -45,7 +47,7 @@ for (const [name, verdict, kind, states, long, settings, body, says] of CASES) {
   const files = { G: `---- MODULE G ----\nEXTENDS Integers\nVARIABLE x\n${body}\n====\n` }, r = check(files, 'G', settings)
   const got = [r.verdict, r.kind ?? null, r.states, r.trace.length], want = [verdict, kind, states, long]
   if (String(got) !== String(want)) { bad++; console.log(`WRONG  ${name}: expected ${want}, got ${got} ${r.message ?? ''}`) }
-  if (says && !says.test(`line ${r.at?.[0]}: ${r.message}`)) { bad++; console.log(`WRONG  ${name}: it said, on line ${r.at?.[0]}, “${r.message}”`) }
+  if (says && !says.test(`${r.module ?? 'G'} line ${r.at?.[0]}: ${r.message}`)) { bad++; console.log(`WRONG  ${name}: it said, on line ${r.at?.[0]}, “${r.message}”`) }
   if (real) {
     const b = await real.tlc(files, 'G', settings), v = judge({ ...r, long: r.trace.length }, b)
     if (['DIFFERENT', 'order'].includes(v)) { bad++; console.log(v + tell({ id: name, ours: { ...r, long: r.trace.length, ms: 0 }, theirs: b })) } else same++

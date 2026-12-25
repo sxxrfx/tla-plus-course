@@ -67,7 +67,7 @@ export function bench(host, lesson, o) {
     if (r.trace.length) { hist = r.trace.map(x => ({ ...x, g: g.states.findIndex(s => JSON.stringify(s.say) === JSON.stringify(x.say)) })); loop = r.loop ?? null; kind = r.kind }
     return r
   }
-  const wrongAt = k => kind === 'run' ? false : g && hist[k].g >= 0 ? !!g.states[hist[k].g].bad || (kind && k === hist.length - 1) : k === hist.length - 1 && !!kind
+  const wrongAt = k => kind === 'run' ? false : g && hist[k].g >= 0 ? !!g.states[hist[k].g].bad || (!!kind && k === hist.length - 1) : k === hist.length - 1 && !!kind
   const range = name => where[name] ? lines.filter(l => l.n >= where[name][0] && l.n <= where[name][1]).map(l => l.n) : []
   const show = v => o.words ? String(v).replace(/"/g, '') : v
 

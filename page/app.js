@@ -167,7 +167,7 @@ function choose() {
 const DOES = {
   search, choose,
   menu() { const m = $('.sheetnav'); if (m) return m.remove(); const n = document.createElement('nav'); n.className = 'sheetnav'; n.setAttribute('aria-label', 'Course'); n.innerHTML = links(); document.body.append(n) },
-  backup() { save(C.does.backup(), `tla-course-${new Date().toISOString().slice(0, 10)}.json`) },
+  backup() { save(C.does.backup(), `tla-course-${new Date().toLocaleDateString('sv-SE')}.json`) },
   damaged() { save(localStorage.getItem(KEY + '.broken') ?? '', 'tla-course-damaged.txt') },
   again() { C.does.look('motion', C.now.look.motion); bar() },
   calm() { C.calm(); bar() },

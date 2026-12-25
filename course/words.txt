@@ -49,7 +49,7 @@ means: The list of states that leads from the start to a broken promise.
 lesson: 9
 
 fairness
-means: If a step stays possible, it must happen some day.
+means: A rule that a step can’t be put off for ever. Weak fairness is for a step that stays possible, strong fairness for one that is possible again and again.
 lesson: 25
 say: WF_vars(Move)
 not: Taking turns one by one.

@@ -20,7 +20,7 @@ export function prepare(files, root, settingsText) {
   }
 }
 function build(files, root, settingsText) {
-  const { world, scope, settings } = load(files, root, settingsText)
+  const { world, scope, settings } = load(files, root, settingsText), top = Object.assign([1, 1, 1, 1], { settings: true })
   const names = world.variables, n = names.length
   const find = (set, what, most) => {
     const entry = need(scope.names.get(set.name), set, what)
@@ -28,6 +28,7 @@ function build(files, root, settingsText) {
     if (entry.level > most) throw new Unreadable(`${set.name} speaks about ${entry.level === 3 ? 'a whole run' : 'a step'}, and this setting needs something about ${most === 1 ? 'one state' : 'one step'}.`, set.at)
     return { code: entry.code, e: null, name: set.name, at: entry.at, module: entry.module }
   }
+  const inside = (p, f) => { try { return f() } catch (x) { if (x instanceof Unreadable) x.module ??= p.module; throw x } }
   const model = {
     world, scope, settings, names, notes: new Set(world.notes), init: [], next: [], fair: [],
     invariants: settings.invariants.map(x => find(x, 'definition', 1)), constraints: settings.constraints.map(x => find(x, 'definition', 1)),
@@ -36,18 +37,18 @@ function build(files, root, settingsText) {
   if (settings.spec) {
     if (settings.init || settings.next) throw new Unreadable('Give either SPECIFICATION, or INIT and NEXT.', settings.spec.at)
     const spec = find(settings.spec, 'definition', 3)
-    takeApart(spec.code, null, (code, e) => {
+    inside(spec, () => takeApart(spec.code, null, (code, e) => {
       if (code.level < 2) return model.init.push({ code, e })
       if (code.always?.level === 2) return takeStep(code.always, e, (a, v, x) => { covers(v, x, names, code.at); model.next.push({ code: a, e: x }) })
       if (code.fair) return model.fair.push(code.tem(e))
       throw new Unreadable('I can read Init, [][Next]_vars and fairness in a spec, but not this part.', code.at, true)
-    })
-    if (model.next.length !== 1) throw new Unreadable(model.next.length ? 'This spec has more than one [][Next]_vars. I can only follow one.' : 'This spec never says what a step is. It needs [][Next]_vars.', spec.at, model.next.length > 1)
+    }))
+    if (model.next.length !== 1) inside(spec, () => { throw new Unreadable(model.next.length ? 'This spec has more than one [][Next]_vars. I can only follow one.' : 'This spec never says what a step is. It needs [][Next]_vars.', spec.at, model.next.length > 1) })
   } else if (!settings.init && !settings.next && !n) {
     model.still = true
     return model
   } else {
-    if (!settings.init || !settings.next) throw new Unreadable('The settings need SPECIFICATION, or both INIT and NEXT.', [1, 1, 1, 1])
+    if (!settings.init || !settings.next) throw new Unreadable('The settings need SPECIFICATION, or both INIT and NEXT.', top)
     model.init.push(find(settings.init, 'definition', 1))
     model.next.push(find(settings.next, 'definition', 2))
     model.top = settings.next.name
@@ -55,14 +56,14 @@ function build(files, root, settingsText) {
   if (!n) throw new Unreadable('This spec has no variables, so it has no states.', [1, 1, 1, 1])
   for (const set of settings.properties) {
     const p = find(set, 'definition', 3)
-    takeApart(p.code, null, (code, e) => {
+    inside(p, () => takeApart(p.code, null, (code, e) => {
       const named = { code, e, name: p.name, at: p.at, module: p.module }
       if (code.level < 2) return model.starts.push(named)
       if (code.level === 2) throw new Unreadable(`${p.name} speaks about one step. As a promise it needs [][…]_vars around it.`, p.at)
       if (code.always && code.always.level < 2) return model.invariants.push({ ...named, code: code.always })
       if (code.always?.level === 2) return model.steps.push({ ...named, code: code.always })
       return model.runs.push({ ...named, formula: code.tem(e) })
-    })
+    }))
   }
   return model
 }
@@ -234,12 +235,15 @@ export function check(files, root, settings, options) {
   })
 }
 
+/** Stands where the name of a module does, for trouble in the settings. No module can have this name. */
+export const SETTINGS = '.cfg'
 export function whatever(f) {
   try { return f() } catch (x) { return trouble(x) }
 }
 export function trouble(x) {
-  if (x instanceof Unreadable) return { verdict: 'unreadable', message: x.message, at: x.at, module: x.module, unsupported: x.unsupported, states: 0, trace: [] }
-  if (x instanceof Broken) return { verdict: 'senseless', message: x.message, at: x.at, module: x.module, states: 0, trace: [] }
+  const module = x.at?.settings ? SETTINGS : x.module
+  if (x instanceof Unreadable) return { verdict: 'unreadable', message: x.message, at: x.at, module, unsupported: x.unsupported, states: 0, trace: [] }
+  if (x instanceof Broken) return { verdict: 'senseless', message: x.message, at: x.at, module, states: 0, trace: [] }
   if (x instanceof TooBig) return { verdict: 'unfinished', message: x.message, states: 0, trace: [] }
   if (x instanceof RangeError) return { verdict: 'senseless', message: 'A definition here calls itself without end.', at: null, states: 0, trace: [] }
   throw x

@@ -120,7 +120,7 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
     files[root] = name(s.text) ? s.text : `---- MODULE Spec ----\n${s.text}\n====`
     return [files, root, s.set]
   }
-  const fix = (s, r) => name(s.text) || !r.at ? r : { ...r, at: [r.at[0] - 1, ...r.at.slice(1)] }
+  const fix = (s, r) => name(s.text) || !r.at || r.module === '.cfg' ? r : { ...r, at: [r.at[0] - 1, ...r.at.slice(1)] }
   const verdict = r => ({ head: { holds: 'It holds', empty: 'No first state', senseless: 'The checker can’t go on', unreadable: 'This can’t be read', unfinished: 'Too many states' }[r.verdict] ?? (r.kind === 'stuck' ? 'Stuck' : 'Promise broken'), say: tell(r), ok: r.verdict === 'holds' })
 
   const does = {
