@@ -26,14 +26,14 @@ export function readLesson(text, id) {
     }
     i++
     const [, k, rest] = head
-    if (k === 'spec') l.specs[rest] = readSpec(rest, until(closed))
+    if (k === 'spec') l.specs[rest] = readSpec(rest, until(closed), l.specs)
     else if (k === 'exercise') l.blocks.push(readExercise(rest, until(closed)))
     else l.blocks.push(BLOCK[k](rest, until(blank), k))
   }
   return l
 }
 
-function readSpec(name, lines) {
+function readSpec(name, lines, others) {
   const s = { name, module: name[0].toUpperCase() + name.slice(1), set: '', labels: {}, with: [], expect: null, title: '' }
   let i = 0
   for (; lines[i]?.startsWith('@'); i++) {
@@ -44,7 +44,22 @@ function readSpec(name, lines) {
     else s[k] = v
   }
   s.text = lines.slice(i).join('\n')
-  return s
+  if (!s.from) return s
+  const [first, ...gaps] = words(s.from), b = others[first]
+  return { ...s, set: s.set || b.set, labels: { ...b.labels, ...s.labels }, text: change(b.text, s.text, gaps) }
+}
+
+// A spec that is another one with some definitions written anew, and a gap where the named ones stood.
+function change(base, fresh, gaps) {
+  const put = new Map(gaps.map(n => [n, '%%'])), lines = fresh.split('\n')
+  for (const [n, [a, b]] of Object.entries(places(fresh))) put.set(n, lines.slice(a - 1, b).join('\n'))
+  let out = base
+  for (const [n, t] of put) {
+    const at = places(out)[n], all = out.split('\n')
+    if (!at) throw new Error(`There is no ${n} to change.`)
+    out = [...all.slice(0, at[0] - 1), t, ...all.slice(at[1])].join('\n')
+  }
+  return out
 }
 
 const options = lines => {

@@ -132,70 +132,11 @@ Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
 @end
 
 @spec second
-@set INIT Init
-@set NEXT Next
-@set INVARIANT Same
-@label SayYes $1 says yes
-@label No $1 goes home
-@label Hear The yes of $1 arrives
-@label Announce The registrar marries them
-@label CallOff The registrar calls it off
-@label Learn $1 reads the answer
-EXTENDS Integers
-VARIABLES at, book, heard, sky
-
-People == {"Ada", "Ben"}
-vars == <<at, book, heard, sky>>
-Init == at = [p \in People |-> "thinks"] /\ book = "open" /\ heard = {} /\ sky = {}
-SayYes(p) == /\ at[p] = "thinks" /\ at' = [at EXCEPT ![p] = "yes"]
-             /\ sky' = sky \cup {[kind |-> "yes", from |-> p]} /\ UNCHANGED <<book, heard>>
-No(p) == at[p] = "thinks" /\ at' = [at EXCEPT ![p] = "home"] /\ UNCHANGED <<book, heard, sky>>
-Hear(p) == /\ book = "open" /\ [kind |-> "yes", from |-> p] \in sky
-           /\ heard' = heard \cup {p} /\ UNCHANGED <<at, book, sky>>
-CallOff == /\ book = "open" /\ book' = "home"
-           /\ sky' = sky \cup {[kind |-> "home"]} /\ UNCHANGED <<at, heard>>
-Learn(p) == /\ at[p] = "yes" /\ [kind |-> book] \in sky
-            /\ at' = [at EXCEPT ![p] = book] /\ UNCHANGED <<book, heard, sky>>
-
-%%
-
-End == (\A p \in People : at[p] \in {"married", "home"}) /\ UNCHANGED vars
-Next == Announce \/ CallOff \/ End \/ \E p \in People : SayYes(p) \/ No(p) \/ Hear(p) \/ Learn(p)
-Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
+@from stays Announce
 @end
 
 @spec first
-@set INIT Init
-@set NEXT Next
-@set INVARIANT Same
-@label SayYes $1 says yes
-@label No $1 goes home
-@label Hear The yes of $1 arrives
-@label Announce The registrar marries them
-@label CallOff The registrar calls it off
-@label Learn $1 reads the answer
-EXTENDS Integers
-VARIABLES at, book, heard, sky
-
-People == {"Ada", "Ben"}
-vars == <<at, book, heard, sky>>
-Init == at = [p \in People |-> "thinks"] /\ book = "open" /\ heard = {} /\ sky = {}
-SayYes(p) == /\ at[p] = "thinks" /\ at' = [at EXCEPT ![p] = "yes"]
-             /\ sky' = sky \cup {[kind |-> "yes", from |-> p]} /\ UNCHANGED <<book, heard>>
-Hear(p) == /\ book = "open" /\ [kind |-> "yes", from |-> p] \in sky
-           /\ heard' = heard \cup {p} /\ UNCHANGED <<at, book, sky>>
-Announce == /\ book = "open" /\ heard = People /\ book' = "married"
-            /\ sky' = sky \cup {[kind |-> "married"]} /\ UNCHANGED <<at, heard>>
-CallOff == /\ book = "open" /\ book' = "home"
-           /\ sky' = sky \cup {[kind |-> "home"]} /\ UNCHANGED <<at, heard>>
-Learn(p) == /\ at[p] = "yes" /\ [kind |-> book] \in sky
-            /\ at' = [at EXCEPT ![p] = book] /\ UNCHANGED <<book, heard, sky>>
-
-%%
-
-End == (\A p \in People : at[p] \in {"married", "home"}) /\ UNCHANGED vars
-Next == Announce \/ CallOff \/ End \/ \E p \in People : SayYes(p) \/ No(p) \/ Hear(p) \/ Learn(p)
-Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
+@from stays No
 @end
 
 {lesson 18} said what a wedding must be. But there Ada could see into Ben’s head. Now nobody can. Ada and Ben are far apart, and there are only letters.

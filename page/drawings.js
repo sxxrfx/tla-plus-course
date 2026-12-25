@@ -153,4 +153,23 @@ export const DRAWINGS = {
       ['Ada', 'Ben'].map((p, i) => { const s = at[p], x = i ? 400 : 60, up = sky.some(m => m.kind === 'yes' && m.from === p), far = heard.includes(p); return [person(p, x, 260, p), card('c' + p, x, 160, s === 'home' ? 'at home' : s, s === 'married' ? 'on' : ''), letter('y' + p, up ? i ? far ? 268 : 330 : far ? 192 : 130 : x, up ? far ? 88 : 60 : 130, 'yes', '', up && book !== 'married' && book !== 'home')] }),
       letter('answer', 230, sky.some(m => m.kind !== 'yes') ? 40 : 150, book, 'on', sky.some(m => m.kind !== 'yes')), ring('ring', 230, 166, 214, 60, bad)],
   },
+  hoops: {
+    name: 'People and two hula hoops', wants: ['People'],
+    draw: ({ black, blue, People = [] }, step, bad) => {
+      const side = [[80, 96], [104, 150], [80, 204], [142, 58], [142, 242], [146, 112], [146, 188]], both = [[230, 74], [206, 128], [254, 128], [212, 182], [246, 228]]
+      return [['h1', 'ellipse', { cx: 160, cy: 150, rx: 138, ry: 134, class: 'hoop black' }], ['h2', 'ellipse', { cx: 300, cy: 150, rx: 138, ry: 134, class: 'hoop' }], say('t1', 26, 24, `black ${black.length}`, 'val', 'start'), say('t2', 434, 24, `blue ${blue.length}`, 'val', 'end'),
+        People.map((p, i) => { const l = black.includes(p), r = blue.includes(p), [x, y] = l && r ? both[i % 5] : l || r ? side[i] : [70 + i * 80, 286]; return card(p, r && !l ? 460 - x : x, y, p, l && r ? 'on' : '') }), ring('ring', 230, 150, 56, 90, bad)]
+    },
+  },
+  clerks: {
+    name: 'A leader and three clerks with a page each',
+    draw: ({ page, leader, plan, decided }, step, bad) => [person('l1', leader === 1 ? 120 : -60, 110, 'leader 1'), person('l2', leader === 2 ? 120 : 520, 110, 'leader 2', 'b'), card('plan', 250, 60, `plan: ${plan}`, 'on'), say('d', 330, 66, decided.length ? `decided: ${decided.join(', ')}` : 'nothing decided', 'val', 'start'), line('floor', 'M0 272H460'),
+      [0, 1, 2].map(i => { const x = 90 + i * 140, v = page[i]; return [box('p' + i, x - 46, 160, 92, 112, 'solid'), [0, 1, 2].map(k => line(`l${i}${k}`, `M${x - 32} ${218 + k * 16}H${x + 32}`, 'line')), say('n' + i, x, 292, `clerk ${i + 1}`, ''), card('v' + i, x, 188, v, 'on', v !== 'empty')] }), ring('ring', 384, 62, 72, 26, bad)],
+  },
+  box: {
+    name: 'Three clerks and a box of numbered ballots',
+    draw: ({ word, plan, box: votes = [] }, step, bad) => [plan && [0, 1].map(i => card('plan' + i, 120 + i * 220, 28, plan[i] === 'none' ? `ballot ${i + 1}` : `ballot ${i + 1}: ${plan[i]}`, plan[i] === 'none' ? '' : 'on', true, 130)),
+      [0, 1, 2].map(i => { const x = 80 + i * 150; return [person('c' + i, x, 274, `clerk ${i + 1}`), box('b' + i, x - 52, 62, 104, 100, 'deep'), word && say('w' + i, x, 184, word[i] ? `word: ${word[i]}` : 'no word yet', '')] }),
+      [0, 1, 2].flatMap(i => [1, 2].flatMap(b => ['Ada', 'Ben'].map(v => card(`v${i}${b}${v}`, 80 + i * 150, 62 + b * 34, `${b} ${v}`, 'on', votes.some(x => x.by === i + 1 && x.nr === b && x.for === v), 72)))), ring('ring', 230, 114, 214, 74, bad)],
+  },
 }

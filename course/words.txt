@@ -111,7 +111,6 @@ lesson: 14
 say: Cardinality(inside) <= 1
 
 majority
-also: quorum
 means: More than half of a group. Any two majorities share a person.
 lesson: 20
 say: Cardinality(Q) * 2 > 5
@@ -144,6 +143,11 @@ proof
 means: Reasons that cover every size, written so that a program can check them.
 lesson: 31
 not: A check of ten sizes.
+
+quorum
+means: Another word for a group that is big enough to decide. Often it is any majority.
+lesson: 21
+not: A fixed committee.
 
 reachable
 means: A state is reachable when some run from the start arrives at it.

@@ -40,77 +40,22 @@ Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")  \* Never: o
 @end
 
 @spec together
-@set INIT Init
-@set NEXT Next
-@set INVARIANT Same
-@set CHECK_DEADLOCK FALSE
+@from alone
 @expect holds 12
-@label SayYes $1 says yes
-@label Marry $1 is married
-@label GoHome $1 goes home
-EXTENDS Integers
-VARIABLE at
-
-People == {"Ada", "Ben"}
-Init == at = [p \in People |-> "thinks"]
-
-SayYes(p) == /\ at[p] = "thinks"
-             /\ at' = [at EXCEPT ![p] = "yes"]
-
 Marry(p) == /\ at[p] = "yes"
             /\ \A q \in People : at[q] \in {"yes", "married"}  \* Everybody has said yes.
             /\ at' = [at EXCEPT ![p] = "married"]
-
 GoHome(p) == /\ at[p] \in {"thinks", "yes"}
              /\ \A q \in People : at[q] /= "married"  \* Nobody is married already.
              /\ at' = [at EXCEPT ![p] = "home"]
-
-Next == \E p \in People : SayYes(p) \/ Marry(p) \/ GoHome(p)
-
-Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
 @end
 
 @spec yours
-@set INIT Init
-@set NEXT Next
-@set INVARIANT Same
-@set CHECK_DEADLOCK FALSE
-@label SayYes $1 says yes
-@label Marry $1 is married
-@label GoHome $1 goes home
-EXTENDS Integers
-VARIABLE at
-
-People == {"Ada", "Ben"}
-Init == at = [p \in People |-> "thinks"]
-SayYes(p) == at[p] = "thinks" /\ at' = [at EXCEPT ![p] = "yes"]
-Marry(p) == at[p] = "yes" /\ (\A q \in People : at[q] \in {"yes", "married"}) /\ at' = [at EXCEPT ![p] = "married"]
-
-%%
-
-Next == \E p \in People : SayYes(p) \/ Marry(p) \/ GoHome(p)
-Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
+@from together GoHome
 @end
 
 @spec good
-@set INIT Init
-@set NEXT Next
-@set INVARIANT Same
-@set CHECK_DEADLOCK FALSE
-@label SayYes $1 says yes
-@label Marry $1 is married
-@label GoHome $1 goes home
-EXTENDS Integers
-VARIABLE at
-
-People == {"Ada", "Ben"}
-Init == at = [p \in People |-> "thinks"]
-SayYes(p) == at[p] = "thinks" /\ at' = [at EXCEPT ![p] = "yes"]
-Marry(p) == at[p] = "yes" /\ (\A q \in People : at[q] \in {"yes", "married"}) /\ at' = [at EXCEPT ![p] = "married"]
-GoHome(p) == at[p] \in {"thinks", "yes"} /\ (\A q \in People : at[q] /= "married") /\ at' = [at EXCEPT ![p] = "home"]
-Next == \E p \in People : SayYes(p) \/ Marry(p) \/ GoHome(p)
-
-%%
+@from together Same
 @end
 
 @spec adaleaves
@@ -133,22 +78,10 @@ Next == Marry \/ Leave
 @end
 
 @spec benleaves
-@set INIT Init
-@set NEXT Next
-@set INVARIANT Same
-@set CHECK_DEADLOCK FALSE
-@label Marry $1 is married
+@from adaleaves
 @label Leave Ben goes home
-EXTENDS Integers
-VARIABLE at
-
-People == {"Ada", "Ben"}
-Init == at = [p \in People |-> "thinks"]
 Marry == at["Ada"] = "thinks" /\ at' = [at EXCEPT !["Ada"] = "married"]
 Leave == at["Ben"] = "thinks" /\ at' = [at EXCEPT !["Ben"] = "home"]
-Next == Marry \/ Leave
-
-%%
 @end
 
 Ada and Ben are getting married. Each of them is still thinking, and each may say yes or go home. There are two good ends: both are married, or both went home. There is one end that must never happen.

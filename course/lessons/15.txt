@@ -94,23 +94,7 @@ Fits == Len(chute) <= 3
 @end
 
 @spec taking
-@set INIT Init
-@set NEXT Next
-@set INVARIANTS NothingLost Fits
-@set CHECK_DEADLOCK FALSE
-@label Put Put a parcel in
-@label Take Take a parcel out
-EXTENDS Integers, Sequences
-VARIABLES n, chute, out
-
-Init == n = 0 /\ chute = <<>> /\ out = <<>>
-Put == n < 5 /\ Len(chute) < 3 /\ n' = n + 1 /\ chute' = Append(chute, n + 1) /\ UNCHANGED out
-
-%%
-
-Next == Put \/ Take
-NothingLost == out \o chute = [i \in 1..n |-> i]
-Fits == Len(chute) <= 3
+@from stops Take
 @end
 
 Parcels slide down a chute to the post room. The chute holds three. Someone at the top puts parcels in, someone at the bottom takes them out, and the two never talk to each other.

@@ -98,24 +98,7 @@ Promise == sold <= Cardinality(asked)
 @end
 
 @spec shop
-@set INIT Init
-@set NEXT Next
-@set INVARIANT Promise
-@set CHECK_DEADLOCK FALSE
-@label Order $1 writes a letter
-@label Sell The letter from $from arrives
-EXTENDS Integers, FiniteSets
-VARIABLES sky, asked, sold, done
-
-People == {"Ada", "Ben"}
-Init == sky = {} /\ asked = {} /\ sold = 0 /\ done = {}
-Order(p) == /\ p \notin asked /\ asked' = asked \cup {p}
-            /\ sky' = sky \cup {[from |-> p, wants |-> "seat"]} /\ UNCHANGED <<sold, done>>
-
-%%
-
-Next == (\E p \in People : Order(p)) \/ (\E m \in sky : Sell(m))
-Promise == sold <= Cardinality(asked)
+@from notes Sell
 @end
 
 Until now Ada and Ben stood in the shop and could see the hook. Now they live far away and write letters. Machines do the same: one sends a {message}, and later the other one gets it. Or gets it twice. Or never.

@@ -1,0 +1,156 @@
+When the leader leaves
+chapter 4
+needs 19 20
+can write a decision that survives one broken machine
+draws Three clerks who keep the same book
+breaks A new leader forgets an old vote
+write What a new leader must ask first
+film l7
+longer paxos-commit
+problems ps-b3-lease
+
+@spec forgets
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Once
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 8
+@label Write Clerk $1 writes it down
+@label Decide It is decided
+@label NewLeader A new leader comes
+EXTENDS Integers, FiniteSets
+VARIABLES page, leader, plan, decided
+
+Clerks == 1..3
+Majority(Q) == Cardinality(Q) * 2 > 3
+
+Init == /\ page = [c \in Clerks |-> "empty"]  \* Every clerk has an empty page.
+        /\ leader = 1
+        /\ plan = "Ada"                \* The first leader wants to give the seat to Ada.
+        /\ decided = {}
+
+Write(c) == /\ page[c] /= plan         \* A clerk c writes down what the leader says.
+            /\ page' = [page EXCEPT ![c] = plan]
+            /\ UNCHANGED <<leader, plan, decided>>
+
+Decide == /\ plan \notin decided
+          /\ Majority({c \in Clerks : page[c] = plan})  \* When a majority has it on the page,
+          /\ decided' = decided \cup {plan}  \* it is decided, and Ada may be told.
+          /\ UNCHANGED <<page, leader, plan>>
+
+NewLeader == /\ leader = 1             \* The first leader is gone. A second one takes over,
+             /\ leader' = 2
+             /\ plan' = "Ben"          \* and wants to give the seat to Ben.
+             /\ UNCHANGED <<page, decided>>
+
+Next == Decide \/ NewLeader \/ \E c \in Clerks : Write(c)
+
+Once == Cardinality(decided) <= 1      \* The promise: the seat is given to one person only.
+@end
+
+@spec asks
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Once
+@set CHECK_DEADLOCK FALSE
+@expect holds 50
+@label Write Clerk $1 writes it down
+@label Decide It is decided
+@label NewLeader A new leader asks $1
+@from forgets
+NewLeader(Q) == /\ leader = 1
+                /\ Majority(Q)         \* The new leader asks a majority Q first.
+                /\ leader' = 2
+                /\ plan' = IF \E c \in Q : page[c] = "Ada"  \* If one of them has “Ada” on the page,
+                             THEN "Ada"  \* the new leader goes on with Ada.
+                             ELSE "Ben"  \* If nobody has, the new leader is free to choose.
+                /\ UNCHANGED <<page, decided>>
+Next == Decide \/ (\E Q \in SUBSET Clerks : NewLeader(Q)) \/ \E c \in Clerks : Write(c)
+@end
+
+@spec yours
+@from asks NewLeader
+@end
+
+In {lesson 19} everything hung on one registrar. When the registrar left, everybody was stuck. So we want a spare one: if the first leader leaves, a second one takes over.
+
+But the second leader wasn’t there before. Perhaps the seat is already given away. Let the first leader decide, and then bring in the second one.
+
+@bench forgets clerks
+bad: The seat was given to Ada, and then to Ben as well.
+One leader and three clerks. A decision counts when two clerks have it on their page.
+
+= Why three clerks
+
+The leader keeps no secrets. Whatever is decided stands on the pages of the clerks, and a majority of the pages is enough. If one clerk is ill, the other two still make a majority, and the work goes on. That is what {lesson 20} gave us.
+
+It gives us something else too, and this one is the key to the whole chapter. Say something was decided. Then a majority has it on the page. Now a new leader asks *any* majority. Two majorities always share somebody. So at least one of the clerks who are asked knows about it.
+
+@def quorum
+Another word for a group that is big enough to decide. Here it is any majority.
+not: A fixed committee. Any two of the three clerks will do, and each time it may be two others.
+
+= Ask before you speak
+
+@pair forgets asks clerks code=NewLeader
+left: Fails: starts anew
+right: Works: asks first
+bad: The seat was given to Ada, and then to Ben as well.
+The new leader may still wish for Ben. But first come the pages.
+
+The right side is strict. It goes on with Ada even if only one of the two pages says so. Perhaps Ada was never decided, and only one clerk had written it down. The new leader can’t tell. The third clerk isn’t there, and may have it on the page as well. So the new leader plays safe. That costs nothing: nobody has been told “Ben” yet.
+
+@ask one: The first leader left after only clerk 1 had written “Ada”. The new leader asks clerks 2 and 3, and both pages are empty. Is it safe to choose Ben?
+- No, clerk 1 has “Ada” on the page | One page isn’t a majority, so Ada was never decided. And the first leader is gone, so no more pages will say “Ada”.
++ Yes | If Ada had been decided, two clerks would have it, and one of them would be 2 or 3.
+- Only after asking clerk 1 too | Clerk 1 may be the broken machine. Then the new leader would wait for ever, and we would be back in lesson 19.
+
+= One thing we took for granted
+
+In this spec the first leader is really gone. In real life nobody knows that. Perhaps the first leader was only slow, comes back from lunch and goes on writing “Ada”. Then there are two leaders at once, and each believes it is the only one. {lesson 22} takes care of that, with numbers.
+
+@exercise ask: What a new leader must ask first
+Write `NewLeader(Q)`. The first leader is gone. The new one asks a majority Q of the clerks. If anyone in Q has "Ada" on the page, the plan stays "Ada". If nobody has, the plan becomes "Ben".
+@draw clerks
+@given
+Decide == /\ plan \notin decided
+          /\ Majority({c \in Clerks : page[c] = plan})
+          /\ decided' = decided \cup {plan}
+          /\ UNCHANGED <<page, leader, plan>>
+@start
+NewLeader(Q) == /\ leader = 1
+                /\ leader' = 2
+@answer
+NewLeader(Q) == /\ leader = 1
+                /\ leader' = 2
+                /\ Majority(Q)
+                /\ plan' = IF \E c \in Q : page[c] = "Ada" THEN "Ada" ELSE "Ben"
+                /\ UNCHANGED <<page, decided>>
+@hint Three lines are missing: a guard about Q, the new plan, and what stays the same.
+@hint “Somebody in Q has Ada on the page” is `\E c \in Q : page[c] = "Ada"`.
+@hint plan' = IF … THEN "Ada" ELSE "Ben"
+@in yours holds
+@same
+@wrong Asks nobody
+NewLeader(Q) == /\ leader = 1
+                /\ leader' = 2
+                /\ plan' = "Ben"
+                /\ UNCHANGED <<page, decided>>
+@wrong Asks too few
+NewLeader(Q) == /\ leader = 1
+                /\ leader' = 2
+                /\ Q /= {}
+                /\ plan' = IF \E c \in Q : page[c] = "Ada" THEN "Ada" ELSE "Ben"
+                /\ UNCHANGED <<page, decided>>
+@wrong Listens only when all of them say it
+NewLeader(Q) == /\ leader = 1
+                /\ leader' = 2
+                /\ Majority(Q)
+                /\ plan' = IF \A c \in Q : page[c] = "Ada" THEN "Ada" ELSE "Ben"
+                /\ UNCHANGED <<page, decided>>
+@wrong Never chooses freely
+NewLeader(Q) == /\ leader = 1
+                /\ leader' = 2
+                /\ Majority(Q)
+                /\ UNCHANGED <<page, plan, decided>>
+@end

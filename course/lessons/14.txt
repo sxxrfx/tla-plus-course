@@ -99,39 +99,14 @@ Alone == Cardinality(inside) <= 1
 @end
 
 @spec yours
-@set INIT Init
-@set NEXT Next
-@set INVARIANT Alone
-@label TakeKey $1 takes the key
-@label GoIn $1 goes in
-@label GoOut $1 comes out
-@label HandBack $1 hangs the key back
-EXTENDS Integers, FiniteSets
-VARIABLES key, inside
-
-People == {"Ada", "Ben"}
-Init == key = "hook" /\ inside = {}
-TakeKey(p) == key = "hook" /\ key' = p /\ UNCHANGED inside
-GoIn(p) == key = p /\ p \notin inside /\ inside' = inside \cup {p} /\ UNCHANGED key
-GoOut(p) == p \in inside /\ inside' = inside \ {p} /\ UNCHANGED key
-
-%%
-
-Next == \E p \in People : TakeKey(p) \/ GoIn(p) \/ GoOut(p) \/ HandBack(p)
-Alone == Cardinality(inside) <= 1
+@from room HandBack
 @end
 
 @spec holder
-@with room
 @set INIT Init
 @set NEXT Next
 @set INVARIANT Holder
-@label TakeKey $1 takes the key
-@label GoIn $1 goes in
-@label GoOut $1 comes out
-@label HandBack $1 hangs the key back
-EXTENDS Room
-%%
+@from room Alone
 @end
 
 @spec window

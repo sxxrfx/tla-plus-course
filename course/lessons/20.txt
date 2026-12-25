@@ -1,0 +1,160 @@
+Majorities overlap
+chapter 4
+needs 11
+can show why any two majorities share a person
+draws Five people, two hula hoops
+breaks Two groups that never meet
+write The rule that makes two groups meet
+longer replication
+problems ps-b4-replica ps-l7-stale-read
+
+@spec half
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Meet
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 5
+@label Black $1 into the black hoop
+@label Blue $1 into the blue hoop
+EXTENDS Integers, FiniteSets
+VARIABLES black, blue
+
+People == {"Ada", "Ben", "Cem", "Dot"}
+
+Big(Q) == Cardinality(Q) * 2 >= 4      \* A group is big enough when it has at least half of the four people.
+
+Init == black = {} /\ blue = {}
+
+Black(p) == /\ p \notin black
+            /\ black' = black \cup {p}
+            /\ UNCHANGED blue
+Blue(p) == /\ p \notin blue
+           /\ blue' = blue \cup {p}
+           /\ UNCHANGED black
+Next == \E p \in People : Black(p) \/ Blue(p)
+
+Meet == Big(black) /\ Big(blue) => black \cap blue /= {}  \* The promise: two groups that are both big enough share somebody.
+@end
+
+@spec five
+@from half
+@expect holds 1024
+People == {"Ada", "Ben", "Cem", "Dot", "Eli"}
+Big(Q) == Cardinality(Q) * 2 > 5       \* More than half of the five people.
+@end
+
+@spec sums
+EXTENDS Integers, FiniteSets
+People == 1..5
+Big(Q) == Cardinality(Q) * 2 > 5
+Groups == {Q \in SUBSET People : Big(Q)}
+@end
+
+@spec yours
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Meet
+@label Black The black group changes
+@label Blue The blue group changes
+EXTENDS Integers, FiniteSets
+VARIABLES black, blue
+People == {"Ada", "Ben", "Cem", "Dot", "Eli"}
+
+%%
+
+Init == black = People /\ blue = People
+Black == \E Q \in SUBSET People : Big(Q) /\ black' = Q /\ UNCHANGED blue
+Blue == \E Q \in SUBSET People : Big(Q) /\ blue' = Q /\ UNCHANGED black
+Next == Black \/ Blue
+Meet == black \cap blue /= {}
+@end
+
+@spec four
+@from yours
+People == {"Ada", "Ben", "Cem", "Dot"}
+@end
+
+@spec seven
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Seven
+EXTENDS Integers, FiniteSets
+VARIABLES black, blue
+People == {"Ada", "Ben", "Cem", "Dot", "Eli", "Fay", "Gus"}
+
+%%
+
+Init == black = {"Ada", "Ben", "Cem"} /\ blue = People \ black
+Next == UNCHANGED <<black, blue>>
+Seven == Big(blue) /\ ~Big(black)
+@end
+
+Five friends must decide something together, but they are never all at home. So they make a rule: a decision counts when enough of them have agreed. How many are enough?
+
+The danger is that two groups decide two different things, and nobody is in both groups to notice. Try it with four people, and with “at least half” as the rule. Make two groups that never meet.
+
+@bench half hoops
+bad: Two people here, two people there, and nobody in both.
+Four people and two hula hoops. Each hoop is a group.
+
+= More than half
+
+Ask for one person more. With five people, “more than half” means at least three.
+
+@bench five hoops
+Try to fill both hoops with three people and keep them apart.
+
+It can’t be done, and you can see why by counting. Two groups of three need six places. There are only five people. So somebody has to stand in both hoops.
+
+@def majority
+More than half of a group. Any two majorities share a person.
+not: Exactly half. Two halves can stand side by side and never meet.
+
+The same works for any number of people, call it n. If two groups each have more than n ÷ 2, they have more than n together. But there are only n people. So at least one is counted twice.
+
+@calc sums
+Cardinality(SUBSET People) | All the groups you can make from five people, the empty one too.
+Cardinality(Groups) | Half of them are majorities.
+\A Q, R \in Groups : Q \cap R /= {} | Any two of those share a person.
+\A Q \in Groups : People \ Q \notin Groups | The people outside a majority are never a majority.
+
+= Who may be away
+
+A majority also tells you how many may be missing. As long as a majority is there, you can decide. In computers this is the point of it: some machines are broken, and the rest goes on.
+
+@table Machines | A majority | How many may be broken
+3 | 2 | 1
+4 | 3 | 1
+5 | 3 | 2
+6 | 4 | 2
+7 | 4 | 3
+
+Look at the second row. A fourth machine costs money, and it doesn’t let one more break. That is why such groups nearly always have 3, 5 or 7 members.
+
+@ask net: Five machines. A cable breaks, and three of them can’t talk to the other two any more. Who may go on deciding?
+- Both sides, each for itself | Then the two sides can decide two different things. That is what we wanted to prevent.
++ Only the side with three | It is a majority. The other side isn’t, and it knows that, because it can only reach two.
+- Nobody, until the cable is mended | Three of five is enough. That is the reason for having five.
+
+@exercise rule: Big enough
+Write the rule `Big(Q)`: the group Q is big enough. It must work for any number of `People`, and it must not ask for more people than it needs.
+@draw hoops
+@start
+Big(Q) == 
+@answer
+Big(Q) == Cardinality(Q) * 2 > Cardinality(People)
+@hint `Cardinality(Q)` is the number of people in the group.
+@hint Dividing makes trouble with odd numbers. Double one side instead.
+@in yours holds: Look at the two groups in the last state. Do they share somebody?
+@in four holds: Now there are only four people. Look at the two groups in the last state. Do they share somebody?
+@in seven holds: Now there are seven people, three in black and four in blue. Four are enough and three are not. Your rule says something else.
+@same
+@wrong Half is enough
+Big(Q) == Cardinality(Q) * 2 >= Cardinality(People)
+@wrong Only right for five
+Big(Q) == Cardinality(Q) >= 3
+@wrong Everybody must agree
+Big(Q) == Q = People
+@wrong Divides and loses the half
+Big(Q) == Cardinality(Q) >= Cardinality(People) \div 2
+@end

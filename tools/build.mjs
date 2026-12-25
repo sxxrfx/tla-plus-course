@@ -81,13 +81,12 @@ function pack(t) {
   if (n) put(a << 7 - n & 127)
   return out
 }
-const font = f => fs.readFileSync(at('page/fonts', f)).toString('base64')
-const face = (f, style) => `@font-face{font-family:Stix;font-style:${style};font-display:swap;src:url(data:font/woff2;base64,${font(f)}) format("woff2")}`
+const face = `@font-face{font-family:Stix;font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(at('page/fonts/stix.woff2')).toString('base64')}) format("woff2")}`
 const [first, later] = read('page/look.css').split('/* later */\n')
 const small = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '')
 const script = `const TEXTS_ = ${JSON.stringify(texts)}\n${join(at('page/app.js'))}`
 const home = homePage(openCourse({ lessons, words: readWords(texts.words), films: readFilms(texts.films), chapters: texts.chapters.trim().split('\n') }, { getItem: () => null, setItem() { } }))
-const put = { '%%LOOK%%': face('stix.woff2', 'normal') + face('stix-italic.woff2', 'italic') + small(first), '%%HOME%%': home.replace(/>\s+</g, '><'), '%%PACK%%': pack(small(later ?? '') + '\0' + script) }
+const put = { '%%LOOK%%': face + small(first), '%%HOME%%': home.replace(/>\s+</g, '><'), '%%PACK%%': pack(small(later ?? '') + '\0' + script) }
 const files = {
   'index.html': read('page/shell.html').replace(/%%\w+%%/g, k => put[k]),
   'longer.js': `longer('${pack(JSON.stringify(pages))}')\n`,
