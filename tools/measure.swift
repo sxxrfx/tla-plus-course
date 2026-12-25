@@ -1,7 +1,7 @@
-// Opens a page the way a reader's browser does, in a hidden window with nothing cached, and
-// prints how long it took to show text and how much memory its web process holds.
+// Opens pages the way a reader's browser does, in a hidden window with nothing cached, one after the other in turns.
+// Prints how long each took to show its first text, and how much memory its web process holds three seconds later.
 //   swiftc -O -parse-as-library tools/measure.swift -o work/measure
-//   work/measure dist/index.html 7 [WIDTHxHEIGHT]
+//   work/measure RUNS 1280x800 PAGE.html [PAGE.html#lesson/13] …
 import AppKit
 import WebKit
 
@@ -31,8 +31,7 @@ func footprint(_ pid: pid_t) -> Double {
         view.navigationDelegate = self
         await withCheckedContinuation { c in
             done = c
-            if url.isFileURL { view.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent()) }
-            else { view.load(URLRequest(url: url)) }
+            view.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
         }
         try? await Task.sleep(for: .seconds(3))
         let js = """
@@ -51,19 +50,26 @@ func footprint(_ pid: pid_t) -> Double {
 @main struct Main {
     @MainActor static func main() async {
         NSApplication.shared.setActivationPolicy(.prohibited)
-        let a = CommandLine.arguments
-        let url = a[1].hasPrefix("http") ? URL(string: a[1])! : URL(fileURLWithPath: a[1])
-        let runs = Int(a[2])!
-        let wh = (a.count > 3 ? a[3] : "1280x800").split(separator: "x").map { Double($0)! }
-        var rows: [[String: Double]] = []
-        for i in 0...runs {
-            let r = await Run(url, NSSize(width: wh[0], height: wh[1])).once()
-            if i > 0 { rows.append(r) }   // the first run warms the disk cache for both pages alike
+        let a = CommandLine.arguments, runs = Int(a[1])!, wh = a[2].split(separator: "x").map { Double($0)! }
+        let pages = a[3...].map { p in
+            let part = p.split(separator: "#", maxSplits: 1).map(String.init), file = URL(fileURLWithPath: part[0])
+            return (p, part.count > 1 ? URL(string: "#" + part[1], relativeTo: file)!.absoluteURL : file)
         }
-        for key in ["paint", "ready", "load", "nodes", "memory"] {
-            let v = rows.compactMap { $0[key] }.sorted()
-            guard !v.isEmpty else { continue }
-            print("\(key): median \(String(format: "%.1f", v[v.count / 2])) from \(String(format: "%.1f", v.first!)) to \(String(format: "%.1f", v.last!)) (\(v.count) runs)")
+        var rows: [String: [[String: Double]]] = [:]
+        // the pages take turns, so a busy moment falls on all of them; the first round only warms the disk cache
+        for i in 0...runs {
+            for (name, url) in pages {
+                let r = await Run(url, NSSize(width: wh[0], height: wh[1])).once()
+                if i > 0 { rows[name, default: []].append(r) }
+            }
+        }
+        for (name, _) in pages {
+            print(name)
+            for key in ["paint", "load", "nodes", "memory"] {
+                let v = rows[name]!.compactMap { $0[key] }.sorted()
+                if v.isEmpty { print("  \(key): nothing was measured"); continue }
+                print("  \(key): median \(String(format: "%.1f", v[v.count / 2])), from \(String(format: "%.1f", v.first!)) to \(String(format: "%.1f", v.last!)), \(v.count) runs")
+            }
         }
     }
 }

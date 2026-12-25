@@ -24,5 +24,6 @@ const w = document.querySelector('.para [data-w]'); await press(name(w), '.para'
 await see('Open it in Words', '.pop'); await shot('lesson-4'); await key('Escape'); ok('it is closed', !document.querySelector('.pop'))
 //// the list beside the text jumps to a heading
 const h = document.querySelector('.side [data-head]'); await press(name(h), '.side'); ok('the heading is in view', document.getElementById(h.dataset.head).getBoundingClientRect().top < 300)
-//// every lesson opens without an error [reload]
-for (let n = 1; n <= 36; n++) { await go('lesson/' + n); await see('After this lesson you can'); ok('lesson ' + n + ' has a drawing', document.querySelector('.bench svg, .states svg, .orders svg, .picks svg') || n) }
+//// every lesson opens without an error, and no line of a spec is cut off [reload]
+const cut = []
+for (let n = 1; n <= 36; n++) { await go('lesson/' + n); await see('After this lesson you can'); ok('lesson ' + n + ' has a drawing', document.querySelector('.bench svg, .states svg, .orders svg, .picks svg') || n); if ([...document.querySelectorAll('.lines')].some(x => x.scrollWidth > x.clientWidth)) cut.push(n) } ok('cut off in lessons ' + cut, !cut.length)

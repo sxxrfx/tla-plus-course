@@ -28,7 +28,7 @@ Preconditions: Empty data.
 - **Forbidden step.** Press a step that is off. The page names the line that forbids it.
 - **Check.** Press `Check every state`. The run that sells the ticket twice appears with its last state in red.
 - **Play and leave.** Press `Play`, then open another screen. Nothing moves and nothing fails after that.
-- **All lessons.** The journey opens each lesson after a fresh start of the page. None throws.
+- **All lessons.** The journey opens each lesson after a fresh start of the page. None throws, and every line of a spec fits in its box.
 - **Proof.** lesson-1.png to lesson-4.png in the folder you gave.
 
 ## Gotchas

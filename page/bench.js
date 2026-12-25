@@ -50,7 +50,7 @@ export function bench(host, lesson, o) {
   const pic = !!DRAWINGS[o.draw]
   host.innerHTML = `<div class="top2${pic && lines.length ? '' : ' one'}">${pic ? '<div class="draw"></div>' : ''}${lines.length ? `<div class="codebox"><div class="lines${o.words ? ' plain' : ''}">${o.words
     ? lines.filter(l => l.says).map(l => `<button class="ln" data-l="${l.n}"><span>${esc(l.says)}</span></button>`).join('')
-    : lines.map(l => `<button class="ln${l.gap ? ' gap' : ''}" data-l="${l.n}"><b>${l.n}</b><span>${code(l.text)}</span></button>`).join('')}</div>${o.words ? '' : '<p class="gloss"></p>'}</div>` : ''}</div>
+    : lines.map(l => `<button class="ln${l.gap ? ' gap' : ''}" data-l="${l.n}"><b>${l.n}</b><span style="--in:${l.text.search(/\S|$/) + 4}ch">${code(l.text)}</span></button>`).join('')}</div>${o.words ? '' : '<p class="gloss"></p>'}</div>` : ''}</div>
     <div class="acts"></div><p class="say" role="status"></p><div class="run"></div><div class="ctl"></div>`
   const picture = pic ? drawing($('.draw', host), o.draw) : null
 
