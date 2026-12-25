@@ -1,14 +1,13 @@
-"""Checks every complete module printed in the problem sets: identical to a checked file in specs/, or at least parsed by SANY.
+"""Checks every complete module printed in the lessons and problem sets: identical to a checked file in specs/, or at least parsed by SANY.
 usage: python3 ps_specs.py [course.html]"""
 import re,html,glob,os,subprocess,tempfile,sys
 R=os.path.dirname(os.path.abspath(__file__));os.chdir(R)
 JAR=os.environ.get('TLA2TOOLS',os.path.join(R,'tla2tools.jar'))
 s=open(sys.argv[1] if len(sys.argv)>1 else os.path.join(R,'..','tla-plus-course.html')).read()
 norm=lambda t:re.sub(r'\s+',' ',t).strip()
-files={norm(open(f).read()):f for f in glob.glob('specs/*.tla')}
-sets=re.findall(r'<section class="lesson" id="(ps-[\w-]+)".*?</section>',s,flags=re.S)
+files={norm(open(f).read()):f for f in glob.glob('specs/**/*.tla',recursive=True)}
 tot=match=0;bad=[]
-for sec in re.finditer(r'<section class="lesson" id="(ps-[\w-]+)"(.*?)</section>',s,flags=re.S):
+for sec in re.finditer(r'<section class="lesson" id="([\w-]+)"(.*?)</section>',s,flags=re.S):
     for code in re.findall(r'<pre><code>(.*?)</code></pre>',sec.group(2),flags=re.S):
         t=html.unescape(code)
         for m in re.finditer(r'-{4,}\s*MODULE\s+(\w+)\s*-{4,}.*?\n={4,}',t,flags=re.S):

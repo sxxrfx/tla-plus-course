@@ -16,7 +16,7 @@ The whole course is one HTML file. Open it in a browser and it works without a n
   - **Distributed systems:** Raft-style elections and log matching, leases with fencing tokens, idempotency keys, the transactional outbox, sagas and a CRDT counter.
   - **Algorithms:** Tower of Hanoi, Euclid's GCD, git bisect and a lock-free ring buffer.
   - **UI design-system components:** a modal, a combobox, a tag input and an undo toast.
-- **206 diagrams.** The diagrams are inline SVG drawn from the actual mechanism: state graphs, message sequences, traces and quorum overlaps. They follow the light or dark theme.
+- **205 diagrams.** The diagrams are inline SVG drawn from the actual mechanism: state graphs, message sequences, traces and quorum overlaps. They follow the light or dark theme.
 - **12 interactive labs.** You can step through Quicksort, Die Hard, the alternating bit protocol, quorums, fairness, a cache race and more.
 - **167 self-checking questions.** There are 90 multiple-choice quizzes and 77 short-answer checks, with hints and worked solutions.
 - **Automatic progress.** A lesson ticks itself when you reach the end and answer its quizzes correctly. A problem ticks itself when all of its checks are right, and a problem set when all of its problems are solved. Anything you untick by hand stays unticked.
@@ -32,7 +32,7 @@ The whole course is one HTML file. Open it in a browser and it works without a n
 
 ## Use it
 
-**Online.** Open [sxxrfx.github.io/tla-plus-course](https://sxxrfx.github.io/tla-plus-course/). Your progress, answers and notes are saved in that browser's local storage, so they come back when you return in the same browser. They are not synced to other browsers or devices, and clearing the site's data for `sxxrfx.github.io` erases them.
+**Online.** Open [sxxrfx.github.io/tla-plus-course](https://sxxrfx.github.io/tla-plus-course/). Your progress and answers are saved in that browser's local storage, so they come back when you return in the same browser. They are not synced to other browsers or devices, and clearing the site's data for `sxxrfx.github.io` erases them.
 
 **Offline.** Download [`tla-plus-course.html`](tla-plus-course.html) and open it. Progress is saved in that browser's local storage the same way, separately from the online copy.
 
@@ -58,7 +58,7 @@ To check the specs, download `tla2tools.jar` into `course/`. The course was chec
 ```sh
 curl -L -o tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
 ./tlc.sh PSl4_Hanoi            # runs TLC on specs/PSl4_Hanoi.tla with its .cfg
-python3 ps_specs.py            # every module printed in the problem sets matches a checked spec
+python3 ps_specs.py            # compares every printed module with its checked spec
 ```
 
 For the browser tests, use [pnpm](https://pnpm.io):

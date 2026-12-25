@@ -38,4 +38,9 @@ await p.waitForTimeout(31000);console.log('  after 31 s:',await done('review'),'
 // 8. a lesson merely scrolled past isn't ticked
 await go('logic');await toEnd();console.log('8 logic scrolled only:',await done('logic'));
 const s=await st();console.log('stored keys',Object.keys(s.answers).filter(k=>/^(end|solved)_/.test(k)).length,'all identifier-safe',Object.keys(s.answers).every(k=>/^[A-Za-z0-9_-]+$/.test(k)));
+// 9. progress saved with the old position-based keys is renamed to the questions' own names
+await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('tla-course-v1'));s.answers={'orientation-0':'1','ps-l5-21':'1','ps-l1-n0':'2'};s.updatedAt=Date.now()+1000;window.oldState=s;});
+const old=await p.evaluate(()=>JSON.stringify(window.oldState));
+await p.goto('about:blank');await p.addInitScript(s=>{if(!sessionStorage.seeded){sessionStorage.seeded='1';localStorage.setItem('tla-course-v1',s);}},old);await p.goto(url+'#states');await p.waitForTimeout(400);
+console.log('9 old keys renamed:',JSON.stringify((await st()).answers),'| number check restored:',await p.inputValue('#ps-l1-elevator .numcheck input'));
 console.log('errors',errs);await b.close();

@@ -18,18 +18,27 @@
       box.checked=state.answers['solved_'+problem.id]==='1';problem.classList.toggle('solved',box.checked);
       footer.append(completeToggle(box,'Mark as solved','Solved',true));problem.append(footer);
       box.addEventListener('change',()=>{state.answers['solved_'+problem.id]=box.checked?'1':'0';problem.classList.toggle('solved',box.checked);count();save();});
+      onProgressRestored.push(()=>{box.checked=state.answers['solved_'+problem.id]==='1';problem.classList.toggle('solved',box.checked);});
     });
-    set.querySelectorAll('.numcheck').forEach((check,index)=>{
+    onProgressRestored.push(count);
+    set.querySelectorAll('.numcheck').forEach(check=>{
       const input=check.querySelector('input'),button=check.querySelector('button'),feedback=check.querySelector('.quiz-feedback');
-      const id=set.id+'-n'+index,accepted=check.dataset.answer.split('|').map(norm);
+      const id=answerKey(check),accepted=check.dataset.answer.split('|').map(norm);
       // question on its own line; the field and its button side by side
       const row=document.createElement('div');row.className='numcheck-row';input.id=id+'-input';check.querySelector('label').htmlFor=input.id;check.querySelector('label').after(row);row.append(input,button);
-      if(typeof state.answers[id]==='string')input.value=state.answers[id];
-      const run=()=>{
-        if(!input.value.trim()){feedback.textContent='Enter an answer first.';feedback.className='quiz-feedback';return;}
-        const ok=accepted.includes(norm(input.value));
+      let shown;
+      const mark=value=>{
+        const ok=accepted.includes(norm(value));shown=value;
         feedback.textContent=(ok?'Correct. ':'Not quite. ')+(ok?check.dataset.explain:(check.dataset.retry||'Check your reasoning, or open the hint.'));
-        feedback.className='quiz-feedback '+(ok?'good':'bad');state.answers[id]=input.value.trim().slice(0,128);save();
+        feedback.className='quiz-feedback '+(ok?'good':'bad');
+      };
+      // a saved answer comes back with its verdict
+      const restore=()=>{const saved=state.answers[id];if(typeof saved==='string'&&saved!==shown){input.value=saved;mark(saved);}};
+      restore();onProgressRestored.push(restore);
+      const run=()=>{
+        const value=input.value.trim().slice(0,128);
+        if(!value){feedback.textContent='Enter an answer first.';feedback.className='quiz-feedback';return;}
+        mark(value);state.answers[id]=value;save();
       };
       button.addEventListener('click',run);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();run();}});
     });

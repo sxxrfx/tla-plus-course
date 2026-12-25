@@ -3,13 +3,10 @@
 // A box the learner unticks by hand (stored as false or '0') is never ticked automatically again.
 (function(){
   const norm=v=>String(v).trim().toLowerCase().replace(/[\s,_]/g,'');
-  const quizKey=new Map();
-  document.querySelectorAll('.quiz').forEach((quiz,index)=>quizKey.set(quiz,quiz.closest('.lesson').id+'-'+index));
-  const numKey=new Map();
-  lessons.forEach(lesson=>lesson.querySelectorAll('.numcheck').forEach((check,index)=>numKey.set(check,lesson.id+'-n'+index)));
-  const correct=el=>el.classList.contains('quiz')
-    ?state.answers[quizKey.get(el)]===el.dataset.answer
-    :typeof state.answers[numKey.get(el)]==='string'&&el.dataset.answer.split('|').map(norm).includes(norm(state.answers[numKey.get(el)]));
+  const correct=el=>{
+    const saved=state.answers[answerKey(el)];
+    return el.classList.contains('quiz')?saved===el.dataset.answer:typeof saved==='string'&&el.dataset.answer.split('|').map(norm).includes(norm(saved));
+  };
   const checks=root=>[...root.querySelectorAll('.quiz,.numcheck')];
   const isSet=lesson=>!!lesson.querySelector('.problem');
   const openedAt={};

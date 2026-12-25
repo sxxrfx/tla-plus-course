@@ -102,7 +102,7 @@ final class UninstallCoordinator {
             let alert = NSAlert()
             alert.alertStyle = .warning
             alert.messageText = "Uninstall TLA+ Course?"
-            alert.informativeText = "Moves the app, saved progress and notes to Trash. Open course tabs clear their browser-saved progress."
+            alert.informativeText = "Moves the app and saved progress to Trash. Open course tabs clear their browser-saved progress."
             alert.addButton(withTitle: "Cancel")
             let remove = alert.addButton(withTitle: "Uninstall")
             remove.hasDestructiveAction = true

@@ -79,7 +79,7 @@ import base64
 FONTS=[("Lexend","normal","Lexend.woff2"),("Source Sans 3","normal","SourceSans3.woff2"),("Source Sans 3","italic","SourceSans3-Italic.woff2"),("JetBrains Mono","normal","JetBrainsMono.woff2")]
 faces="".join(f'@font-face{{font-family:"{fam}";font-style:{style};font-weight:400 700;font-display:swap;src:url(data:font/woff2;base64,{base64.b64encode(open(f"{R}/fonts/{f}","rb").read()).decode()}) format("woff2")}}\n' for fam,style,f in FONTS)
 assert s.count('/*FONTS*/')==1;s=s.replace('/*FONTS*/\n',faces,1)
-s=s.replace('0 / 28 studied',f'0 / {len(C)} studied').replace('max="28"',f'max="{len(C)}"').replace('28 lessons',f'{len(C)} lessons')
+s=s.replace('0 / 28 completed',f'0 / {len(C)} completed').replace('max="28"',f'max="{len(C)}"').replace('28 lessons',f'{len(C)} lessons')
 # videos
 lv={c[0]:c[4] for c in C if c[4]}
 s,n=re.subn(r"const lessonVideos=\{.*?\};",lambda m:"const lessonVideos="+json.dumps(lv,separators=(',',':'))+";",s,count=1);assert n==1
@@ -95,6 +95,10 @@ all_ids=re.findall(r'\bid="([^"]+)"',s);d={x for x in all_ids if all_ids.count(x
 if d: errs.append(f"duplicate ids {sorted(d)}")
 names=re.findall(r'<input type="radio" name="([^"]+)" value="0"',s);d={x for x in names if names.count(x)>1}
 if d: errs.append(f"duplicate quiz names {sorted(d)}")
+# saved answers are keyed by radio-group name, or by problem id and place in the problem
+for q in re.findall(r'<div class="quiz".*?</div>',s,flags=re.S):
+    if len(set(re.findall(r'name="([\w-]{1,128})"',q)))!=1: errs.append(f"quiz needs one radio name of letters, digits, _ and -: {q[:90]}")
+if s.count('class="numcheck"')!=sum(a.count('class="numcheck"') for a in re.findall(r'<article class="problem".*?</article>',s,flags=re.S)): errs.append("a .numcheck must be inside a .problem")
 for e in dg.LINT: errs.append("lint "+e)
 open(out,'w').write(s)
 print(f"{len(sections)} lessons, {sum(v['svg'] for v in stats.values())} svg, {sum(v['words'] for v in stats.values())} words -> {out}")
