@@ -1,0 +1,68 @@
+<h1>Say what a wedding must accomplish, and leave out the minister.</h1>
+<p class="lead">You now have the notation for talking about a set of processes. Lecture 5 uses it on a problem from databases called transaction commit. The problem is simple enough to specify in about twenty lines. The spec describes only the result that must be reached. It does not describe any method, or protocol, for reaching it.</p>
+<div class="goals" data-need="set,function,quantifier,constant,guard,invariant"><ul><li>State what transaction commit must achieve, without saying how.</li><li>Read the TCommit spec, action by action.</li><li>Follow the graph of every reachable state for two participants.</li><li>Judge a successful TLC run by its state count and its coverage.</li></ul></div>
+<!--fig:rm-->
+<p>{{fig:rm}} is the state machine of one participant, and it is almost the whole problem. A participant starts out working. From working it can prepare or abort. From prepared it can commit or abort. No wires leave committed or aborted, so those two decisions are final.</p>
+<h2>While you watch</h2>
+<p>Lamport, following Jim Gray, starts with a wedding: a bride, a groom and a minister. Ask yourself what the minister is for. Then follow the walk through the module TCommit, whose notation you met in {{lesson:sets}}. Pause where he tells you to stop the video. The lecture runs TLC from the Toolbox. The same run works in the VS Code extension, which is the usual choice today, and this lesson shows it as a <code>.cfg</code> file. This lesson adds two things: a graph of every reachable state for two participants, and a broken version of the spec.</p>
+<h2>From a wedding to a transaction</h2>
+<p>At a wedding, each of the two people starts out unsure, and either one may say no. The wedding must end in one of two ways: both believe they are married, or both believe the wedding was called off. The minister helps make this happen. But the minister is part of <em>how</em> a wedding works, not part of <em>what</em> it must achieve. So the spec leaves the minister out.</p>
+<p>Now allow any number of participants, and you have transaction commit. A database <strong>transaction</strong> is carried out by processes called <strong>resource managers</strong>, or RMs. The unsure state is traditionally called <em>working</em>. The rules are:</p>
+<ul><li>The transaction can commit only if every RM is prepared to commit.</li><li>The transaction must abort if any RM wants to abort.</li><li>All RMs must agree on the result.</li></ul>
+<div class="callout def"><p>A <dfn>transaction</dfn> is a group of changes to a database that must all happen or all not happen.</p><p>A <dfn>resource manager</dfn>, or RM, is one of the processes that carry out a transaction.</p><p>A transaction <dfn class="plain">commits</dfn> when its changes are made permanent. It <dfn class="plain">aborts</dfn> when they are thrown away.</p></div>
+<h2>The spec</h2>
+<pre><code>------------------------------- MODULE TCommit ------------------------------
+CONSTANT RM              \* The set of resource managers
+VARIABLE rmState         \* rmState[r] is the state of RM r
+-----------------------------------------------------------------------------
+TCTypeOK == rmState \in [RM -&gt; {"working", "prepared", "committed", "aborted"}]
+
+TCInit == rmState = [r \in RM |-&gt; "working"]
+
+canCommit == \A r \in RM : rmState[r] \in {"prepared", "committed"}
+
+notCommitted == \A r \in RM : rmState[r] # "committed"
+-----------------------------------------------------------------------------
+Prepare(r) == /\ rmState[r] = "working"
+              /\ rmState' = [rmState EXCEPT ![r] = "prepared"]
+
+Decide(r) == \/ /\ rmState[r] = "prepared"
+                /\ canCommit
+                /\ rmState' = [rmState EXCEPT ![r] = "committed"]
+             \/ /\ rmState[r] \in {"working", "prepared"}
+                /\ notCommitted
+                /\ rmState' = [rmState EXCEPT ![r] = "aborted"]
+
+TCNext == \E r \in RM : Prepare(r) \/ Decide(r)
+-----------------------------------------------------------------------------
+TCConsistent == \A r1, r2 \in RM : ~ /\ rmState[r1] = "aborted"
+                                     /\ rmState[r2] = "committed"
+=============================================================================</code></pre>
+<p>Names such as <code>TCTypeOK</code> start with “TC” because a later module uses this one next to its own definitions, and the prefix keeps the names apart. Here is what each part says:</p>
+<ul><li><code>Prepare(r)</code> is the wire from working to prepared in {{fig:rm}}.</li><li><code>Decide(r)</code> has two cases. The case that commits needs <code>canCommit</code>: every RM is prepared or committed. The case that aborts needs <code>notCommitted</code>: no RM has committed.</li><li><code>TCNext</code> says that some RM takes one of those steps.</li></ul>
+<p><code>canCommit</code> and <code>notCommitted</code> are only names. You could paste their definitions straight into <code>Decide</code> and the meaning would stay the same, as long as you renamed the bound variable to <code>s</code> so that it does not clash with <code>r</code>. You could also split <code>Decide</code> into two actions. There are many ways to split up a next-state formula. Definitions are how you make it readable.</p>
+<div class="callout"><p>One <code>Decide(r)</code> step reads the state of every RM at once. No real program can do that in a single step, and it does not matter. This spec says what commit must achieve, not how to achieve it. {{lesson:transactions}} covers the how.</p></div>
+<h2>Every reachable state for two RMs</h2>
+<!--fig:pairs-->
+<p>Each card in {{fig:pairs}} is a state of two RMs: first r1's state, then r2's. The letters w, p, c and a stand for working, prepared, committed and aborted. A wire to the right or left is a step by r1. A wire up or down is a step by r2. The curved wires are a prepared RM aborting.</p>
+<p>The bead starts at w,w and takes random steps, so watch it for a while, then click the cards to walk your own behavior. Notice how the guards shape the graph. A wire to “committed” appears only after the other RM is prepared or committed. Once one RM has committed, the wires to “aborted” disappear, because <code>notCommitted</code> is now false. The two red cards have no wires leading into them. That is exactly what <code>TCConsistent</code> claims: no state has one RM committed and another aborted. TLC agrees. With two RMs it finds 12 distinct states, which are the 12 cards that are not red.</p>
+<h2>Check it with TLC</h2>
+<pre><code>INIT TCInit
+NEXT TCNext
+CONSTANT RM = {"r1", "r2", "r3"}
+INVARIANT TCTypeOK
+INVARIANT TCConsistent
+CHECK_DEADLOCK FALSE</code></pre>
+<p>The initial-state and next-state formulas are not called <code>Init</code> and <code>Next</code> here, so you must name them. The constant <code>RM</code> needs a value, and Lamport's three strings are as good as any. He would usually start with a smaller model, but this spec is simple. A correct behavior ends when every RM has finished, so you turn off the deadlock check.</p>
+<p>The result of this run: <strong>no error, 94 states generated, 34 distinct states</strong>.</p>
+<p>Be suspicious of success. First look at the number of states. Is it reasonable? Then look at the coverage report. It counts how often each part of the next-state formula produced a new state. A count of zero usually means that the spec has an error, because some part of it never did anything.</p>
+<div class="callout def"><p>The <dfn class="plain">coverage</dfn> report counts how often each part of the next-state formula produced a new state.</p></div>
+<details class="answer"><summary>Predict: delete <code>notCommitted</code> from the abort case of Decide. What does TLC find?</summary><p>It reports that <code>TCConsistent</code> is violated, with a trace of 6 states. All three RMs prepare, r1 commits, and then r2 aborts. The trace is the bottom half of {{fig:trace}}.</p></details>
+<!--fig:trace-->
+<p>The top three rows of {{fig:trace}} are a behavior of the real spec. The bottom three are what TLC printed for the broken spec. Move the frame along with the arrow keys or by clicking. The two halves are the same until state 6, where r2 aborts even though r1 has already committed. The guard you deleted is the only thing that prevents this.</p>
+<h2>Comments and layout</h2>
+<p><code>\*</code> starts a comment that runs to the end of the line. <code>(* ... *)</code> surrounds any other comment. A line of dashes between parts of a module is only decoration.</p>
+<div class="quiz" data-answer="1" data-explain="The spec states what must be accomplished. The minister, like the transaction manager later, is part of how it's done, so he appears only in a protocol that implements the spec."><fieldset><legend>Why does TCommit have no minister or coordinator?</legend><label><input type="radio" name="q-tcommit" value="0">Transactions don't need coordination in practice</label><label><input type="radio" name="q-tcommit" value="1">He is part of how the outcome is reached, not what it must be</label><label><input type="radio" name="q-tcommit" value="2">TLC can't handle more than one kind of process</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>A spec can say what must be achieved and leave out the method. TCommit has no minister and no messages.</li><li>Each RM is working, prepared, committed or aborted. Committed and aborted are final.</li><li>An RM may commit only when every RM is prepared or committed. It may abort only when no RM has committed.</li><li><code>TCConsistent</code> says that no state has one RM committed and another aborted. TLC finds no error, with 34 distinct states for three RMs.</li><li>One <code>Decide</code> step reads every RM at once. No real program can do that, and the spec does not need to be a program.</li><li>Be suspicious of success. Check the number of states and the coverage report.</li></ul>
+<p class="resources">Lecture page and specs: <a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/video/videos.html">The TLA+ Video Course</a>.</p>

@@ -1,0 +1,65 @@
+<h1>Three pieces of math describe a whole group of processes.</h1>
+<p class="lead">Die Hard had two jugs, so it was easy to give each one a name. The next spec has a whole set of processes, and we do not fix how many there are. To write about all of them at once, you need three pieces of mathematics: sets, functions, and the two quantifiers “there exists” and “for all”.</p>
+<div class="goals" data-need="frame condition,next-state formula,invariant"><ul><li>Read set notation: membership, <code>1..3</code>, and constants.</li><li>Read and write functions, and tell one function from a set of functions.</li><li>Describe a change to one entry of a function with <code>EXCEPT</code>.</li><li>Read <code>\E</code> and <code>\A</code>, and explain why their order matters.</li></ul></div>
+<!--fig:fn-->
+<p>{{fig:fn}} shows one function, called <code>rmState</code>. Each <span class="soon">resource manager</span> on the left, a process in the next spec, has exactly one solid wire to a value on the right. That is what makes it a function. The dashed wire shows the only change that one step of the next spec will make.</p>
+<h2>While you watch</h2>
+<p>Lecture 5 teaches this notation on the way, while it reads the TCommit spec. This lesson collects the notation in one place, so that you recognize it in the lecture. {{lesson:tcommit}} then covers the spec itself. Watch for two pauses. First, Lamport asks why <code>rmState'[r] = "prepared"</code> is wrong. Later, he asks you to look at what a formula says, not at what you think it should say. Stop and answer each question before you go on. This lesson adds two things: why the order of quantifiers matters, and what happens with the empty set.</p>
+<h2>Sets</h2>
+<div class="callout def"><p>A <dfn class="plain">set</dfn> is a collection of values with no order and no repeats.</p></div>
+<p>A value is either in the set or not in it. So <code>{"r1", "r2", "r1"}</code> and <code>{"r2", "r1"}</code> are the same set. You write “e is in S” as <code>e \in S</code>. The set <code>1..3</code> is <code>{1, 2, 3}</code>.</p>
+<p>In TLA+, every value is a set, even 42 and <code>"abc"</code>. The language just does not say what their elements are. If you ask TLC to evaluate <code>42 \in "abc"</code>, it reports an error. This is why a module can say <code>CONSTANT RM</code> and use <code>RM</code> as a set without declaring its type. A <strong>constant</strong> has the same value in every state of every behavior. You choose its value when you run TLC.</p>
+<div class="callout def"><p>A <dfn>constant</dfn> is a name whose value is the same in every state of every behavior.</p></div>
+<h2>Functions are what programmers call arrays</h2>
+<div class="table-wrap"><table><thead><tr><th>Programming</th><th>Math and TLA+</th></tr></thead><tbody><tr><td>array</td><td>function</td></tr><tr><td>index set</td><td>domain</td></tr><tr><td><code>f[e]</code></td><td><code>f[e]</code> (math writes <code>f(e)</code>)</td></tr></tbody></table></div>
+<div class="callout def"><p>A <dfn class="plain">function</dfn> gives exactly one value to each element of a set. That set is the <dfn>domain</dfn> of the function.</p></div>
+<p>The domain of a function can be any set, for example a set of strings, or even an infinite set. There are two expressions that you must tell apart:</p>
+<pre><code>sqr == [i \in 1..42 |-&gt; i^2]     \* one function; sqr[3] = 9, DOMAIN sqr = 1..42
+[RM -&gt; {"working", "prepared"}]   \* a set: all functions from RM to those values</code></pre>
+<p><code>|-&gt;</code> builds one function. <code>-&gt;</code> builds the set of <em>all</em> functions with that domain and those possible values. <code>DOMAIN f</code> gives the domain of <code>f</code>. (The operator <code>^</code>, for powers, comes from the <code>Integers</code> module.)</p>
+<!--fig:funcs-->
+<p>In {{fig:funcs}}, the large plate is the value of <code>[{"r1", "r2"} -&gt; {"a", "b"}]</code>: a set that holds four functions. The highlighted small plate is the one function <code>[r \in {"r1", "r2"} |-&gt; "a"]</code>, which is one element of that set. A type invariant such as <code>rmState \in [RM -&gt; ...]</code> uses the large form. An initial state uses the small form.</p>
+<h2>Changing one entry</h2>
+<p>A next-state formula cannot say only “r's entry changes”. Compare the middle and right columns of {{fig:wrong}}.</p>
+<!--fig:wrong-->
+<p><code>rmState'[r2] = "prepared"</code> says what the new value at r2 is. It says nothing about any other resource manager. That is why the middle column is full of question marks. Remember the frame rule from {{lesson:actions}}: you must describe the whole next state. So you must give the whole new function:</p>
+<pre><code>rmState' = [s \in RM |-&gt; IF s = r THEN "prepared" ELSE rmState[s]]
+rmState' = [rmState EXCEPT ![r] = "prepared"]     \* the same thing, shorter</code></pre>
+<p>In the <code>EXCEPT</code> form, the <code>!</code> has no meaning of its own. It is just part of the syntax. Also, <code>EXCEPT</code> does not change anything. It is an expression that describes a new function. <code>rmState</code> itself keeps its value in the current state.</p>
+<h2>Quantifiers</h2>
+<p>There are two quantifiers:</p>
+<ul><li><code>\E r \in RM : P(r)</code> says that there exists some r in RM for which P(r) is true.</li><li><code>\A r \in RM : P(r)</code> says that P(r) is true for all r in RM.</li></ul>
+<div class="callout def"><p>A <dfn>quantifier</dfn> makes a claim about the elements of a set. <code>\E</code> says that at least one element makes the formula true, and <code>\A</code> says that every element does.</p></div>
+<p>Over a finite set, they are just a long “or” and a long “and”:</p>
+<!--fig:quant-->
+<p>Read {{fig:quant}} from the top. One <code>TRUE</code> row makes the “or” true. One <code>FALSE</code> row makes the “and” false. A few rules follow from this:</p>
+<ul>
+<li><strong>The bound name is local.</strong> <code>\E xyz \in RM : ...xyz...</code> means the same as <code>\E r \in RM : ...r...</code>, as long as <code>xyz</code> is not already declared or defined. TLA+ does not let you reuse a name that already has a meaning.</li>
+<li><strong>A short form.</strong> <code>\A r1, r2 \in RM : P</code> is short for <code>\A r1 \in RM : \A r2 \in RM : P</code>.</li>
+<li><strong>Not, and not equal.</strong> <code>~P</code> means “not P”, and <code>x # y</code> means “x is not equal to y”.</li>
+<li><strong>The empty set.</strong> <code>\A r \in {} : P</code> is always true, because there is no counterexample. <code>\E r \in {} : P</code> is always false, because there is no example.</li>
+<li><strong>Scope.</strong> A quantifier reaches as far to the right as it can: up to a closing bracket, or to the end of its item in a <code>/\</code> or <code>\/</code> list. Use parentheses to end it sooner.</li>
+</ul>
+<pre><code>\A x \in S : x = 1
+    /\ \A x \in T : x = 2     \* illegal: this is inside the first \A, so x is redeclared</code></pre>
+<p>The parser rejects that, with an error saying that a symbol is defined more than once.</p>
+<h2>The order of quantifiers changes the meaning</h2>
+<p>A shopping cart holds a book and a mug. Compare two claims about shipping them.</p>
+<pre><code>\A i \in Items : \E w \in Warehouses : i \in CanShip[w]   \* true
+\E w \in Warehouses : \A i \in Items : i \in CanShip[w]   \* false</code></pre>
+<!--fig:order-->
+<p>The first claim says that each item has some warehouse that can ship it, and different items may use different warehouses. The left side of {{fig:order}} shows this. The second claim says that one single warehouse can ship everything. The dashed wire on the right shows why it fails. When you read a formula with nested quantifiers, invent a tiny example like this one.</p>
+<details class="answer"><summary>Predict: which formulas in this lesson change meaning if RM is empty?</summary><p>With no resource managers, every formula that starts <code>\A r \in RM</code> is true, and every formula that starts <code>\E r \in RM</code> is false. So a check that “all resource managers are prepared” passes without testing anything. This is why a claim such as “the cart can be checked out” needs its own condition “the cart is not empty”. <code>\A</code> alone cannot say that.</p></details>
+<h2>Worked example: a group chat</h2>
+<p>A group chat has members, and each member has a read position: the last message they have read. These are two different ideas, so they get two different shapes. Membership is a set. Read positions are a function.</p>
+<pre><code>Members   == {"Ada", "Ben"}
+lastRead  == [p \in Members |-&gt; 0]
+lastRead2 == [lastRead EXCEPT !["Ada"] = 2]     \* Ada 2, Ben still 0
+lastRead2 \in [Members -&gt; 0..3]                 \* true
+\A p \in Members : lastRead2[p] &lt;= 3            \* true</code></pre>
+<p>Because <code>lastRead</code> gives each person their own number, Ada and Ben can never share one position by accident. If Cara joins, <code>Members</code> grows, and the domain of <code>lastRead</code> must grow with it, so both must change in the same step. An ordered history of messages would need a sequence, which you will meet with {{lesson:abp}}. We checked every formula in this lesson with TLC, as an assumption in a small module.</p>
+<div class="quiz" data-answer="2" data-explain="The arrow -> builds the set of all functions with that domain and those values. The maplet |-> builds one particular function."><fieldset><legend>Which expression is a set of functions?</legend><label><input type="radio" name="q-sets" value="0"><code>[r \in RM |-&gt; 0]</code></label><label><input type="radio" name="q-sets" value="1"><code>{0, 1}</code></label><label><input type="radio" name="q-sets" value="2"><code>[RM -&gt; {0, 1}]</code></label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<div class="quiz" data-answer="0" data-explain="It sets the new value of only one entry. Nothing is said about rmState'[s] for other s, so it doesn't describe a single next state."><fieldset><legend>What is wrong with using <code>rmState'[r] = "prepared"</code> as the whole effect of a step?</legend><label><input type="radio" name="q-sets-frame" value="0">It says nothing about the other entries' new values</label><label><input type="radio" name="q-sets-frame" value="1">Functions can't be primed</label><label><input type="radio" name="q-sets-frame" value="2">It changes every entry to "prepared"</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>A set is a collection of values with no order and no repeats. <code>e \in S</code> says that e is in S.</li><li>A constant, such as <code>RM</code>, has one value for the whole run. You choose it when you run TLC.</li><li>A function gives one value to each element of its domain. Programmers call it an array or a map.</li><li><code>[x \in S |-&gt; e]</code> is one function. <code>[S -&gt; T]</code> is the set of all functions from S to T.</li><li><code>[f EXCEPT ![r] = v]</code> describes a new function that differs from f only at r. It changes nothing.</li><li><code>\E</code> is a long “or” and <code>\A</code> is a long “and”. Over the empty set, <code>\A</code> is true and <code>\E</code> is false.</li><li>Changing the order of two different quantifiers changes the meaning.</li></ul>
+<p class="resources">Reference: <a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/tla/book.html">Specifying Systems</a>, chapters 1 and 6.</p>

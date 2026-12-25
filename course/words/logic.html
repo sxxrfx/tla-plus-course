@@ -1,0 +1,79 @@
+<h1>List the cases instead of nesting them.</h1>
+<p class="lead">The IF formula from {{lesson:program}} works, but it does not grow well. When a system has ten cases, nested IFs become very hard to read. In this lesson we rewrite the same formula using “or” and “and” as bulleted lists. The result reads like a tree, and almost every spec in this course is written this way.</p>
+<div class="goals" data-need="next-state formula,prime"><ul><li>Rewrite a nested <code>IF</code> formula as a list of cases joined by “or”.</li><li>Read and write bulleted <code>/\</code> and <code>\/</code> lists.</li><li>Lay out a complete module, and split a long formula with definitions.</li><li>Spot an implication that is true only because its left side never happens.</li></ul></div>
+<!--fig:tree-->
+<h2>From IF to “or”</h2>
+<p>Give the two THEN formulas short names, <code>A</code> and <code>B</code>. The IF formula is true in exactly two cases:</p>
+<ul><li><code>pc = "start"</code> is true and <code>A</code> is true, or</li><li><code>pc = "middle"</code> is true and <code>B</code> is true.</li></ul>
+<p>So we can write the same formula with “or”. Some programming languages write “or” as <code>||</code>, mathematics writes it as ∨, and in ASCII it is <code>\/</code>. We no longer need the final <code>FALSE</code>. When <code>pc</code> is <code>"done"</code>, neither case is true, so the whole “or” is false anyway.</p>
+<pre><code>((pc = "start")  /\ A)
+\/ ((pc = "middle") /\ B)</code></pre>
+<p>Now put the formulas for <code>A</code> and <code>B</code> back in, and remove the parentheses that no longer help. TLA+ has a special layout for long “and” and “or” formulas. Put an extra <code>/\</code> in front of the first item, and put each item on its own line. This is a <strong>bulleted list</strong>. The list ends at the first symbol that sits further left than its bullets, so you never need a closing parenthesis. A list of <code>\/</code> items works the same way:</p>
+<pre><code>Next == \/ /\ pc = "start"
+           /\ i' \in 0..1000
+           /\ pc' = "middle"
+        \/ /\ pc = "middle"
+           /\ i' = i + 1
+           /\ pc' = "done"</code></pre>
+<div class="callout def"><p>A <dfn>bulleted list</dfn> is a formula written with one <code>/\</code> or <code>\/</code> item on each line, and the symbol in front of every item.</p></div>
+<p>Now look again at {{fig:tree}}, the tree at the top of the lesson. The outer <code>\/</code> column is the root, with one branch for each case. Each <code>/\</code> column is a node that needs all of its lines to be true. The indentation shows the structure. You no longer have to match parentheses that are far apart.</p>
+<h2>The symbols so far</h2>
+<div class="table-wrap"><table><thead><tr><th>ASCII</th><th>Read it as</th><th>True when</th></tr></thead><tbody><tr><td><code>P /\ Q</code></td><td>P and Q</td><td>Both are true. Such a formula is a <strong>conjunction</strong>.</td></tr><tr><td><code>P \/ Q</code></td><td>P or Q</td><td>At least one is true, possibly both.</td></tr><tr><td><code>~P</code></td><td>not P</td><td>P is false.</td></tr><tr><td><code>P =&gt; Q</code></td><td>P implies Q</td><td>P is false, or Q is true.</td></tr><tr><td><code>v'</code></td><td>next value of v</td><td>Not a truth value: it lets a formula talk about the next state.</td></tr><tr><td><code>=</code></td><td>equals</td><td>The two sides have the same value.</td></tr><tr><td><code>==</code></td><td>is defined to be</td><td>Gives a name to a formula.</td></tr></tbody></table></div>
+<p>The lecture needs only <code>/\</code> and <code>\/</code>. With <code>~</code> (not) and <code>=&gt;</code> (implies), you have all the logical symbols you need until {{lesson:sets}}, which adds “for all” and “there exists”.</p>
+<h2>It is still a formula</h2>
+<p>The bulleted formula looks a bit like a list of commands, but it is not one. The order of the lines means nothing. This is because <code>\/</code> and <code>/\</code> are <strong>commutative</strong>: like + and ×, changing the order does not change the result. If you swap the two cases, or move <code>pc' = "middle"</code> to the top of its list, you get an equivalent formula.</p>
+<p>The <code>=</code> sign means equality, as in 2 + 2 = 4. In C, <code>=</code> means assignment, which is a much more complicated idea. A TLA+ formula never changes a variable. It only states a fact that is true or false.</p>
+<p>The C code may look simpler to you because you are used to it. But compare how the two describe <code>someNumber()</code>. In the formula, a choice from many values takes one line: <code>i' \in 0..1000</code>. Most programming languages were not designed to say “any value from this set”. We need to say it, because in a real system we cannot predict the order in which things happen. In mathematics it is easy.</p>
+<h2>The complete spec</h2>
+<p>A spec lives in a <strong>module</strong>. Here are the rules you need for now:</p>
+<ul><li>The module's name must match its file name.</li><li><code>EXTENDS Integers</code> brings in arithmetic operators such as <code>+</code> and <code>..</code>.</li><li><code>VARIABLES</code> declares the variables.</li><li>You must define or declare a name before you use it.</li><li><code>Init</code> and <code>Next</code> are just the usual names. TLA+ does not require them, but use them.</li></ul>
+<pre><code>--------------- MODULE SimpleProgram ---------------
+EXTENDS Integers
+VARIABLES i, pc
+
+Init == (pc = "start") /\ (i = 0)
+
+Next == \/ /\ pc = "start"
+           /\ i' \in 0..1000
+           /\ pc' = "middle"
+        \/ /\ pc = "middle"
+           /\ i' = i + 1
+           /\ pc' = "done"
+====================================================</code></pre>
+<div class="callout def"><p>A <dfn>module</dfn> is the unit that TLA+ is written in: one file that holds declarations and definitions.</p></div>
+<p>You will run this module yourself in {{lesson:counter}}.</p>
+<h2>Splitting a formula with definitions</h2>
+<p>In a real system, the next-state formula can be hundreds or thousands of lines long. Mathematics has a simple way to split a big formula into parts: definitions. Our small spec does not need splitting, but we can still show the method by giving each case a name. You could call them Fred and Mary, but names that describe the step are better:</p>
+<pre><code>Pick == /\ pc = "start"
+        /\ i' \in 0..1000
+        /\ pc' = "middle"
+
+Add1 == /\ pc = "middle"
+        /\ i' = i + 1
+        /\ pc' = "done"
+
+Next == Pick \/ Add1</code></pre>
+<div class="callout def"><p>A <dfn class="plain">definition</dfn> gives a name to a formula. It is written <code>Name == formula</code>.</p></div>
+<!--fig:pick-->
+<p>This <code>Next</code> means exactly the same as the earlier one. We checked this with TLC: all three versions, the IF form, the bulleted form and this one, give the same 2003 states. {{fig:pick}} shows why names help. Each name describes a <em>kind</em> of step, so you can label every wire in the state graph with one of them.</p>
+<h2>Worked example: rules for a shopping cart</h2>
+<p>A customer can submit a cart only when three things are true: the cart has items, the customer has accepted the terms, and the goods are in stock. Write the rule as its own definition first, before you attach any step to it. This keeps two questions apart: “may this step happen?” and “what changes if it does?”. Here, <code>items</code>, <code>termsAccepted</code> and <code>inStock</code> are variables.</p>
+<pre><code>Eligible == /\ items &gt; 0
+            /\ termsAccepted
+
+CanCheckout == /\ Eligible
+               /\ inStock</code></pre>
+<!--fig:cart-->
+<p>In {{fig:cart}}, the cart has items and the terms are accepted, so <code>Eligible</code> is true. But <code>inStock</code> is false, so <code>CanCheckout</code> is false. One false part is enough to make an “and” false.</p>
+<h2>The trap in “implies”</h2>
+<p>The formula <code>P =&gt; Q</code> is read “P implies Q”. It is true whenever P is false. This surprises many people, so here is an example. The cart module has a variable <code>ordered</code>, which records that checkout happened. Take the claim <code>ordered =&gt; termsAccepted</code>. It holds in our model. But think about a broken model in which checkout can never happen. There <code>ordered</code> is always false, so the claim holds there too, and it tells you nothing.</p>
+<p>A check that passes only because its left side never happens is called <strong>vacuous</strong>. Remember two things about an implication. It does not make Q happen. And it does not show that P ever happens.</p>
+<div class="callout def"><p>A check is <dfn>vacuous</dfn> when it passes only because the left side of an implication is never true.</p></div>
+<details class="answer"><summary>Predict: with <code>items = 2</code>, <code>termsAccepted = FALSE</code> and <code>inStock = TRUE</code>, what are <code>Eligible</code> and <code>CanCheckout</code>?</summary><p>Both are false. <code>Eligible</code> fails because the terms are not accepted. <code>CanCheckout</code> contains <code>Eligible</code> as one of its parts, so it fails too. Being in stock cannot make up for a missing part of an “and”.</p></details>
+<div class="quiz" data-answer="0" data-explain="Both operators are commutative, so reordering the lists gives an equivalent formula. The lines aren't run in order."><fieldset><legend>You swap the two <code>\/</code> cases of <code>Next</code> and reorder the lines in each <code>/\</code> list. What changes?</legend><label><input type="radio" name="q-a-logic" value="0">Nothing: the formula is equivalent</label><label><input type="radio" name="q-a-logic" value="1">The program now runs the second case first</label><label><input type="radio" name="q-a-logic" value="2"><code>i'</code> gets its value later</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>A next-state formula is usually an “or” of cases. Each case is an “and” of conditions.</li><li>In ASCII, “and” is <code>/\</code>, “or” is <code>\/</code>, “not” is <code>~</code> and “implies” is <code>=&gt;</code>.</li><li>A bulleted list puts each item on its own line. The indentation does the work of parentheses.</li><li>The order of the items means nothing, and <code>=</code> means equality, never assignment.</li><li>A spec lives in a module. A definition gives a name to part of a formula, for example one name for each kind of step.</li><li><code>P =&gt; Q</code> is true whenever P is false. A check that passes for that reason alone is vacuous.</li></ul>
+<h2>While you watch</h2>
+<p>This lesson covers Lecture 2 from “A nicer way to write the next-state formula” to the end. {{lesson:program}} covers the earlier part.</p>
+<ul><li>Look for the slide where the extra <code>/\</code> appears and the parentheses disappear. Also look for the rule that says where a bulleted list ends.</li><li>Pause when the lecture compares the formula with the C code. Decide for yourself what each one says about <code>someNumber()</code>.</li><li>Lamport says he prefers simple examples studied carefully over complex examples read quickly. Before you go on, write <code>Next</code> again from memory.</li><li>This lesson adds the tree view, <code>~</code> and <code>=&gt;</code>, and the cart example. “For all” and “there exists” come in {{lesson:sets}}.</li></ul>
+<p class="resources">Reference: <a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/tla/book.html">Specifying Systems</a>, chapter 1.</p>

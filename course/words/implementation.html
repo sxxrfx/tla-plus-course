@@ -1,0 +1,47 @@
+<h1>To implement a spec is to imply it.</h1>
+<p class="lead">The previous lesson turned each spec into one formula. Two-phase commit was supposed to implement transaction commit, and now that claim can be written in one line: every behavior that satisfies TPSpec also satisfies TCSpec. The surprise is what must be true about states and steps for that line to make sense.</p>
+<div class="goals" data-need="temporal formula,always,stuttering step,two-phase commit,theorem"><ul><li>Write “TwoPhase implements TCommit” as one formula, and check it with TLC.</li><li>Explain how a formula about four variables can imply a formula about one.</li><li>Explain why every spec must allow stuttering steps.</li><li>Read a failed implementation check.</li><li>Say how TLA+ represents a program that terminates.</li></ul></div>
+<!--fig:two-->
+<h2>The theorem</h2>
+<p>The module TCommit has one variable, so its spec has a simpler subscript: <code>TCSpec == TCInit /\ [][TCNext]_rmState</code>. At the end of the module TwoPhase, <code>INSTANCE</code> brings in every definition from TCommit, and then comes a theorem:</p>
+<pre><code>INSTANCE TCommit
+
+THEOREM TPSpec =&gt; TCSpec</code></pre>
+<p>You check it with the recipe from the previous lesson: the spec on the left of <code>=&gt;</code> becomes the behavior spec, and the formula on the right becomes the property.</p>
+<pre><code>SPECIFICATION TPSpec
+CONSTANT RM = {r1, r2, r3}
+PROPERTY TCSpec</code></pre>
+<p>TLC finds no error, with 288 distinct states. These are the same states as before. Only the question changed.</p>
+<h2>How can that formula even make sense?</h2>
+<p>TPSpec talks about four variables, and TCSpec talks about one. The theorem looks like saying “apples imply oranges”. The answer is a fact we have kept back until now. A state does not give values only to the variables of your module. It gives a value to <em>every possible variable</em>, and there are infinitely many of them.</p>
+<!--fig:universe-->
+<p>So one state, as in {{fig:universe}}, might have <code>Mozart = &lt;&lt;-37, {14}&gt;&gt;</code> and <code>tmState = "ouch"</code> next to <code>rmState</code>. <code>TCInit</code> is true in that state if <code>rmState</code> maps each element of RM to "working", whatever else is there. A behavior of TCSpec may even have <code>tmPrepared</code> changing wildly from state to state, because TCSpec says nothing about it.</p>
+<p>This feels strange only if you read a spec as a program. A spec is a formula. The equation <code>x + y = 7</code> does not claim that there is no variable z. Here is a helpful picture. A spec describes a history of the whole universe in which the system and its surroundings behave correctly. It mentions the parts it depends on, and says nothing about the rest. (For example, <code>msgs</code> might stand for a real network underneath the protocol.)</p>
+<h2>Why stuttering has to be allowed</h2>
+<p>Now both formulas apply to the same behaviors. But how can the implication be true? <code>TMAbort</code> leaves <code>rmState</code> unchanged, while every <code>TCNext</code> step changes it. So a <code>TMAbort</code> step is not a <code>TCNext</code> step.</p>
+<p>The subscript from {{lesson:temporal}} is the answer. TCSpec requires only that every step either satisfies <code>TCNext</code> or leaves <code>rmState</code> unchanged. <code>TMAbort</code> does the second. In {{fig:two}}, each “stutter” cell is exactly such a step.</p>
+<details class="answer"><summary>Predict: count as stuttering only a step that leaves all four TwoPhase variables unchanged. The property is [][TCNext]_&lt;&lt;rmState, tmState, tmPrepared, msgs&gt;&gt;. What does TLC find?</summary><p>An error, straight away. TLC reports that the action property is violated after two states, with a <code>TMAbort</code> step, as {{fig:abort}} below shows. This property is the formula you would effectively have if specs could not stutter on variables they do not mention.</p></details>
+<!--fig:abort-->
+<p>Without stuttering, TPSpec would also forbid the number of customers in a café in Timbuktu from changing, except when the protocol took a step. That would be absurd, and it is one reason every TLA+ spec allows stuttering. The most important reason is the theorem itself. Because of stuttering, <strong>implementation is implication</strong>. We do not need a separate definition of “implements”.</p>
+<div class="callout def"><p>Spec A <dfn>implements</dfn> spec B when every behavior that satisfies A also satisfies B. As a formula, that is <code>A =&gt; B</code>.</p></div>
+<h2>A check that can fail</h2>
+<p>A theorem that TLC confirms tells you more if you have also seen it fail. In a copy of TwoPhase, delete one line from <code>TMCommit</code>: the line <code>tmPrepared = RM</code>. Now the TM can commit without hearing from anyone. Check <code>PROPERTY TCSpec</code> again, with two RMs.</p>
+<!--fig:bug-->
+<p>TLC reports that the action property, the <code>[][TCNext]_rmState</code> part of TCSpec, is violated, with the trace of three states shown in {{fig:bug}}. Look closely at when the violation appears. The buggy step changes only <code>tmState</code> and <code>msgs</code>, so TCSpec lets it pass as stuttering. The problem shows only when r1 acts on the message: <code>rmState</code> then does something no <code>TCNext</code> step allows, because <code>Decide</code> commits only from "prepared". So a violation in the high-level view may appear later than the step that caused it.</p>
+<div class="quiz" data-answer="2" data-explain="TCSpec constrains only rmState. A behavior of TCSpec can have tmState equal to anything, so it need not satisfy TPInit. Implication goes one way: the detailed spec implies the abstract one."><fieldset><legend>Should <code>TCSpec =&gt; TPSpec</code> also hold?</legend><label><input type="radio" name="q-implementation" value="0">Yes, implementation goes both ways</label><label><input type="radio" name="q-implementation" value="1">Yes, because both are about rmState</label><label><input type="radio" name="q-implementation" value="2">No, TCSpec says nothing about tmState, so its behaviors need not satisfy TPSpec</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Termination, and stopping too soon</h2>
+<p>Go back to SimpleProgram, whose spec is <code>Init /\ [][Next]_&lt;&lt;pc, i&gt;&gt;</code>. This formula allows stuttering between real steps, and also after the last real step, forever. That is how TLA+ represents a program that terminates: a behavior that ends in infinitely many stuttering steps. The universe keeps going after your system finishes. So in TLA+, <em>every behavior is infinite</em>, and we never need special rules for finite ones.</p>
+<!--fig:stop-->
+<p>Now look at the bottom row of {{fig:stop}}. It also satisfies the formula: it takes one step and then stutters forever. Everything you have written so far allows the system to stop at any time. These specs say what a system <em>may</em> do, not what it <em>must</em> do. Do not try to fix this inside the next-state formula. “May” and “must” are very different requirements, and you should state them separately, by adding a further temporal formula L with “and”:</p>
+<pre><code>Init /\ [][Next]_vars /\ L</code></pre>
+<p>Writing L is the main subject of the next lecture, starting with {{lesson:fairness}}. L is the small part of a spec. The “may” part is much larger, usually more important, and already enough for useful specs.</p>
+<details class="answer"><summary>Predict: TLC checks TPSpec =&gt; TCSpec and finds no error. Does that show that two-phase commit ever commits anything?</summary><p>No. A behavior that stutters forever from the initial state satisfies both formulas. The theorem says that each step TwoPhase takes is a step TCommit allows. Nothing here says that any step must be taken.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li>One spec implements another when every behavior that satisfies the first also satisfies the second. The formula is <code>TPSpec =&gt; TCSpec</code>.</li><li>A state gives a value to every possible variable. A spec says nothing about the variables it does not mention.</li><li>A step of TwoPhase that leaves <code>rmState</code> unchanged is a stuttering step for TCommit. That is why the implication can hold.</li><li>To check it, give TLC the first spec as the behavior spec and the second as a property.</li><li>A violation in the high-level view may show up later than the step that caused it.</li><li>Every behavior is infinite. A program that terminates ends with stuttering steps forever.</li><li>The specs so far say what may happen. What must happen is stated separately.</li></ul>
+<h2>While you watch</h2>
+<ul>
+<li>Lamport warns that this will feel strange, and compares it to learning that the earth is round. Notice exactly which two facts do the work: a state gives values to all variables, and every spec allows stuttering.</li>
+<li>Pause where he asks you to add TCSpec as a property in your TwoPhase model, and run it. The bug above is something to try afterwards. It is not in the lecture.</li>
+<li>Watch how one behavior is redrawn several times: first with hidden variables, then with stuttering steps, and then with an infinite tail.</li>
+</ul>
+<p class="resources"><a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/video/videos.html">Lamport's TLA+ Video Course, lecture 8</a>.</p>

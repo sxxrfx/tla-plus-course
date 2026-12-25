@@ -1,0 +1,82 @@
+<h1>Write an algorithm; inspect its translation.</h1>
+<p class="lead">In {{lesson:states}} and {{lesson:program}}, you turned a small program into a state machine by hand, with a control variable <code>pc</code> that says what runs next. PlusCal does that translation for you. You still decide what one step is, just as you did in {{lesson:inventory}}.</p>
+<div class="goals" data-need="control state,interleaving,guard,deadlock,invariant"><ul><li>Write a small algorithm in PlusCal and translate it to TLA+.</li><li>Read labels as the edges of atomic steps.</li><li>Change a model by moving a label.</li><li>Turn code with an <code>await</code> in the middle into two labelled steps.</li></ul></div>
+<!--fig:tick-->
+<p><strong>PlusCal</strong> is a language for writing algorithms. You write it inside a comment in a TLA+ module. A tool called the translator then generates ordinary TLA+ after the comment: <code>Init</code>, <code>Next</code>, <code>Spec</code>, and a <code>pc</code> function for the processes. PlusCal is convenient for algorithms that read naturally as a list of steps. It does not replace the state machine. {{fig:tick}} above is the state machine you get from the source below.</p>
+<div class="callout def"><p><dfn>PlusCal</dfn> is a language for writing an algorithm as a list of steps. A translator turns it into ordinary TLA+.</p></div>
+<pre><code>---------------- MODULE TicketPC ----------------
+EXTENDS Integers, FiniteSets
+CONSTANT Buyers
+(*--algorithm Ticket
+variables remaining = 1, booked = {};
+define
+    Safe == Cardinality(booked) &lt;= 1
+end define;
+process Buyer \in Buyers
+begin
+Reserve:
+    if remaining &gt; 0 then
+        remaining := remaining - 1;
+        booked := booked \cup {self};
+    end if;
+end process;
+end algorithm; *)
+=================================================</code></pre>
+<pre><code>SPECIFICATION Spec
+CONSTANT Buyers = {A, B}
+INVARIANT Safe</code></pre>
+<p>That is the source before translation. To translate it, run <code>java -cp tla2tools.jar pcal.trans -nocfg TicketPC.tla</code>, or use your editor's translate command. <code>-nocfg</code> stops the translator from writing its own configuration file over yours. The generated text appears between two marker lines, just before the module's closing line. TLC then finds 5 distinct states and no error.</p>
+<p>A few rules explain how to read the source:</p>
+<ul><li><code>self</code> is the current process.</li><li>Each <strong>label</strong>, such as <code>Reserve:</code>, starts one atomic step. Everything up to the next label runs in that single step. So the <code>if</code> and both assignments under <code>Reserve</code> form one wire in {{fig:tick}}.</li><li>Inside one step, <code>:=</code> statements run in order, so a later statement sees the value from an earlier one. Do not confuse this with raw TLA+, where primed equations all describe the same step at once.</li></ul>
+<div class="callout def"><p>A <dfn class="plain">label</dfn> marks the start of one step in PlusCal. Everything up to the next label happens in that step.</p><p>A step is <dfn>atomic</dfn> when no other process can act in the middle of it.</p></div>
+<h2>Move a label, change the model</h2>
+<p>Add one label, <code>Take:</code>, in front of the line that lowers the stock, and rename the first label <code>Check</code>. The translator now produces two actions for each buyer. This is its real output for that change:</p>
+<pre><code>Check(self) == /\ pc[self] = "Check"
+               /\ IF remaining &gt; 0
+                     THEN /\ pc' = [pc EXCEPT ![self] = "Take"]
+                     ELSE /\ pc' = [pc EXCEPT ![self] = "Done"]
+               /\ UNCHANGED &lt;&lt; remaining, booked &gt;&gt;
+Take(self) == /\ pc[self] = "Take"
+              /\ remaining' = remaining - 1
+              /\ booked' = (booked \cup {self})
+              /\ pc' = [pc EXCEPT ![self] = "Done"]</code></pre>
+<!--fig:flow-->
+<p>{{fig:flow}} shows the values of <code>pc[self]</code> for one buyer. You could have written this translation yourself: it is the same pattern as in {{lesson:program}}. Between the two actions, the other buyer can run. So TLC now reports that <code>Safe</code> is violated after 4 steps. It is the same race as in <code>InventorySplit</code>. When you read an error trace, look at <code>pc</code> first. It tells you which labelled step each process will run next.</p>
+<p>Three more statements cover most algorithms:</p>
+<ul><li><code>await P</code> blocks a step until P is true. It does not promise that P will ever become true.</li><li><code>either … or …</code> chooses one of several alternatives.</li><li><code>with x \in S do …</code> picks any value x from the set S.</li></ul>
+<p>Each of these translates into guards and “there exists” formulas that you already know.</p>
+<details class="answer"><summary>Predict: where does the deadlock go when both buyers finish?</summary><p>Nowhere. The translator adds a <code>Terminating</code> action, which stutters once every process has reached <code>Done</code>. So TLC does not report normal termination as a deadlock. A process stuck forever on an <code>await</code> is still reported.</p></details>
+<h2>Worked interleaving: two event handlers add to a count</h2>
+<p>Think of two workers that each read a shared count of notifications, compute the count plus one, and write it back. In a single JavaScript event loop, an increment with no <code>await</code> inside it runs without interruption. But if a handler reads the value, waits for some remote work with <code>await</code>, and later writes the value it read, another handler can run in between. So that handler needs two labels, and the value it read becomes a variable of its own process.</p>
+<pre><code>---------------- MODULE LostUpdate ----------------
+EXTENDS Naturals
+CONSTANT Workers
+(*--algorithm LostUpdate
+variables count = 0;
+define
+    AllDone == \A w \in Workers: pc[w] = "Done"
+    NoLostUpdate == AllDone =&gt; count = 2
+end define;
+process Worker \in Workers
+variable local = 0;
+begin
+Read:
+    local := count;
+Write:
+    count := local + 1;
+end process;
+end algorithm; *)
+===================================================</code></pre>
+<pre><code>SPECIFICATION Spec
+CONSTANT Workers = {A, B}
+INVARIANT NoLostUpdate</code></pre>
+<!--fig:lost-->
+<p>Read {{fig:lost}} from the left, and watch the bead try different orders. If one worker finishes both of its steps before the other reads, as on the top and bottom paths, the count reaches 2. If both read first, reaching the middle card, both write 1. TLC finds 13 states and reports that <code>NoLostUpdate</code> is violated. {{fig:trace}} shows the trace.</p>
+<!--fig:trace-->
+<p>To model an indivisible increment instead, replace the two labels with one: <code>Increment: count := count + 1;</code>. TLC then finds 4 states and no error. But this model is correct only if the real operation has that guarantee, for example a plain local update, or a suitable atomic update in a database.</p>
+<p>To find the real waiting points in your code, mark up the implementation. What value is read before each <code>await</code>? What can change during the wait? What is checked again afterwards? Values read before a wait become local variables. Each point where other code can run becomes a label.</p>
+<details class="answer"><summary>Predict: will making the whole process fair repair the lost update?</summary><p>No. PlusCal's <code>fair process</code> asks for the fairness from {{lesson:fairness}}. With it, TLC confirms <code>&lt;&gt;AllDone</code>: both workers do finish. But <code>NoLostUpdate</code> still fails, in the same graph of 13 states. Fairness rules out stopping early. It does not remove any order of steps, and this is a safety failure.</p></details>
+<div class="quiz" data-answer="0" data-explain="A label starts a new atomic step. Removing one merges steps and removes the states in between; adding one creates them."><fieldset><legend>What does adding a label do to a PlusCal model?</legend><label><input type="radio" name="q-pluscal" value="0">Splits one atomic step in two, so other processes can run between them</label><label><input type="radio" name="q-pluscal" value="1">Only names a line for error traces</label><label><input type="radio" name="q-pluscal" value="2">Makes the process fair</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>PlusCal is a language for algorithms, written inside a comment in a module. A translator generates the TLA+.</li><li>Each label starts one atomic step. Everything up to the next label happens in that step.</li><li>Inside a step, <code>:=</code> statements run in order. That is different from TLA+, where the lines of an action describe one step together.</li><li>Adding a label splits a step in two, and another process can run in between.</li><li><code>await</code> blocks a step, <code>either</code> chooses between alternatives, and <code>with</code> picks a value from a set.</li><li>A value read before a wait becomes a local variable. A point where other code can run becomes a label.</li><li>Fairness makes processes finish. It does not remove any order of steps, so it cannot repair a lost update.</li></ul>
+<p class="resources"><a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/tla/tutorial/home.html">Lamport's PlusCal tutorial</a> teaches both how to structure algorithms and how to check them.</p>

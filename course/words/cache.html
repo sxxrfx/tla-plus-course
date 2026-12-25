@@ -1,0 +1,150 @@
+<h1>A late cache fill can undo an invalidation.</h1>
+<p class="lead">A read that runs in the background can finish after the data has changed. Model the result that is still on its way as part of the state. Otherwise the race with an old fill is invisible.</p>
+<div class="goals" data-need="atomic,invariant,interleaving"><ul><li>Explain how a slow cache fill can undo an invalidation.</li><li>Model work that is still in progress as part of the state.</li><li>State exactly what “fresh” means for a cache.</li><li>Check a fenced design and an unfenced design with TLC.</li><li>Test whether two steps that the model treats as one are really one.</li></ul></div>
+<p>This lesson builds on two earlier ones. In {{lesson:app-state}}, a late response overwrote a newer choice. In {{lesson:inventory}}, a check went out of date before the action it guarded. Here the late response lands in a store that many readers trust, so the damage lasts longer than one screen.</p>
+<h2>The app</h2>
+<p>A shopping app keeps a copy of a product's price in a cache. When the cache does not have the price, called a <strong>miss</strong>, the app starts a read from the database. While that read is still on its way, an administrator updates the price and invalidates the cache. Then the old read returns and puts the old price back into the cache.</p>
+<div class="callout def"><p>A <dfn class="plain">miss</dfn> is a read that does not find its value in the cache.</p><p>A <dfn class="plain">fill</dfn> is the work of fetching that value and putting it into the cache.</p></div>
+<!--fig:race-->
+<p>In {{fig:race}}, the writer's two messages are correct. The red message comes later and restores the old value. This can happen inside one process, when tasks take turns around an <code>await</code>, or across several servers. A single-threaded event loop does not make a whole background operation indivisible. So model the start of the fill, BeginFill, and its end, FinishFill, as separate steps, instead of one instant “read and cache” step.</p>
+<h2>Choose the exact contract</h2>
+<p>The property below is deliberately strong: whenever the cache is marked valid, its contents belong to the current version in the database. Version numbers stand for the identity of the data. An invalid cache may still hold old bytes, because callers must not use them. So the property only applies when <code>valid</code> is true.</p>
+<p>The model assumes one source of truth, versions that only go up, one fill in flight at a time, and at most two writes. It also makes two simplifications, and you should notice them. Here, <strong>writing and invalidating are one indivisible action</strong>, and so are checking freshness and publishing to the cache. These are deliberate abstraction boundaries. An ordinary database with a separate cache server does not give you either guarantee. Later in this lesson you will break both.</p>
+<div class="lab" id="cache-lab"><h2>Race a fill against invalidation</h2><div class="controls"><label><input type="checkbox" id="cache-guard" checked>Check the version before publishing</label><button type="button" id="cache-begin">Begin fill</button><button type="button" id="cache-write">Write &amp; invalidate</button><button type="button" id="cache-finish">Finish fill</button><button type="button" id="cache-reset">Restart</button></div><div class="flow"><span class="node">Source<small id="cache-source"></small></span><span class="arrow">→</span><span class="node">In-flight fill<small id="cache-flight"></small></span><span class="arrow">→</span><span class="node">Cache<small id="cache-value"></small></span></div><div class="readout" id="cache-log" aria-live="polite"></div></div>
+<h2>The complete bounded model: Cache.tla</h2>
+<pre><code>---------------- MODULE Cache ----------------
+EXTENDS Naturals
+CONSTANT Fence
+ASSUME Fence \in BOOLEAN
+VARIABLES sourceVersion, cacheVersion, valid, loading, fillVersion
+vars == &lt;&lt;sourceVersion, cacheVersion, valid, loading, fillVersion&gt;&gt;
+
+Init == /\ sourceVersion = 0
+        /\ cacheVersion = 0
+        /\ valid = FALSE
+        /\ loading = FALSE
+        /\ fillVersion = 0
+
+BeginFill ==
+    /\ ~loading /\ ~valid
+    /\ loading' = TRUE
+    /\ fillVersion' = sourceVersion
+    /\ UNCHANGED &lt;&lt;sourceVersion, cacheVersion, valid&gt;&gt;
+
+WriteAndInvalidate ==
+    /\ sourceVersion &lt; 2
+    /\ sourceVersion' = sourceVersion + 1
+    /\ valid' = FALSE
+    /\ UNCHANGED &lt;&lt;cacheVersion, loading, fillVersion&gt;&gt;
+
+FinishFill ==
+    /\ loading
+    /\ loading' = FALSE
+    /\ IF ~Fence \/ fillVersion = sourceVersion
+          THEN /\ cacheVersion' = fillVersion
+               /\ valid' = TRUE
+          ELSE UNCHANGED &lt;&lt;cacheVersion, valid&gt;&gt;
+    /\ UNCHANGED &lt;&lt;sourceVersion, fillVersion&gt;&gt;
+
+Next == BeginFill \/ WriteAndInvalidate \/ FinishFill
+Spec == Init /\ [][Next]_vars
+
+TypeOK == /\ sourceVersion \in 0..2
+          /\ cacheVersion \in 0..2
+          /\ fillVersion \in 0..2
+          /\ valid \in BOOLEAN
+          /\ loading \in BOOLEAN
+FreshWhenValid == valid =&gt; cacheVersion = sourceVersion
+================================================</code></pre>
+<h2>Run both designs</h2>
+<p>Use this configuration as <code>Cache.cfg</code>. TLC explores all reachable states for these fixed limits. The course in your browser does not run this code.</p>
+<pre><code>SPECIFICATION Spec
+CONSTANT Fence = TRUE
+INVARIANT TypeOK
+INVARIANT FreshWhenValid
+CHECK_DEADLOCK FALSE</code></pre>
+<p>With <code>Fence = TRUE</code>, TLC finishes with <strong>15 distinct states and 20 generated</strong>, and both invariants hold. Change only the constant to <code>Fence = FALSE</code>, and TLC reports that <code>FreshWhenValid</code> is violated.</p>
+<h2>Read the counterexample</h2>
+<!--fig:bad-->
+<p>Read {{fig:bad}} one column at a time. BeginFill copies version 0 into <code>fillVersion</code>. This is the old response waiting to finish. The write moves the database to version 1, while <code>fillVersion</code> stays at 0, because it is a copy. Then FinishFill, without a fence, sets <code>cacheVersion</code> to 0 and <code>valid</code> to TRUE, while the database is at 1.</p>
+<!--fig:branch-->
+<p>In the fenced design, FinishFill sees that <code>fillVersion</code> differs from <code>sourceVersion</code>. It throws the result away and clears <code>loading</code>. A later BeginFill copies version 1. Safety does not require every fill to succeed. Note also that this model promises no deadline for responses: writes, or the order in which work is scheduled, can keep a useful fill from ever finishing.</p>
+<div class="quiz" data-answer="0" data-explain="FreshWhenValid is conditional on valid. Discarding the fill leaves valid FALSE, which the property allows, and a later fill can restore availability."><fieldset><legend>The fence discards a fill, so the next read misses again. Is that a violation of FreshWhenValid?</legend><label><input type="radio" name="q-cache" value="0">No; an invalid cache is allowed</label><label><input type="radio" name="q-cache" value="1">Yes; the cache must always be current</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Break the two indivisible steps</h2>
+<p>Real caches often use a <strong>generation counter</strong> for the same purpose. Record the generation before fetching. Increase it when invalidating. Publish only if it has not changed. The modelling question is whether “compare and publish” and “write and invalidate” are really single steps. The module <code>CacheSplit</code> below makes each one optional. With neither split, it matches <code>Cache</code> exactly: 15 distinct states, 20 generated. Each split on its own fails.</p>
+<div class="callout def"><p>A <dfn>generation counter</dfn> is a number that goes up each time the data is invalidated. A fill may publish its result only if the number has not changed since the fill began.</p></div>
+<details class="answer"><summary>Exercise: split the fence check from publishing. What extra state do you need, and does the fence still help?</summary><p>You need a phase that records “checked”, here <code>fill = "checked"</code>. The fence no longer helps. TLC's trace of 5 states appears in {{fig:split}}: the check passes, and then a write lands before the result is installed. Either make checking and publishing a single conditional step again, or make invalidation also cancel fills that were already approved.</p></details>
+<!--fig:split-->
+<details class="answer"><summary>Predict: the fence stays indivisible, but the database write and the invalidation are two separate steps. Does the invariant hold?</summary><p>No. TLC's trace is BeginFill, FinishFill, Write. A valid copy of version 0 is in the cache when the database moves to 1, before the invalidation runs. This has nothing to do with the race against a fill. Either coordinate the two steps more strongly, or state a weaker contract, such as “at most this out of date” or “fresh after an invalidation has finished”.</p></details>
+<details class="answer"><summary>The full CacheSplit module</summary>
+<pre><code>---------------- MODULE CacheSplit ----------------
+EXTENDS Naturals
+CONSTANTS SplitCheck, SplitInvalidate
+ASSUME SplitCheck \in BOOLEAN /\ SplitInvalidate \in BOOLEAN
+VARIABLES sourceVersion, cacheVersion, valid, fill, fillVersion, wrote
+vars == &lt;&lt;sourceVersion, cacheVersion, valid, fill, fillVersion, wrote&gt;&gt;
+\* fill: "none", "loading", or "checked". The check is always fenced here.
+\* wrote: TRUE between a source write and its separate invalidation.
+
+Init == /\ sourceVersion = 0
+        /\ cacheVersion = 0
+        /\ valid = FALSE
+        /\ fill = "none"
+        /\ fillVersion = 0
+        /\ wrote = FALSE
+
+BeginFill ==
+    /\ fill = "none" /\ ~valid
+    /\ fill' = "loading"
+    /\ fillVersion' = sourceVersion
+    /\ UNCHANGED &lt;&lt;sourceVersion, cacheVersion, valid, wrote&gt;&gt;
+
+\* The write and its invalidation, in one step or two.
+Write ==
+    /\ sourceVersion &lt; 2 /\ ~wrote
+    /\ sourceVersion' = sourceVersion + 1
+    /\ IF SplitInvalidate
+          THEN wrote' = TRUE /\ UNCHANGED valid
+          ELSE valid' = FALSE /\ UNCHANGED wrote
+    /\ UNCHANGED &lt;&lt;cacheVersion, fill, fillVersion&gt;&gt;
+Invalidate ==
+    /\ wrote
+    /\ wrote' = FALSE
+    /\ valid' = FALSE
+    /\ UNCHANGED &lt;&lt;sourceVersion, cacheVersion, fill, fillVersion&gt;&gt;
+
+Publish ==
+    /\ cacheVersion' = fillVersion
+    /\ valid' = TRUE
+    /\ fill' = "none"
+    /\ UNCHANGED &lt;&lt;sourceVersion, fillVersion, wrote&gt;&gt;
+
+\* The fence check and the publication, in one step or two.
+FinishFill ==
+    /\ fill = "loading" /\ ~SplitCheck
+    /\ IF fillVersion = sourceVersion
+          THEN Publish
+          ELSE /\ fill' = "none"
+               /\ UNCHANGED &lt;&lt;sourceVersion, cacheVersion, valid,
+                              fillVersion, wrote&gt;&gt;
+CheckFence ==
+    /\ fill = "loading" /\ SplitCheck
+    /\ fill' = IF fillVersion = sourceVersion THEN "checked" ELSE "none"
+    /\ UNCHANGED &lt;&lt;sourceVersion, cacheVersion, valid, fillVersion, wrote&gt;&gt;
+Install == fill = "checked" /\ Publish
+
+Next == BeginFill \/ Write \/ Invalidate \/ FinishFill \/ CheckFence \/ Install
+Spec == Init /\ [][Next]_vars
+FreshWhenValid == valid =&gt; cacheVersion = sourceVersion
+===================================================</code></pre>
+<pre><code>SPECIFICATION Spec
+CONSTANTS SplitCheck = FALSE
+          SplitInvalidate = FALSE
+INVARIANT FreshWhenValid
+CHECK_DEADLOCK FALSE</code></pre>
+</details>
+<p>Do not reuse generation numbers while old fills may still be outstanding, or an old generation can look current again. And do not describe this small model as a proof of a replicated cache protocol.</p>
+<details class="answer"><summary>Predict: a 60-second expiry time (TTL) makes every cached read current. Is that true?</summary><p>No. An expiry time can limit how long an entry is used, under suitable assumptions about clocks and refreshing. It does not stop the cache from returning an old value during that time. A late fill can also start a new lifetime for an old result, unless its version or generation is checked. “Current” and “no older than some limit” are different contracts.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li>A fill that started before a write can finish after it, and put the old value back.</li><li>To see this race, the model needs separate steps for the start and the end of a fill, and a variable for the result on its way.</li><li>The contract here is strong: whenever the cache is marked valid, it holds the current version.</li><li>A fence compares the version that the fill read with the current version, and throws an old result away.</li><li>With the fence, TLC finds 15 distinct states and no error. Without it, <code>FreshWhenValid</code> fails.</li><li>The fence works only if comparing and publishing are one step, and if writing and invalidating are one step. Splitting either one brings the bug back.</li><li>An expiry time limits how old an entry can be. It does not make the entry current.</li></ul>
+<p class="resources">Further study: the caching-memory example in <a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/tla/book.html">Specifying Systems</a> develops a different, richer cache design. Compare its stated contract and abstraction boundaries, instead of assuming that every cache works like the one in this lesson.</p>

@@ -1,0 +1,131 @@
+<h1>Two safe configurations can have an unsafe handoff.</h1>
+<p class="lead">Overlapping quorums protect you inside one membership. Changing the membership needs an argument of its own.</p>
+<div class="goals" data-need="quorum,consensus,replica"><ul><li>Explain why quorums from two different configurations may not overlap.</li><li>Say what joint consensus protects, and what it leaves open.</li><li>Read a model of the handoff, and the four ways it can fail.</li><li>State a global property that covers both configurations.</li><li>List what a complete design for changing membership must say.</li></ul></div>
+<p>This lesson builds on two earlier ones. In {{lesson:replication}}, any two majorities of one set had to overlap. In {{lesson:consensus}}, that overlap carried decisions forward. Here the starting point of that argument stops being true, because the two quorums come from different sets.</p>
+<p>Suppose the old cluster is {A,B,C} and the new cluster is {C,D,E}. Each one uses majorities of two.</p>
+<div class="callout def"><p>A <dfn class="plain">configuration</dfn> is the set of nodes that currently make decisions, together with its quorum rule.</p></div>
+<!--fig:disjoint-->
+<p>{{fig:disjoint}} shows the problem. The two configurations share C, yet the quorums {A,B} and {C,D} share nothing. A proof that every pair of quorums overlaps <em>within one configuration</em> says nothing about this pair.</p>
+<h2>The joint rule, and what it does not do</h2>
+<p><em>Joint consensus</em> requires every decision made during the change to satisfy both the old quorum rule and the new one. For this pair, the smallest such sets are {A,C,D}, {A,C,E}, {B,C,D}, {B,C,E} and {A,B,D,E}. Each of them contains a majority of Old, so each one overlaps any earlier old quorum.</p>
+<div class="callout def"><p><dfn>Joint consensus</dfn> is a way to change the configuration in which, during the change, every decision needs a quorum of the old configuration and a quorum of the new one.</p></div>
+<!--fig:joint-->
+<p>That overlap, at A in {{fig:joint}}, blocks a conflicting decision <em>during</em> the change. It does nothing after the switch, when New is on its own. A joint phase with no further rule still fails, as you will see below. What carries decisions across is the protocol for the change: when decisions by Old alone stop, and what a majority of New must hold before it takes over.</p>
+<!--fig:phases-->
+<h2>A model of the handoff</h2>
+<p>This module tracks a single decision. Each node stores at most one value. <code>Decide</code> is the acknowledgement, under whatever rule the current phase uses. <code>Copy</code> transfers state: it brings a new node up to date with the decided state as it is at that moment. Copying is kept separate from the right to vote, because a node that has caught up does not vote until the phase says so.</p>
+<pre><code>---------------- MODULE Reconfig ----------------
+EXTENDS Naturals, FiniteSets
+CONSTANT Mode
+ASSUME Mode \in {"Direct", "CopyOnly", "JointNoEvidence", "Joint", "OldLingers"}
+Old == {"A", "B", "C"}
+New == {"C", "D", "E"}
+Nodes == Old \cup New
+Values == {"X", "Y"}
+VARIABLES phase,     \* "old", "joint", or "new"
+          val,       \* val[n]: the value node n has durably stored
+          decided,   \* values acknowledged as decided
+          copied     \* new nodes that have run the state copy
+vars == &lt;&lt;phase, val, decided, copied&gt;&gt;
+
+Init == /\ phase = "old"
+        /\ val = [n \in Nodes |-&gt; "none"]
+        /\ decided = {}
+        /\ copied = {}
+
+Holding(v) == {n \in Nodes : val[n] = v}
+Majority(s, c) == Cardinality(s \cap c) * 2 &gt; Cardinality(c)
+JointAck(s) == Majority(s, Old) /\ Majority(s, New)
+
+\* The rule this phase uses to acknowledge a decision.
+CanDecide(v) ==
+    \/ phase = "old" /\ Majority(Holding(v), Old)
+    \/ phase = "joint" /\ JointAck(Holding(v))
+    \/ phase = "new" /\ Majority(Holding(v), New)
+    \/ Mode = "OldLingers" /\ Majority(Holding(v), Old)
+
+Voters == CASE phase = "old" -&gt; Old
+            [] phase = "joint" -&gt; Nodes
+            [] phase = "new" -&gt;
+                 IF Mode = "OldLingers" THEN Nodes ELSE New
+
+Store(n, v) == /\ n \in Voters
+               /\ val[n] = "none"
+               /\ val' = [val EXCEPT ![n] = v]
+               /\ UNCHANGED &lt;&lt;phase, decided, copied&gt;&gt;
+
+Decide(v) == /\ CanDecide(v)
+             /\ decided' = decided \cup {v}
+             /\ UNCHANGED &lt;&lt;phase, val, copied&gt;&gt;
+
+\* Copy the decided state, as it is right now, to a new node.
+Copy(n) == /\ n \in New
+           /\ copied' = copied \cup {n}
+           /\ val' = IF decided = {} THEN val
+                     ELSE [val EXCEPT ![n] = CHOOSE v \in decided : TRUE]
+           /\ UNCHANGED &lt;&lt;phase, decided&gt;&gt;
+
+UsesJoint == Mode \in {"JointNoEvidence", "Joint", "OldLingers"}
+
+EnterJoint == /\ UsesJoint /\ phase = "old"
+              /\ phase' = "joint"
+              /\ UNCHANGED &lt;&lt;val, decided, copied&gt;&gt;
+
+\* What must be true before the new configuration takes over.
+ReadyToActivate ==
+    CASE Mode = "Direct" -&gt; phase = "old"
+      [] Mode = "CopyOnly" -&gt; phase = "old" /\ Majority(copied, New)
+      [] Mode = "JointNoEvidence" -&gt; phase = "joint"
+      [] Mode \in {"Joint", "OldLingers"} -&gt;
+           /\ phase = "joint"
+           /\ \A v \in decided : Majority(Holding(v), New)
+
+Activate == /\ ReadyToActivate
+            /\ phase' = "new"
+            /\ UNCHANGED &lt;&lt;val, decided, copied&gt;&gt;
+
+Next == \/ \E n \in Nodes, v \in Values : Store(n, v)
+        \/ \E v \in Values : Decide(v)
+        \/ \E n \in New : Copy(n)
+        \/ EnterJoint \/ Activate
+Spec == Init /\ [][Next]_vars
+
+TypeOK == /\ phase \in {"old", "joint", "new"}
+          /\ val \in [Nodes -&gt; Values \cup {"none"}]
+          /\ decided \subseteq Values
+          /\ copied \subseteq New
+Agreement == Cardinality(decided) &lt;= 1
+================================================</code></pre>
+<pre><code>SPECIFICATION Spec
+CONSTANT Mode = "Joint"
+INVARIANT TypeOK
+INVARIANT Agreement
+CHECK_DEADLOCK FALSE</code></pre>
+<p><code>Agreement</code> is a global property. It covers both configurations, instead of being checked inside each one. Each <code>Mode</code> removes one part of the handoff.</p>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>What it does</th><th>TLC result</th></tr></thead><tbody>
+<tr><td><code>Direct</code></td><td>Switches with no copy and no joint phase</td><td>Violated, 8-state trace</td></tr>
+<tr><td><code>CopyOnly</code></td><td>Waits for a new majority to run the copy, while old quorums keep deciding</td><td>Violated, 10-state trace</td></tr>
+<tr><td><code>JointNoEvidence</code></td><td>Uses the joint phase, then activates without the evidence guard</td><td>Violated, 9-state trace</td></tr>
+<tr><td><code>OldLingers</code></td><td>Keeps every guard, but the old rule still counts after the phase changes</td><td>Violated, 9-state trace</td></tr>
+<tr><td><code>Joint</code></td><td>Stops old-only decisions, then requires the evidence guard</td><td>Passes: 6372 distinct states, 39293 generated</td></tr>
+</tbody></table></div>
+<!--fig:trace-->
+<p>Read the <code>Direct</code> grid in {{fig:trace}} one row at a time, or step through it. X is decided while A and B hold it. Then the phase flips, and C and D, a majority of New that has never heard of X, decide Y.</p>
+<p>Each of the other three failures matches a slogan you may have heard:</p>
+<ul><li><code>CopyOnly</code> is “wait until copying finishes”. In TLC's trace, C copies before anything is decided and keeps its Y. Then X is decided, and D copies X. The switch goes ahead because two nodes have “copied”. Then C and E decide Y.</li><li><code>JointNoEvidence</code> is “use joint consensus”, with no statement of what the switch requires.</li><li><code>OldLingers</code> is “raise the epoch”, while old servers still accept work under the old epoch.</li></ul>
+<p>Each slogan becomes a real action, so TLC can show that it fails.</p>
+<p>Know the model's limits. It has one decision, no crashes, and no delayed messages beyond what <code>OldLingers</code> stands for. A value that was stored but never acknowledged may be thrown away. It is a study model of the handoff, not of any particular protocol.</p>
+<details class="answer"><summary>Exercise: why is “add one node at a time” not a full specification?</summary><p>It does not say when the change takes effect, which voters count, how state is transferred, what a leader saves to disk, or how changes that overlap or get interrupted recover. A slogan can guide a design. An action must define the handoff.</p></details>
+<div class="quiz" data-answer="0" data-explain="A node common to both memberships may be excluded from one of the chosen majorities, as C is from the old quorum in TLC's trace. The handoff protocol must preserve the safety argument across configurations."><fieldset><legend>Old and new memberships share one node. Must their chosen majorities intersect?</legend><label><input type="radio" name="q-reconfiguration" value="0">No</label><label><input type="radio" name="q-reconfiguration" value="1">Yes, always</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Worked example: moving a piece of the inventory</h2>
+<p>A shopping service moves one stock record from {A,B,C} to {C,D,E}. All the old replicas know that there are three units. The new replicas are copied from an earlier snapshot. The team changes a routing setting so that new clients use the new cluster, while some old clients keep using their cached routes.</p>
+<!--fig:shard-->
+<p>Follow {{fig:shard}} from the top:</p>
+<ol><li>Stock = 3 is copied to D and E.</li><li>A and B acknowledge request r1 for one unit.</li><li>The routing switches.</li><li>D and E acknowledge request r2 for three units, using their copy.</li></ol>
+<p>This is <code>CopyOnly</code> in business terms. Read X as r1 and Y as r2. The two acknowledgements cannot both stand, because together they promise four units out of three. The old route was not just slow. It kept the right to decide during a handoff that lost evidence.</p>
+<p>Checking each cluster's local stock misses this, so the property must be global: the total quantity acknowledged never exceeds three. The rule about evidence must connect to what future decisions will actually read. It cannot just mean that some single new node has the record. <code>Activate</code> asks for a <em>majority of New</em>, because that is the set that every later new quorum must overlap.</p>
+<p>A complete design says four things: when the official configuration changes, how that decision is saved, how the new cluster learns all committed state, and where requests from out-of-date authority are rejected. As a next experiment, add a crash between each pair of those steps. A client's cache of routes can affect speed and placement, but it must not decide whether an out-of-date server may still commit.</p>
+<details class="answer"><summary>Exercise: does making clients refresh their cached routes sooner fix the unsafe handoff?</summary><p>No. It shortens the time some clients use an old route, but it does not prove that every old request disappears. Safety should come from the servers' rules about authority and evidence, even when an old route is used. A route refresh or a redirect can then restore progress, under suitable assumptions about the network.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li>Two majorities overlap only if they come from the same set of nodes. A quorum of the old cluster and a quorum of the new one may share nobody.</li><li>Joint consensus makes every decision during the change satisfy both quorum rules. That protects the change itself, not the time after it.</li><li>What carries decisions across is a rule: when the old configuration stops deciding, and what a majority of the new one must hold before it starts.</li><li>Copying data is not the same as having the right to vote.</li><li>TLC finds a failure for each shortcut: switching directly, copying only, a joint phase with no evidence rule, and an old configuration that keeps accepting work.</li><li>The property must be global. Each cluster can look correct while the two together promise too much.</li></ul>
+<p class="resources">For one concrete protocol, study membership changes in the <a target="_blank" rel="noopener noreferrer" href="https://raft.github.io/raft.pdf">extended Raft paper</a>, and compare them with its rules for logs and elections.</p>

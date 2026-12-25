@@ -1,0 +1,56 @@
+<h1>A step formula must describe the whole next state.</h1>
+<p class="lead">{{lesson:diehard}} left <code>Next</code> as six names. When we write their definitions, we meet the most common beginner's mistake in TLA+. Fixing it teaches a rule you will use in every spec: each step must say what happens to every variable.</p>
+<div class="goals" data-need="guard,next-state formula,prime"><ul><li>Say what an action is.</li><li>Explain why an action must give the next value of every variable, and write the frame conditions that do it.</li><li>Write an action that has two cases.</li><li>Tell a guard, which can disable an action, from an <code>IF</code>, which cannot.</li></ul></div>
+<!--fig:frame-->
+<p>Each of the six formulas in <code>Next</code> relates a current state to a next state and describes one kind of step. A formula like this is called an <strong>action</strong>.</p>
+<div class="callout def"><p>An <dfn>action</dfn> is a formula that relates a current state to a next state. It is true or false for each step, and it describes one kind of step.</p></div>
+<p>Start with <code>FillSmall</code>. Most people first write this:</p>
+<pre><code>FillSmall == small' = 3</code></pre>
+<details class="answer"><summary>Predict: why is that wrong? Decide before you open this. {{fig:frame}} above is a clue.</summary><p>If you did not see the problem, you are probably reading the line as a command that sets <code>small</code> to 3. It is not a command. It is a formula, true for some steps and false for others. It is true for <em>any</em> step in which <code>small</code> is 3 in the next state, whatever happens to <code>big</code>. In {{fig:frame}}, that includes the two red wires, where <code>big</code> becomes √7 or the string <code>"abc"</code>.</p></details>
+<h2>Frames: say what stays the same</h2>
+<p>The correct definition also says that <code>big</code> does not change:</p>
+<pre><code>FillSmall == /\ small' = 3
+             /\ big'   = big
+
+FillBig == /\ big'   = 5
+           /\ small' = small</code></pre>
+<p>A line like <code>big' = big</code> is called a <strong>frame condition</strong>. Most engineers feel that it should not be needed. Surely a variable that is not mentioned stays the same? Lamport's answer is that such a rule would take us out of simple mathematics and into the more complicated world of programming languages. In mathematics, a formula that does not mention <code>big'</code> says nothing at all about it.</p>
+<div class="callout def"><p>A <dfn>frame condition</dfn> is a line of an action that says a variable keeps its value, such as <code>big' = big</code>.</p></div>
+<p>TLC enforces this too. We removed the frame line and ran the spec:</p>
+<pre><code>Error: Successor state is not completely specified by action FillSmall
+of the next-state relation. The following variable is not defined: big.</code></pre>
+<p>Keep two facts apart. In mathematics, leaving a variable out allows <em>any</em> value for it. In TLC, leaving a variable out usually produces the error above. In neither case does the variable keep its old value.</p>
+<details class="answer"><summary>Exercise: write <code>EmptySmall</code> and <code>EmptyBig</code>.</summary><p><code>EmptySmall == /\ small' = 0 /\ big' = big</code> and <code>EmptyBig == /\ big' = 0 /\ small' = small</code>, each written as a bulleted list of two lines. Each one has a line for each variable.</p></details>
+<h2>Pouring has two cases</h2>
+<p>Now for <code>SmallToBig</code>. There are two cases, and the behavior from {{lesson:diehard}} contains both of them.</p>
+<!--fig:pour-->
+<p>In the top row of {{fig:pour}}, the big jug has room for all the water in the small jug. All of it moves, and the small jug ends up empty. In the bottom row there is not enough room. The big jug ends up full, and some water stays in the small jug. Which case applies depends only on the total amount of water, so an IF formula fits:</p>
+<pre><code>SmallToBig == IF big + small =&lt; 5
+                THEN /\ big'   = big + small
+                     /\ small' = 0
+                ELSE ...</code></pre>
+<div class="callout"><p><strong>Stop and solve this.</strong> Write the ELSE part of <code>SmallToBig</code>, and then all of <code>BigToSmall</code>. Write them on paper. As in the lecture, you will check your answer with TLC after the heroes are saved, so the full definitions wait until {{lesson:diehard-tlc}}. You can test your arithmetic with the lab in {{lesson:diehard}}.</p></div>
+<p>All the lines of a list describe the same pair of states, so nothing happens “first”. In <code>big' = big + small</code>, both unprimed values come from the current state. This is why one step can swap two values:</p>
+<div class="quiz" data-answer="0" data-explain="The right-hand sides use the current state. Both next-state formulas describe the same step."><fieldset><legend>With x = 2 and y = 9, what next state does <code>x' = y /\ y' = x</code> allow?</legend><label><input type="radio" name="q-a-actions" value="0">x = 9, y = 2</label><label><input type="radio" name="q-a-actions" value="1">x = 9, y = 9</label><label><input type="radio" name="q-a-actions" value="2">Two separate steps</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<details class="answer"><summary>Predict: does <code>x' = x + 1 /\ x' = x + 2</code> add 1 to x twice?</summary><p>No. No number is equal to both <code>x + 1</code> and <code>x + 2</code>. So no next state makes the formula true, and this action can never happen. An “and” combines conditions. It does not run assignments one after another.</p></details>
+<h2>Guards, and why the jugs have none</h2>
+<p>You met a <strong>guard</strong> in {{lesson:counter}}. It is a line with no primes, which must be true in the current state for the action to happen. <code>x &lt; Max</code> is a guard. An action is <strong>enabled</strong> in a state if some next state makes it true. So a false guard disables the action.</p>
+<div class="callout def"><p>An action is <dfn>enabled</dfn> in a state if at least one next state makes the action true.</p></div>
+<p>The jug actions have no guards. All six are enabled in every state. That is why the lab never greys out a button, and why TLC will never report a deadlock for this spec. The <code>IF</code> in <code>SmallToBig</code> is not a guard, because it never disables anything. It only chooses between two descriptions of the next state, and both of them can be satisfied.</p>
+<!--fig:matrix-->
+<p>{{fig:matrix}} is a mechanical check for the frame of every action. It has one row for each action and one column for each variable, and it must have no blank cells. Watch the frame move across the two columns. A blank cell would be a question you have not answered. A later lecture introduces <code>UNCHANGED</code>, a short way to write frame lines, for specs with more variables. For now, write each one out in full.</p>
+<h2>Worked example: sending a chat message</h2>
+<p>A chat app stores four things: the draft being typed, a count of messages waiting to be sent, the last text sent, and the conversation the user has open. Sending should record the draft, clear it, and leave the open conversation alone. In TLA+, <code>/=</code> means “not equal”.</p>
+<pre><code>Send == /\ draft /= ""
+        /\ pending' = pending + 1
+        /\ lastSent' = draft
+        /\ draft' = ""
+        /\ selected' = selected</code></pre>
+<!--fig:chat-->
+<p>The first line is a guard that rejects an empty draft. The line <code>lastSent' = draft</code> uses the old draft, even though the same action clears it, as {{fig:chat}} shows. Now imagine two separate actions instead: one clears the draft, and a later one records it. The later action would find the draft already empty, unless you had saved a copy, and saving a copy needs one more variable. So where you draw the edge of an action matters. It decides whether recording and clearing happen as one indivisible operation or as two steps that someone could see in between.</p>
+<details class="answer"><summary>Predict: <code>Send</code> gives a value for <code>draft'</code> but says nothing about <code>pending'</code>. Does <code>pending</code> keep its value?</summary><p>No. Nothing limits its next value. TLC would report that the next state is not completely specified, just as it did for <code>FillSmall</code>. Add the increase you want, or write <code>pending' = pending</code>.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li>An action is a formula about one step. It is true for some pairs of states and false for the others.</li><li>An action that does not mention <code>big'</code> allows any next value for <code>big</code>. A variable never keeps its value unless the action says so.</li><li>A frame condition, such as <code>big' = big</code>, says that a variable keeps its value. Every action needs a line for every variable.</li><li>All the lines of an action describe the same step. Unprimed names always mean the current state, so one step can swap two values.</li><li>An action is enabled in a state if some next state makes it true. A false guard disables it.</li><li>Where one action ends and the next begins decides what can be seen in between.</li></ul>
+<h2>While you watch</h2>
+<p>This lesson covers Lecture 4 from the definition of <code>FillSmall</code> to “Pouring between jugs”.</p>
+<ul><li>Look for the three example steps that the wrong <code>FillSmall</code> allows. They are the three wires in {{fig:frame}}.</li><li>Pause where the lecture asks you to work out why the definition is wrong, and again where it asks you to finish the pours. Really do the second one on paper.</li><li>This lesson adds the frame table, guards, the swap and the chat example. The lecture's own spec has no guards. You will see guards again in {{lesson:tcommit}}.</li></ul>

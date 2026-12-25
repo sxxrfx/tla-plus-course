@@ -1,0 +1,78 @@
+<h1>Find the interleaving that breaks the design.</h1>
+<p class="lead">In {{lesson:actions}}, one action was one indivisible step. In {{lesson:transactions}}, TLC tried the RMs' steps in every possible order. Here you use both ideas on purpose. You decide where one step ends, and TLC finds the order of steps that breaks the design.</p>
+<div class="goals" data-need="action,invariant,guard,implements"><ul><li>Say what an interleaving is.</li><li>Decide where one step ends, based on what the real system guarantees.</li><li>Find the order of steps that sells one ticket twice.</li><li>Tell a hold from a reservation, and test a late payment against an expired hold.</li></ul></div>
+<!--fig:split-->
+<div class="callout def"><p>An <dfn>interleaving</dfn> is one order in which the steps of independent actors can happen.</p></div>
+<p>TLC does not simulate CPU instructions. It explores whatever steps you wrote. So choose where each step ends based on the guarantee your system really has.</p>
+<p>{{fig:split}} shows why this matters. Two buyers want one ticket, and checking the stock is a separate step from reserving. Watch the bead take different paths. If A or B reserves before the other has checked, the path ends safely, as at the top and bottom. But if both check first, reaching the middle card, then both reservations go through and the ticket is sold twice.</p>
+<h2>Start with the guarantee you want</h2>
+<p>This module makes checking and updating a single step, so <code>Reserve</code> is one wire in the graph.</p>
+<pre><code>---------------- MODULE Inventory ----------------
+EXTENDS Naturals, FiniteSets
+CONSTANT Buyers
+VARIABLES remaining, booked
+vars == &lt;&lt;remaining, booked&gt;&gt;
+Init == /\ remaining = 1
+        /\ booked = {}
+Reserve(b) ==
+    /\ remaining &gt; 0
+    /\ b \notin booked
+    /\ remaining' = remaining - 1
+    /\ booked' = booked \cup {b}
+Next == \E b \in Buyers: Reserve(b)
+Spec == Init /\ [][Next]_vars
+TypeOK == /\ remaining \in 0..1
+          /\ booked \in SUBSET Buyers
+Conservation == remaining + Cardinality(booked) = 1
+NoOverselling == Cardinality(booked) &lt;= 1
+==================================================</code></pre>
+<pre><code>SPECIFICATION Spec
+CONSTANT Buyers = {A, B}
+INVARIANT TypeOK
+INVARIANT Conservation
+INVARIANT NoOverselling
+CHECK_DEADLOCK FALSE</code></pre>
+<p>TLC finds 3 distinct states and no error. {{fig:atomic}} below shows all of them.</p>
+<!--fig:atomic-->
+<p>This model promises nothing about any database. It describes the guarantee that a design must provide. Whether a real implementation, which takes several steps, does provide it is the question from {{lesson:implementation}}.</p>
+<h2>Now split the step</h2>
+<p>Add a stage for each buyer. <code>Check</code> reads the stock and remembers the answer in the stage. <code>Reserve</code> trusts that memory and does not look at the stock again.</p>
+<pre><code>Check(b) ==
+    /\ pc[b] = "idle"
+    /\ remaining &gt; 0
+    /\ pc' = [pc EXCEPT ![b] = "checked"]
+    /\ UNCHANGED &lt;&lt;remaining, booked&gt;&gt;
+Reserve(b) ==
+    /\ pc[b] = "checked"
+    /\ remaining' = remaining - 1
+    /\ booked' = booked \cup {b}
+    /\ pc' = [pc EXCEPT ![b] = "done"]</code></pre>
+<p>The invariant is the same. TLC reports that <code>NoOverselling</code> is violated after 4 steps: both buyers check, then both reserve, leaving <code>remaining = -1</code> and <code>booked = {A, B}</code>. Without the invariant, the whole graph has the 9 states in {{fig:split}}.</p>
+<details class="answer"><summary>Predict: if you add <code>remaining &gt; 0</code> back to Reserve, what happens to the split model?</summary><p>The second reservation is disabled, so the double sale disappears. But by doing this, you moved the real decision back into a single indivisible step, because the test and the update now happen together in Reserve. The earlier Check no longer decides anything.</p></details>
+<div class="lab" id="ticket-lab"><h2>Check before committing</h2><div class="controls"><label>Atomic boundary <select id="ticket-mode"><option value="split">Separate check and reserve</option><option value="atomic">Atomic check and reserve</option></select></label><button id="ticket-next" type="button">Next step</button><button id="ticket-reset" type="button">Restart</button></div><div class="flow"><div class="node">Buyer A<small id="ticket-a"></small></div><div class="node">Inventory<small id="ticket-stock"></small></div><div class="node">Buyer B<small id="ticket-b"></small></div></div><div id="ticket-log" class="readout" aria-live="polite"></div></div>
+<p>The lab replays one path through each model. It is a teaching replay, not TLC.</p>
+<details class="answer"><summary>Exercise: name a guarantee that the implementation of Reserve needs.</summary><p>Testing the stock and making the update must form one indivisible decision. A conditional update in the database can provide this, if the database really enforces it and the application checks whether the update succeeded. Putting the code inside a transaction is not proof on its own: the isolation level and the retries matter.</p></details>
+<div class="quiz" data-answer="1" data-explain="The invariant did not change. Only the step boundary changed, and that added the states where a buyer holds a stale check."><fieldset><legend>The atomic model passes and the split model fails the same invariant. What changed?</legend><label><input type="radio" name="q-inventory" value="0">The safety property got stronger</label><label><input type="radio" name="q-inventory" value="1">The step boundary, which added reachable states</label><label><input type="radio" name="q-inventory" value="2">The number of tickets</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Worked example: a shopping cart is not a reservation</h2>
+<p>Suppose an online shop has one camera left. Ada adds it to her cart, and Ben adds it to his. That is not overselling, if a cart only shows interest. Two carts holding the camera are fine. Two successful reservations of the one camera are not. If both ideas are called “selected”, the design becomes harder to reason about. So checkout must be the step that decides.</p>
+<p>Represent a reservation as a safely stored record, identified by its request ID. When a reservation succeeds, the stock count goes down and the reservation appears, both in the same abstract step. Cancelling is the same move in reverse:</p>
+<pre><code>Cancel(b) ==          \* also models expiry of the hold
+    /\ b \in held
+    /\ held' = held \ {b}
+    /\ remaining' = remaining + 1
+    /\ UNCHANGED &lt;&lt;confirmed, paying&gt;&gt;</code></pre>
+<p>The guard blocks cancelling when there is no hold, and the two updates move the camera back into stock. Cancelling the same hold twice is disabled, so the stock cannot go up twice.</p>
+<p>Real shops add time limits and payment. Then you must ask a new question: can a slow payment message confirm a hold that has already expired? The model <code>TicketHold</code> tests this, with the actions <code>Reserve</code>, <code>StartPayment</code>, <code>Cancel</code> (which also stands for expiry) and <code>LatePayment</code>:</p>
+<pre><code>LatePayment(b) ==
+    /\ b \in paying
+    /\ b \in held     \* delete this line to get the bug
+    /\ confirmed' = confirmed \cup {b}
+    /\ held' = held \ {b}
+    /\ paying' = paying \ {b}
+    /\ UNCHANGED remaining</code></pre>
+<p>With the guard <code>b \in held</code>, TLC finds 16 states, and <code>OnePromise</code> holds. Delete that line, and it fails in the 5 steps shown in {{fig:hold}}.</p>
+<!--fig:hold-->
+<p>Look at the fourth step. A's hold is gone, and the ticket is back on sale, but A's payment is still on its way. Confirmation checked only that a payment had started. Checking the hold again closes this path. But if the same buyer can reserve again after the hold expires, the buyer's identity is not enough, because an old payment message would match the new hold. You would then need an identity for each reservation, or a generation number.</p>
+<details class="answer"><summary>Exercise: does adding Cancel keep the property “once booked, always booked”?</summary><p>No, and that may be what you want. The stock count can still add up correctly while bookings are removed. Choose properties that match the life of a reservation: “at most one live reservation” is different from “a buyer never loses a reservation”.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li>An interleaving is one order in which the steps of independent actors happen. TLC tries every order.</li><li>If checking the stock and reserving are one step, TLC finds 3 states and no error.</li><li>If they are two steps, both buyers can check before either reserves. TLC finds the double sale after 4 steps.</li><li>Putting the test back into <code>Reserve</code> repairs the model, because the decision is again one indivisible step.</li><li>The model states the guarantee that the implementation must provide. It does not show that a database provides it.</li><li>A message that arrives late must be checked against the present state, not against what was true when it was sent.</li></ul>

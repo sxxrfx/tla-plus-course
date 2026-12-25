@@ -1,0 +1,82 @@
+<h1>Two majorities always share someone, and that's where evidence survives.</h1>
+<p class="lead">Two-phase commit depends on one TM remembering the decision. If the TM's memory is lost, the decision is lost. Lecture 7 fixes this by spreading that memory over several processes and relying on groups that overlap. This lesson teaches the set operators the lecture uses, and the idea of a quorum, on a simpler example: copies of a stored value.</p>
+<div class="goals" data-need="set,transaction manager,two-phase commit,constant"><ul><li>Read the set operators that Lecture 7 uses, and the two ways of building a set.</li><li>Explain why any two majorities share a member.</li><li>Use the rule R + W &gt; N to decide whether a read must see a write.</li><li>Find an out-of-date read with TLC.</li><li>Connect stored copies to the votes of the next lesson.</li></ul></div>
+<!--fig:venn-->
+<p>{{fig:venn}} shows two sets of acceptors. Each set is a majority of three. <code>\cap</code> means “the part in both”, the intersection, and here that is a2. An <strong>acceptor</strong> is a process whose only job is to record votes. {{lesson:paxos-commit}} says what they vote on. Whichever two majorities you pick, at least one acceptor is in both.</p>
+<div class="callout def"><p>An <dfn>acceptor</dfn> is a process whose job is to record votes.</p><p>The <dfn>intersection</dfn> of two sets, written with <code>\cap</code>, is the set of elements that are in both.</p></div>
+<h2>While you watch</h2>
+<p>The lecture reaches these operators while it reads the module PaxosCommit, so this lesson teaches them first. Listen for the <code>ASSUME</code> statement and its part about <code>Majority</code>. It is the most important line in this lesson. Lamport also defines <code>Ballot \ {0}</code> and two ways of building sets. This lesson adds the storage example and the lab with read and write sets, which are not in the lecture. The algorithm itself is in {{lesson:paxos-commit}}.</p>
+<h2>The set operators</h2>
+<div class="table-wrap"><table><thead><tr><th>Expression</th><th>Meaning</th><th>Example that TLC evaluated as true</th></tr></thead><tbody>
+<tr><td><code>S \cap T</code></td><td>Elements in both (also <code>\intersect</code>)</td><td><code>{"a1","a2"} \cap {"a2","a3"} = {"a2"}</code></td></tr>
+<tr><td><code>S \ T</code></td><td>Elements of S not in T</td><td><code>(10..20) \ (1..14) = 15..20</code></td></tr>
+<tr><td><code>SUBSET S</code></td><td>The set of all subsets of S</td><td><code>SUBSET {"a","b"} = { {}, {"a"}, {"b"}, {"a","b"} }</code></td></tr>
+<tr><td><code>{v \in S : P}</code></td><td>The elements of S satisfying P</td><td><code>{n \in 1..6 : n &gt; 4} = {5, 6}</code></td></tr>
+<tr><td><code>{e : v \in S}</code></td><td>All values of e as v ranges over S</td><td><code>{n^2 : n \in 1..3} = {1, 4, 9}</code></td></tr>
+<tr><td><code>Cardinality(S)</code></td><td>Number of elements, from module <code>FiniteSets</code></td><td><code>Cardinality(SUBSET {"a1","a2","a3"}) = 8</code></td></tr>
+</tbody></table></div>
+<p>Do not confuse <code>SUBSET S</code> with <code>T \subseteq S</code>. <code>SUBSET S</code> is a set of sets: all the subsets of S. <code>T \subseteq S</code> is a statement that is true or false, which you met in {{lesson:transactions}}. <code>Nat</code>, from the module <code>Integers</code>, is the set of natural numbers 0, 1, 2 and so on.</p>
+<p>The two ways of building sets look alike. Look at where the set sits next to the colon. If the set is on the <em>left</em> of the colon, as in <code>{x \in S : P(x)}</code>, the expression filters: it keeps the elements of S for which P is true. If the set is on the <em>right</em>, as in <code>{f(x) : x \in S}</code>, it maps: it applies f to every element.</p>
+<h2>Why majorities overlap</h2>
+<p>With these operators, you can state the overlap property directly, without counting:</p>
+<pre><code>Majority == {Q \in SUBSET Acceptor : Cardinality(Q) = 2}   \* with 3 acceptors
+\A MS1, MS2 \in Majority : MS1 \cap MS2 # {}               \* the property that matters</code></pre>
+<!--fig:maj-->
+<p>Each row of {{fig:maj}} is one set in <code>Majority</code>, and each column is one acceptor. Pick any two green rows. Some column is filled in both. Now look at the red row, <code>{a3}</code>. It shares no column with <code>{a1, a2}</code>. If <code>Majority</code> contained it, the property would fail, even though every row looks like a sensible group. Paxos Commit assumes only the property, not any particular count. Later you will see TLC break this assumption on purpose.</p>
+<div class="callout def"><p>A <dfn>quorum</dfn> is a group of processes that is large enough for any two such groups to share at least one member. A majority is the usual kind of quorum.</p></div>
+<p>Here is the general rule for N copies, or <strong>replicas</strong>. Suppose a read asks R replicas and a write is stored on W replicas. If R + W &gt; N, the two sets must overlap, because R + W items cannot fit into N places without two of them sharing a place. This is the pigeonhole principle, and it is a fact about sets and nothing more.</p>
+<div class="callout def"><p>A <dfn>replica</dfn> is one of several copies of the same data, each kept on a different machine.</p></div>
+<h2>Worked example: a product price stored three times</h2>
+<p>A price is stored on three replicas, A, B and C, all at version 7. A write of version 8 counts as done, or <strong>acknowledged</strong>, once 2 replicas store it, so W = 2. A later read asks R replicas and keeps the newest version it hears.</p>
+<div class="callout def"><p>A write is <dfn class="plain">acknowledged</dfn> when the system has told the writer that the write is done.</p></div>
+<pre><code>----------------------------- MODULE PriceQuorum ----------------------------
+EXTENDS Integers, FiniteSets
+CONSTANTS Replica, W, R          \* write-set size and read-set size
+VARIABLES stored, acked, result  \* result: what a read returned (0 = none yet)
+vars == &lt;&lt;stored, acked, result&gt;&gt;
+
+WriteSets == {Q \in SUBSET Replica : Cardinality(Q) = W}
+ReadSets  == {Q \in SUBSET Replica : Cardinality(Q) = R}
+
+PInit == /\ stored = [n \in Replica |-&gt; 7]
+         /\ acked = FALSE
+         /\ result = 0
+
+Store(n) == /\ stored' = [stored EXCEPT ![n] = 8]
+            /\ UNCHANGED &lt;&lt;acked, result&gt;&gt;
+
+Ack == /\ \E Q \in WriteSets : \A n \in Q : stored[n] = 8
+       /\ acked' = TRUE
+       /\ UNCHANGED &lt;&lt;stored, result&gt;&gt;
+
+\* A read after the ack hears from one read set and keeps the newer version.
+Read == /\ acked
+        /\ result = 0
+        /\ \E Q \in ReadSets :
+             result' = IF \E n \in Q : stored[n] = 8 THEN 8 ELSE 7
+        /\ UNCHANGED &lt;&lt;stored, acked&gt;&gt;
+
+PNext == Ack \/ Read \/ \E n \in Replica : Store(n)
+
+SeesAckedWrite == result \in {0, 8}
+=============================================================================</code></pre>
+<pre><code>INIT PInit
+NEXT PNext
+CONSTANTS Replica = {"A", "B", "C"}
+          W = 2
+          R = 2
+INVARIANT SeesAckedWrite
+CHECK_DEADLOCK FALSE</code></pre>
+<p>With R = 2: <strong>no error, 16 distinct states</strong>. With R = 1: <code>SeesAckedWrite</code> is violated in a trace of 5 states.</p>
+<!--fig:read-->
+<p>{{fig:read}} shows that trace. Version 8 reaches C and A, and the write is acknowledged. Then a read asks only B. Nothing has failed. No machine lost data or broke a local rule. Yet the customer still sees the old price. With R = 2, every possible read set contains A or C, as the last column shows.</p>
+<div class="lab" id="quorum-lab"><h2>Find the worst-case intersection</h2><div class="controls"><label>Replicas <select id="quorum-n"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option></select></label><label>Read set <input id="quorum-r" type="number" min="1" max="5" value="3"></label><label>Write set <input id="quorum-w" type="number" min="1" max="5" value="3"></label></div><div id="quorum-graph" class="flow" aria-label="Replica membership in example read and write sets"></div><div id="quorum-result" class="readout" aria-live="polite"></div></div>
+<details class="answer"><summary>Predict: N = 5, R = 2, W = 3. Can a read miss every replica that was written?</summary><p>Yes. Write to {A, B, C}, and read from {D, E}. The two sets do not intersect, and TLC confirms that such a pair exists. With R = 3, TLC confirms that every pair of 3-element sets intersects.</p></details>
+<p>We kept the model easy on purpose: one writer, one write, and an order of versions fixed in advance. Overlap gives you a place to find evidence. It does not tell you how to read that evidence. With two writers at the same time, “the newer version” needs a definition, and overlap alone does not give one. Also, if a replica acknowledges a write before it has safely stored it, a restart can erase exactly what the overlap was counting on.</p>
+<h2>From stored prices to votes</h2>
+<p>Now replace the pieces. The write set becomes a majority of acceptors that voted for an outcome. The read becomes a new <span class="soon">leader</span>, a process that tries to get a decision made. It asks a majority what they voted for, because it suspects the old leader has died. Every majority it asks contains someone who voted. So if an outcome was already decided, the new leader can find out. {{lesson:paxos-commit}} is built on that fact. The new leader can take over without the old leader's memory, because the memory was stored in the overlap.</p>
+<div class="quiz" data-answer="2" data-explain="MS1 \cap MS2 # {} says they share an element for every pair, regardless of sizes. Size-based rules are one way to get this, but the spec assumes only the property."><fieldset><legend>What does Paxos Commit's <code>Majority</code> assumption require?</legend><label><input type="radio" name="q-replication" value="0">Each element has more than half the acceptors</label><label><input type="radio" name="q-replication" value="1">The elements are disjoint</label><label><input type="radio" name="q-replication" value="2">Any two elements have an acceptor in common</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<details class="answer"><summary>Predict: R + W &gt; N, so is every read correct, whatever else happens?</summary><p>No. You still need to know which version each reply stands for, how a read chooses between replies, how writes at the same time are ordered, when a write counts as complete, and what survives a crash. Overlap gives you a place to look. It is not an answer.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li><code>\cap</code> is intersection, <code>\cup</code> is union, and <code>SUBSET S</code> is the set of all subsets of S.</li><li><code>{x \in S : P(x)}</code> filters a set. <code>{f(x) : x \in S}</code> maps over it.</li><li>Any two majorities of the same group share at least one member. Paxos Commit assumes exactly this property.</li><li>If a read asks R replicas and a write is stored on W of N replicas, the two sets must overlap when R + W &gt; N.</li><li>With no overlap, a read can miss an acknowledged write even though no machine failed.</li><li>Overlap gives a place where evidence survives. The protocol must still say how to use it.</li></ul>
+<p class="resources">Read an exact specification of a memory in <a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/tla/book.html">Specifying Systems</a>, and compare with the <a target="_blank" rel="noopener noreferrer" href="https://github.com/tlaplus/Examples">official examples</a>.</p>

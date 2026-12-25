@@ -1,0 +1,123 @@
+<h1>A former owner can still send a write.</h1>
+<p class="lead">A lease says who should own a resource. Only the resource itself can stop a write from a former owner from landing.</p>
+<div class="goals" data-need="mutual exclusion,invariant,atomic"><ul><li>Explain why a lease alone cannot stop a write from a former owner.</li><li>Describe a fencing token and where it must be checked.</li><li>Tell an action property from an invariant.</li><li>Say exactly what fencing promises, and what it does not.</li><li>Add time to a model when the design depends on clocks.</li></ul></div>
+<p>This lesson builds on two earlier ones. In {{lesson:mutex}}, “one holder at a time” was a property you could check. In {{lesson:messages}}, messages could be delayed for any length of time. Put the two together, and “one holder at a time” is no longer enough. A former holder can still have work on its way.</p>
+<p>A <em>lease</em> gives authority for a period of time, based on assumptions about clocks. It does not erase a worker's memory, and it does not call back messages already sent. Suppose A pauses. The coordinator may then give the resource to B, and later A may wake up still believing that it owns the resource. Watch the red message in {{fig:bad}}.</p>
+<!--fig:bad-->
+<p>A <em>fencing token</em> is a number, issued with each grant, that only goes up. The resource remembers the highest token it has accepted and refuses any lower one. {{fig:good}} shows the same order of events with that rule.</p>
+<div class="callout def"><p>A <dfn>lease</dfn> gives one holder authority over a resource for a limited period of time.</p><p>A <dfn>fencing token</dfn> is a number, issued with each grant, that only goes up. The resource refuses any write that carries a token lower than the highest it has accepted.</p></div>
+<!--fig:good-->
+<p>The only difference between the two figures is one comparison in the last two rows. Notice where that comparison lives. The coordinator's table of leases cannot reject a write that is already on its way. Only the resource sees that write.</p>
+<h2>The model</h2>
+<p>In this module, a token stands for its holder. <code>AcceptWrite(t)</code> can run for any token ever granted, because to the resource a paused holder and a delayed message look exactly the same. Tokens come from a single counter, so two holders can never share one, and nobody can invent a larger one. Those are requirements on the real service that issues tokens.</p>
+<pre><code>---------------- MODULE Fencing ----------------
+EXTENDS Naturals
+CONSTANTS MaxToken, Fenced
+ASSUME Fenced \in BOOLEAN
+VARIABLES issued,        \* highest token the authority has granted
+          fence,         \* token of the last write the resource accepted
+          staleAccepted  \* history: did it accept a superseded token?
+vars == &lt;&lt;issued, fence, staleAccepted&gt;&gt;
+
+Init == /\ issued = 0
+        /\ fence = 0
+        /\ staleAccepted = FALSE
+
+Grant == /\ issued &lt; MaxToken
+         /\ issued' = issued + 1
+         /\ UNCHANGED &lt;&lt;fence, staleAccepted&gt;&gt;
+
+\* Any token ever granted can still try to write: its holder may have
+\* paused, or its message may have been delayed.
+AcceptWrite(t) ==
+    /\ t \in 1..issued
+    /\ Fenced =&gt; t &gt;= fence
+    /\ fence' = t
+    /\ staleAccepted' = (staleAccepted \/ t &lt; issued)
+    /\ UNCHANGED issued
+
+Next == Grant \/ \E t \in 1..MaxToken: AcceptWrite(t)
+Spec == Init /\ [][Next]_vars
+
+TypeOK == /\ issued \in 0..MaxToken
+          /\ fence \in 0..MaxToken
+          /\ staleAccepted \in BOOLEAN
+FenceNeverRegresses == [][fence' &gt;= fence]_fence
+RevokedAtGrant == ~staleAccepted
+================================================</code></pre>
+<pre><code>SPECIFICATION Spec
+CONSTANTS MaxToken = 3
+          Fenced = TRUE
+INVARIANT TypeOK
+PROPERTY FenceNeverRegresses
+CHECK_DEADLOCK FALSE</code></pre>
+<p><code>FenceNeverRegresses</code> is an action property, not an invariant, because “did not go down” compares two states. A state formula such as <code>fence &gt;= 0</code> would pass in every design and prove nothing. With <code>Fenced = TRUE</code>, TLC finds no error: 15 distinct states, 34 generated. With <code>Fenced = FALSE</code>, the property fails on the trace in {{fig:bad}}: Grant, Grant, <code>AcceptWrite(2)</code>, <code>AcceptWrite(1)</code>.</p>
+<h2>What fencing does not promise</h2>
+<details class="answer"><summary>Predict: B holds token 2, but its write has not reached storage yet. Can storage still accept A's token 1?</summary><p>Yes. Add <code>INVARIANT RevokedAtGrant</code> with <code>Fenced = TRUE</code>, and TLC reports a violation: Grant, Grant, <code>AcceptWrite(1)</code>. Storage has never seen token 2.</p></details>
+<!--fig:gap-->
+<p>So state the requirement exactly. Rejecting tokens below the highest <em>accepted</em> token is weaker than taking away A's authority at the moment a new lease is <em>issued</em>. The stronger meaning needs another mechanism, for example telling the resource about the new token as part of the grant, or stronger assumptions about timing.</p>
+<div class="quiz" data-answer="0" data-explain="The resource compares against tokens it has accepted. Until token 2 is used or installed, token 1 is not below the fence."><fieldset><legend>What does the fence rule in this module guarantee?</legend><label><input type="radio" name="q-fencing" value="0">Accepted tokens never go down</label><label><input type="radio" name="q-fencing" value="1">An old holder stops writing as soon as a new lease is granted</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Add time explicitly</h2>
+<p>Notice that the module has no clock. Fencing does not need one, because tokens are counters, not times. A model of leases does need one. TLA+ without time does not secretly move a clock forward. So add a variable such as <code>now</code>, a <code>Tick</code> action, expiry fields and guards. Then decide several things. Are clocks shared, or does each process have its own? How far can they drift apart? Can processes pause? Must time keep moving forward? If <code>now</code> may stop forever, a property that says “the lease eventually expires” can fail.</p>
+<p>For a finite experiment, put a limit on time, or use a justified simplification such as just “before expiry” and “after expiry”. Do not make timestamps wrap around at a small number when their order matters. The wrap-around can create or hide bugs about old tokens.</p>
+<h2>Worked example: a phone session after logout</h2>
+<p>A phone app starts uploading a change to the user's profile under session number, or epoch, 12. The user logs out, and the server cancels that session by moving its epoch to 13. The old upload reaches the server after that. Deleting the token from the phone does not call back the request.</p>
+<!--fig:sess-->
+<p>Here the server's test is “equal to the current epoch”, not “at least the last accepted”, because the server itself does the cancelling. That closes the gap from the previous section. The module has one request and one cancellation, so you can see every step. <code>Split</code> chooses whether the comparison and the write happen in one step or in two.</p>
+<pre><code>---------------- MODULE Session ----------------
+CONSTANT Split
+ASSUME Split \in BOOLEAN
+VARIABLES sessionEpoch, profile, pc,
+          acceptedEpoch, epochAtAcceptance
+vars == &lt;&lt;sessionEpoch, profile, pc, acceptedEpoch, epochAtAcceptance&gt;&gt;
+
+Req == [epoch |-&gt; 12, value |-&gt; "new"]   \* the delayed upload
+
+Init == /\ sessionEpoch = 12
+        /\ profile = "old"
+        /\ pc = "sent"
+        /\ acceptedEpoch = 0
+        /\ epochAtAcceptance = 0
+
+Revoke == /\ sessionEpoch = 12
+          /\ sessionEpoch' = 13
+          /\ UNCHANGED &lt;&lt;profile, pc, acceptedEpoch, epochAtAcceptance&gt;&gt;
+
+Install == /\ profile' = Req.value
+           /\ acceptedEpoch' = Req.epoch
+           /\ epochAtAcceptance' = sessionEpoch
+           /\ pc' = "done"
+           /\ UNCHANGED sessionEpoch
+
+\* One step: compare and write inside the same boundary.
+Accept == /\ ~Split /\ pc = "sent"
+          /\ IF Req.epoch = sessionEpoch
+             THEN Install
+             ELSE /\ pc' = "rejected"
+                  /\ UNCHANGED &lt;&lt;sessionEpoch, profile,
+                                 acceptedEpoch, epochAtAcceptance&gt;&gt;
+
+\* Two steps: the check's result can outlive the authority it saw.
+Check == /\ Split /\ pc = "sent"
+         /\ pc' = IF Req.epoch = sessionEpoch THEN "checked" ELSE "rejected"
+         /\ UNCHANGED &lt;&lt;sessionEpoch, profile,
+                        acceptedEpoch, epochAtAcceptance&gt;&gt;
+Write == /\ pc = "checked" /\ Install
+
+Next == Revoke \/ Accept \/ Check \/ Write
+Spec == Init /\ [][Next]_vars
+AcceptedWithCurrentAuthority == acceptedEpoch = epochAtAcceptance
+================================================</code></pre>
+<pre><code>SPECIFICATION Spec
+CONSTANT Split = FALSE
+INVARIANT AcceptedWithCurrentAuthority
+CHECK_DEADLOCK FALSE</code></pre>
+<p>The two recorded epochs describe the <em>last time a write was accepted</em>. Do not instead require every past request's epoch to equal today's <code>sessionEpoch</code>. A correct write in the past does not become wrong when the user logs out later.</p>
+<p>With <code>Split = FALSE</code>, TLC finds no error: 5 distinct states, 5 generated. With <code>Split = TRUE</code>, it fails.</p>
+<!--fig:split-->
+<p>Read {{fig:split}} from the left. The check was correct when it was made, but its result outlived the authority it stood for. This is the stale check of {{lesson:inventory}}, applied to permission. A fix must make the point where writes are accepted check the current authority, or else clearly document a weaker kind of cancellation.</p>
+<p>In a real app, include the user, the customer account and the session in what the credential covers. Comparing epochs does not prove who sent a request, and it does not stop access across accounts. Similarly, if the server trusts a cached check of a token for five minutes, then instant cancellation is not your contract, and the model's assumptions about time and caching must say so.</p>
+<details class="answer"><summary>Exercise: after the user switches to another workspace, where should a background photo upload be rejected?</summary><p>First ask whether the upload is still allowed for the workspace it started in. Switching what the screen shows is not necessarily cancelling anything. If the product promises cancellation, model an upload or session generation number that the receiving service checks when it accepts the upload. Always keep the original workspace's identity in the request, instead of interpreting it using whichever workspace is selected now.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li>A lease says who should own a resource. It cannot call back a write that a former owner has already sent.</li><li>A fencing token is a number that goes up with every grant. The resource refuses any token lower than the highest it has accepted.</li><li>The check must live at the resource, because only the resource sees every write.</li><li>“The fence never goes down” compares two states, so it is an action property, not an invariant.</li><li>Fencing rejects an old holder only after the resource has seen a newer token. Cancelling at the moment of the grant needs more.</li><li>TLA+ has no built-in clock. If the design depends on time, add a variable for it and an action that moves it.</li><li>A check and the write it protects must happen in one step, or the result of the check can outlive the authority.</li></ul>
+<p class="resources"><a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/tla/book.html">Specifying Systems</a>, chapter 9, develops specifications with explicit real time. Compare your lease model with a fencing model without time before you combine them.</p>

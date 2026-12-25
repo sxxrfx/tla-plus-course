@@ -1,0 +1,139 @@
+<h1>Reason about every possible next step.</h1>
+<p class="lead">TLA+ is a language for describing a system exactly, and for asking exact questions about what the system can do. This course follows Leslie Lamport's TLA+ Video Course one lecture at a time. After the lectures, it applies the same method to systems where things fail: networks that lose messages, servers that crash, and clocks that disagree.</p>
+<div class="goals"><ul><li>Say what a spec is, and how it differs from a program.</li><li>Check that you have the background this course assumes.</li><li>Use a five-part loop to study each video: watch, predict, run, break, explain.</li><li>Find a design error that no single screen shows.</li><li>Describe the sorting method Quicksort without saying which part is sorted next.</li></ul></div>
+<!--fig:route-->
+<p>{{fig:route}} is a map of the course. Watch the bead travel along it. The top row starts from nothing and ends with your first real protocol. A protocol is a set of rules that computers follow when they exchange messages. The second row runs from right to left. It covers protocols in which several computers must agree on one result, and then it asks what it means for one design to implement another. The bottom row has no videos. There you apply what you have learned to programs that run at the same time, to large models, to failures and to app design, and you finish with a review.</p>
+<h2>What TLA+ is</h2>
+<p>TLA stands for Temporal Logic of <span class="soon">Actions</span>. You do not need to know what that means yet. An action turns out to be one kind of step that a system can take. What you need now is one word: spec.</p>
+<div class="callout def"><p>A <dfn>spec</dfn>, short for specification, is an exact description of what a system is allowed to do.</p></div>
+<p>A spec is not a program, because it never runs and it never serves a request. In a spec you write down three things: what matters about the system, how the system can change, and what must always stay true. Then a tool reads the spec and tries every possible run of a small version of the system, looking for a run that breaks your rules.</p>
+<p>TLA+ has its own words for these things, and later lessons define each of them exactly:</p>
+<ul><li>A run is called a <span class="soon">behavior</span>, and each moment in a run is a <span class="soon">state</span>.</li><li>A rule that every run must obey is a <span class="soon">property</span>.</li><li>A tool that tries every run is a <span class="soon">model checker</span>. The model checker for TLA+ is named <span class="soon">TLC</span>.</li></ul>
+<p>This search is the reason to learn TLA+. A design can sound right when you explain it and still allow one bad run. People rarely find that run by thinking, and tests rarely reach it. The tool finds it, because it tries every run.</p>
+<p>The video for this lesson is Lamport's talk “Thinking Above the Code”. Watch it for the general idea. No later lesson depends on its details, so you can come back to it at any time. Its main example is a sorting method called Quicksort. The end of this lesson explains Quicksort from the beginning and lets you try it in a lab.</p>
+<h2>What you need to know first</h2>
+<p>You need the mathematics and computer science of a good high school course, and nothing more.</p>
+<ul><li>In programming, you should be comfortable with variables, <code>if</code> statements, loops and functions in some language.</li><li>In mathematics, you should know what a set is, and you should be able to read a statement like “for every x, x + 0 = x”.</li></ul>
+<p>Every new piece of notation is explained when it first appears. Each lesson starts with a box that lists what you will learn and which earlier terms you need. It ends with a summary and a list of its key terms. The last lesson, {{lesson:review}}, has a glossary of every term in the course.</p>
+<p>The lectures cover three large ideas. Each one gets its own lessons later, so one line each is enough for now:</p>
+<ul><li><span class="soon">Safety</span>: nothing bad ever happens.</li><li><span class="soon">Liveness</span>: something good happens in the end.</li><li>Implementation: one design correctly carries out another.</li></ul>
+<p>The later parts add programs that run at the same time, proofs, ways to keep models small, time, recovery from crashes, and agreement between computers. This gives you a solid foundation. It is not a complete reference to the language, and it does not prove any real deployed system correct.</p>
+<h2>How to study with the videos</h2>
+<p>Each lecture has one or more lessons here. The lessons follow the lecture's order and use its examples. When a lecture is split over several lessons, each lesson says which part it covers. Each of these lessons has a section called “While you watch”. It tells you what to look for, where to pause and try a problem yourself, and what the lesson adds to the lecture.</p>
+<p>Lamport made each video to be watched next to its web page on his course site. The videos and that site need the internet. The lesson text and the labs work offline.</p>
+<!--fig:loop-->
+<p>Use the loop in {{fig:loop}} for every part of a video:</p>
+<ol><li><strong>Watch</strong> one segment, not a whole lecture. Lamport often tells you to stop the video and solve something. Do it.</li><li><strong>Predict.</strong> Before you click a step or open an answer, write down what you expect to happen.</li><li><strong>Run it.</strong> Step through the lab, or run the real tool once you have installed it.</li><li><strong>Break it.</strong> Weaken a condition or change a step. Then predict how it will fail.</li><li><strong>Explain it.</strong> Close the lesson and rebuild the model or the argument from memory.</li></ol>
+<p>The dashed wire in {{fig:loop}} is the most useful one. It is the path you take when a result surprises you. A surprise means that your picture of the system differs from the real system, so go back and predict again.</p>
+<p>Three habits make the loop work:</p>
+<ul><li>At the start of each study session, recall the previous lesson before you go on.</li><li>Mark a lesson as studied only when you can explain its exercise without looking.</li><li>Keep a notebook of predictions. The next section shows what to write in it.</li></ul>
+<p>The Mac app saves your finished lessons, notes and reading position on your Mac. The single-file version saves them in your browser, when the browser allows it.</p>
+<div class="callout"><p><strong>A lab is not a proof.</strong> The labs on these pages run small JavaScript models written for teaching. They do not read TLA+, and they are not TLC. Every complete TLA+ spec in the course is printed, so you can check it with the real tools, which you install in {{lesson:tools}}.</p></div>
+<h2>A first example: an upload button</h2>
+<p>Here is the kind of question this course teaches you to ask. An app for sharing documents has an Upload button. A designer says, “Disable the button while the upload is running.” That sentence hides several decisions. Can the upload succeed on the server after the screen has given up waiting? Does pressing Retry create a second document?</p>
+<!--fig:upload-->
+<p>Each card in {{fig:upload}} records only two things: where the upload is, and how many documents exist. The upper path is the one everybody imagines. On the lower path, the server saves the document, but its reply is lost. The screen times out, and the user presses Retry. No single screen looks wrong, yet the last card shows two documents. The look of the button appears nowhere in {{fig:upload}}, because the button is not what went wrong.</p>
+<p>This is what to write in your notebook. For each claim, write three lines: the <em>claim</em>, a <em>path that might break it</em>, and the <em>evidence you need</em>. For this app:</p>
+<ul><li>Claim: one upload creates at most one document.</li><li>Path that might break it: a lost reply followed by a retry.</li><li>Evidence needed: how the server recognizes a request it has already seen.</li></ul>
+<p>The third line is a concrete question that you can take to the code. It is much more useful than a vague goal like “make uploads reliable”. By the end of the lectures, you will be able to write this example as a spec and let a tool find the lower path for you.</p>
+<details class="answer"><summary>Predict: is disabling the Upload button enough to guarantee one document?</summary><p>No. It stops one thing the user can do on the screen, but it does nothing about the lost reply and the retry in {{fig:upload}}. The server needs a way to link a repeated request to the result it already produced. The button can make the app nicer to use, but only the server can enforce the rule.</p></details>
+<h2>Quicksort, above the code</h2>
+<p>The main example in Lamport's talk is Quicksort, a well-known method for sorting. You do not need to know it already. This section explains it from the start.</p>
+<p>To sort an array is to rearrange its values into increasing order. For example, sorting 3, 1, 4, 2 gives 1, 2, 3, 4. We number the positions of the array from 0, and we call a run of neighbouring positions an <em>interval</em>. The interval 0..3 is positions 0 to 3, which here is the whole array. Quicksort is built on one operation, called partition.</p>
+<div class="callout def"><p>To <dfn class="plain">partition</dfn> an interval is to rearrange its values into a left part and a right part, so that every value in the left part is at most every value in the right part.</p></div>
+<p>After a partition, no value ever needs to cross from one part to the other. So the two parts can be sorted separately, and each of them is shorter than the interval you started with. Here is one complete run on the array 3, 1, 4, 2.</p>
+<ol><li>Partition the interval 0..3. The array becomes 2, 1, 4, 3. The left part is 0..1, holding 2 and 1. The right part is 2..3, holding 4 and 3. Both values on the left are at most both values on the right.</li><li>Partition 0..1. The values 2, 1 become 1, 2. Each part now has one value, and one value on its own is already sorted.</li><li>Partition 2..3. The values 4, 3 become 3, 4. Again, each part has one value.</li><li>Nothing is left to do. The array is 1, 2, 3, 4.</li></ol>
+<p>In step 2, we chose to work on 0..1 before 2..3. The other order would have worked just as well, and the result would have been the same. Lamport's description of Quicksort leaves that choice open on purpose. It keeps a collection, named <code>U</code>, of the intervals that still need sorting:</p>
+<ol><li>At the start, <code>U</code> holds one interval: the whole array.</li><li>Remove <em>any</em> interval from <code>U</code>. If it has only one value, it is already sorted, so you are done with it.</li><li>Otherwise, partition it, and put the left part and the right part back into <code>U</code>.</li><li>When <code>U</code> is empty, the array is sorted.</li></ol>
+<p>The important word is “any”. The description does not say which interval to take next, and different programs choose differently:</p>
+<ul><li>One program always takes the interval that was added most recently, like taking the top plate from a stack of plates.</li><li>Another always takes the interval that has waited longest, like serving the person at the front of a line.</li><li>A third has several workers, and each worker takes a different interval at the same time.</li></ul>
+<p>All three programs are Quicksort, because each one does something that the description allows. This is what “above the code” means. The description says what must happen, and each program adds decisions of its own. {{fig:qs-impl}} shows the three programs under the one description.</p>
+<!--fig:qs-impl-->
+<div class="lab" id="orientation-qs-lab"><h2>Sort it yourself</h2>
+<p>Each bar is one array element, with its index underneath. The brackets under the bars are the intervals in <code>U</code>, and a green bar is in its final place. Press an interval in the first row to choose it yourself. The next two buttons choose for you, the way a program would. U remembers the order in which intervals were added. <strong>Newest (stack)</strong> takes the interval added most recently, like taking the top plate from a stack. That is what the code below does with <code>pop</code>. <strong>Oldest (queue)</strong> takes the interval that has waited longest, like the front of a line, so the array is split one level at a time. A partition adds its left part first and then its right part, so the right part is always the newest. The dashed line shows where the last partition split its interval. This runs the JavaScript code printed below one step at a time; it is not TLC.</p>
+<div class="controls" id="orientation-qs-choices"></div>
+<div class="controls"><button id="orientation-qs-stack" type="button">Newest (stack)</button><button id="orientation-qs-queue" type="button">Oldest (queue)</button><button id="orientation-qs-undo" type="button">Step back</button><button id="orientation-qs-restart" type="button">Restart</button><button id="orientation-qs-new" type="button">New array</button></div>
+<div style="overflow-x:auto"><svg id="orientation-qs-graph" viewBox="0 0 628 294" role="img" aria-label="The array as bars, with the intervals still to sort" style="min-width:520px"></svg></div>
+<p class="status" id="orientation-qs-status" aria-live="polite"></p>
+<div class="readout" id="orientation-qs-trace"></div></div>
+<p>Sort the array once with each button, then compare the two readouts. The steps happen in a different order, and the arrays in the middle are different, but both runs end with the same sorted array. Also watch for the moment when a bar turns green. It happens only when the bar's interval is down to one value, and after that the bar never moves again.</p>
+<details class="answer"><summary>Preview: the lab's code, and the same algorithm as a TLA+ spec</summary>
+<p>This block is a preview. You are not expected to read the TLA+ yet. Lectures 2 to 5 teach the notation, and you can come back here after them.</p>
+<h3>The code</h3>
+<p>This is the JavaScript program that the lab runs. The array <code>todo</code> plays the part of <code>U</code>. <code>todo.pop()</code> removes the interval that was added most recently, which makes <code>todo</code> a stack. If you change <code>pop</code> to <code>shift</code>, the program removes the oldest interval instead, so <code>todo</code> becomes a queue, and the program still sorts.</p>
+<pre><code>function quicksort(a) {
+  const todo = [[0, a.length - 1]];  // U: intervals still to sort
+  while (todo.length &gt; 0) {
+    const [lo, hi] = todo.pop();     // choose one: here, the newest
+    if (lo &gt;= hi) continue;          // one element is already sorted
+    const p = partition(a, lo, hi);
+    todo.push([lo, p], [p + 1, hi]);
+  }
+  return a;
+}
+
+// Hoare's partition. Returns p with lo &lt;= p &lt; hi, and
+// rearranges a[lo..hi] so every a[lo..p] &lt;= every a[p+1..hi].
+function partition(a, lo, hi) {
+  const pivot = a[Math.floor((lo + hi) / 2)];
+  let i = lo - 1, j = hi + 1;
+  for (;;) {
+    do i++; while (a[i] &lt; pivot);
+    do j--; while (a[j] &gt; pivot);
+    if (i &gt;= j) return j;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}</code></pre>
+<p>The function <code>partition</code> uses a method by Tony Hoare, in which two indexes move towards each other and cross. It is easy to get wrong. The description of Quicksort does not care how <code>partition</code> works. It cares only about what <code>partition</code> guarantees, which is three things:</p>
+<ul><li><code>p</code> lies between <code>lo</code> and <code>hi - 1</code>.</li><li>Values outside <code>lo..hi</code> do not move.</li><li>Every value up to position <code>p</code> is at most every value after it.</li></ul>
+<h3>The same algorithm in TLA+</h3>
+<p>Here is the description written as a TLA+ spec. Look only at its shape. <code>Init</code> says that the array may start with any values and that <code>U</code> holds the whole array. <code>Partition</code> is one step. It chooses any interval in <code>U</code>. Then it chooses any <code>p</code> and any rearranged array <code>B</code> that meet the three guarantees above. Nothing in the spec mentions pivots, swaps, stacks or recursion.</p>
+<pre><code>------------------------------ MODULE QuickSort ------------------------------
+EXTENDS Integers, FiniteSets
+CONSTANTS N, Values
+Idx == 0..(N-1)
+VARIABLES A, U       \* the array, and the set of intervals still to sort
+vars == &lt;&lt;A, U&gt;&gt;
+
+Count(B, v) == Cardinality({i \in Idx : B[i] = v})
+IsPerm(B) == \A v \in Values : Count(B, v) = Count(A, v)
+Sorted == \A i, j \in Idx : i &lt; j =&gt; A[i] =&lt; A[j]
+
+Init == /\ A \in [Idx -&gt; Values]
+        /\ U = {&lt;&lt;0, N-1&gt;&gt;}
+
+\* Pick ANY interval in U. The spec does not say which one.
+Partition == \E I \in U :
+    LET lo == I[1]
+        hi == I[2]
+    IN  IF lo &lt; hi
+        THEN \E p \in lo..(hi-1), B \in [Idx -&gt; Values] :
+               /\ \A i \in Idx \ (lo..hi) : B[i] = A[i]
+               /\ IsPerm(B)
+               /\ \A i \in lo..p, j \in (p+1)..hi : B[i] =&lt; B[j]
+               /\ A' = B
+               /\ U' = (U \ {I}) \cup {&lt;&lt;lo, p&gt;&gt;, &lt;&lt;p+1, hi&gt;&gt;}
+        ELSE /\ U' = U \ {I}
+             /\ UNCHANGED A
+
+Done == U = {} /\ UNCHANGED vars
+Next == Partition \/ Done
+Spec == Init /\ [][Next]_vars /\ WF_vars(Partition)
+
+SortedWhenDone == U = {} =&gt; Sorted
+Terminates == &lt;&gt;(U = {})
+==============================================================================</code></pre>
+<p>TLC also reads a second, smaller file. It sets the sizes for the run and names the rules to check:</p>
+<pre><code>CONSTANTS N = 4  Values = {1, 2, 3}
+SPECIFICATION Spec
+INVARIANT SortedWhenDone
+PROPERTY Terminates</code></pre>
+<p>The table matches each part of the code with the part of the spec that does the same job.</p>
+<div class="table-wrap"><table><thead><tr><th>In the code</th><th>In the spec</th></tr></thead><tbody><tr><td><code>todo</code></td><td><code>U</code></td></tr><tr><td><code>todo.pop()</code></td><td><code>\E I \in U</code>, any interval</td></tr><tr><td><code>if (lo &gt;= hi) continue</code></td><td>the <code>ELSE</code> branch</td></tr><tr><td><code>partition(a, lo, hi)</code></td><td>any <code>p</code> and <code>B</code> that meet the conditions</td></tr><tr><td><code>todo.push(…)</code></td><td><code>U' = (U \ {I}) \cup {…}</code></td></tr></tbody></table></div>
+<p>With 4 elements and values from 1 to 3, TLC tries all 81 starting arrays and every order of choosing intervals. That is 731 distinct states, and it takes about a second. TLC checks two rules. <code>SortedWhenDone</code> says that the array is sorted once <code>U</code> is empty. <code>Terminates</code> says that <code>U</code> does become empty. One question is left: is every step of the code a step that the spec allows? {{lesson:implementation}} answers that kind of question.</p>
+<details class="answer"><summary>Predict: a bug puts only the left part back, <code>&lt;&lt;lo, p&gt;&gt;</code>. Which property fails, and how long is the shortest behavior that shows it?</summary><p><code>SortedWhenDone</code> fails, and TLC needs only three states to show it. Start with the array 1, 1, 1, 2. Partitioning at <code>p = 0</code> gives 1, 1, 2, 1. The bug drops the right part. The left part has one element, so it is removed too. Now <code>U</code> is empty, but 2 still comes before 1. <code>Terminates</code> still holds, because a program that forgets work finishes sooner. Tests that use arrays that are already sorted would all pass.</p></details>
+</details>
+<div class="quiz" data-answer="2" data-explain="The labs are small JavaScript models. Only the real tools, installed later in the course, check a TLA+ module."><fieldset><legend>You stepped through a lab and saw no bad state. What have you learned?</legend><label><input type="radio" name="q-a-orient" value="0">The TLA+ module is verified</label><label><input type="radio" name="q-a-orient" value="1">The deployed system is correct</label><label><input type="radio" name="q-a-orient" value="2">You followed a small teaching model; nothing was verified</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>A spec is an exact description of what a system is allowed to do. It is not a program.</li><li>A tool tries every run of a small version of the system, looking for one that breaks your rules.</li><li>The course assumes high school mathematics and programming, and it defines every new term.</li><li>Study in a loop: watch, predict, run, break, explain. A result that surprises you is the thing to study.</li><li>A lab is a teaching model. Only the real tools check a spec.</li><li>In the upload example, no single screen was wrong. The error was a path: a lost reply followed by a retry.</li><li>Lamport's Quicksort says “take any interval”. A stack, a queue and several workers are three programs that all fit that description.</li></ul>
+<p class="resources">The source of this course: <a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/video/videos.html">The TLA+ Video Course</a>. Links need the internet.</p>
