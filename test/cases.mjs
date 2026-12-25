@@ -33,14 +33,19 @@ const CASES = [
   ['a promise that is a number', 'senseless', null, 0, 0, plain + 'INVARIANT Wrong\nINVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nWrong == x = 1\nInv == 1 + 1`],
   ['symmetry is refused', 'unreadable', null, 0, 0, plain + 'SYMMETRY Perms\n', `Init == x = 0\nNext == x' = x\nPerms == {}`],
   ['a set with no end is refused', 'unreadable', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == \\A n : n = n`],
+  ['CHOOSE takes the text that was met first as a name', 'holds', null, 1, 0, plain + 'INVARIANT Inv\n', `zed == 1\nInit == x = 0\nNext == x' = x\nInv == (CHOOSE s \\in {"abc", "zed"} : TRUE) = "zed"`],
+  ['a membership at the front of square brackets', 'unreadable', null, 0, 0, plain, `Init == x = 0\nNext == x' = x\nOdd(p) == [p \\in Nat EXCEPT !.n = 1]`],
+  ['a PlusCal program without its translation', 'unreadable', null, 0, 0, 'SPECIFICATION Spec\n', `(* --algorithm Count {\n  variables n = 0;\n  { a: n := n + 1 }\n} *)`, /line 4.*PlusCal/],
+  ['a PlusCal program with its translation', 'holds', null, 2, 0, plain, `(* --algorithm Count { { a: x := 1 } } *)\n\\* BEGIN TRANSLATION\nInit == x = 0\nNext == x' = 1\n\\* END TRANSLATION`],
 ]
 const real = process.argv[2] === '--tlc' ? await import('./tlc.mjs') : null
 real?.warm()
 let bad = 0, same = 0
-for (const [name, verdict, kind, states, long, settings, body] of CASES) {
+for (const [name, verdict, kind, states, long, settings, body, says] of CASES) {
   const files = { G: `---- MODULE G ----\nEXTENDS Integers\nVARIABLE x\n${body}\n====\n` }, r = check(files, 'G', settings)
   const got = [r.verdict, r.kind ?? null, r.states, r.trace.length], want = [verdict, kind, states, long]
   if (String(got) !== String(want)) { bad++; console.log(`WRONG  ${name}: expected ${want}, got ${got} ${r.message ?? ''}`) }
+  if (says && !says.test(`line ${r.at?.[0]}: ${r.message}`)) { bad++; console.log(`WRONG  ${name}: it said, on line ${r.at?.[0]}, “${r.message}”`) }
   if (real) {
     const b = await real.tlc(files, 'G', settings), v = judge({ ...r, long: r.trace.length }, b)
     if (['DIFFERENT', 'order'].includes(v)) { bad++; console.log(v + tell({ id: name, ours: { ...r, long: r.trace.length, ms: 0 }, theirs: b })) } else same++

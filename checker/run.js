@@ -12,6 +12,14 @@ const need = (found, set, what) => { if (!found) throw new Unreadable(`The setti
 
 // everything the settings ask for, ready to run
 export function prepare(files, root, settingsText) {
+  try { return build(files, root, settingsText) } catch (x) {
+    // a PlusCal program defines nothing until it is translated, so that is the thing to say, and not which name is missing
+    const text = files[root] ?? '', i = text.search(/--(fair\s+)?algorithm\b/)
+    if (!(x instanceof Unreadable) || i < 0 || text.includes('BEGIN TRANSLATION')) throw x
+    throw new Unreadable('This is a PlusCal program, and I can’t translate those. Let the full TLA+ tools write the translation into the file, and I can check that.', [text.slice(0, i).split('\n').length, 1], true)
+  }
+}
+function build(files, root, settingsText) {
   const { world, scope, settings } = load(files, root, settingsText)
   const names = world.variables, n = names.length
   const find = (set, what, most) => {

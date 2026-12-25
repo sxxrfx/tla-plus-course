@@ -16,7 +16,7 @@ const fail = t => { console.error(t); process.exit(1) }
 if (process.argv.slice(2).some(a => a !== '--look')) fail('I only know --look. Nothing was built.')
 
 if (!quick) {
-  const runs = [['test/cases.mjs'], ['test/lessons.mjs', '--quick'], ['test/page.mjs']].filter(([f]) => fs.existsSync(at(f)))
+  const runs = [['test/cases.mjs'], ['test/known.mjs'], ['test/lessons.mjs', '--quick'], ['test/page.mjs']].filter(([f]) => fs.existsSync(at(f)))
   const done = await Promise.allSettled(runs.map(a => promisify(execFile)(process.execPath, a, { cwd: HERE })))
   const bad = done.flatMap(d => d.status === 'rejected' ? [d.reason.stdout + d.reason.stderr] : [])
   if (bad.length) fail(`Nothing was built, because these checks failed:\n${bad.join('\n')}`)
@@ -84,7 +84,8 @@ function pack(t) {
 const [first, later] = read('page/look.css').split('/* later */\n')
 const small = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '')
 const script = `const TEXTS_ = ${JSON.stringify(texts)}\n${join(at('page/app.js'))}`
-const home = homePage(open({ getItem: () => null, setItem() { } }))
+// Shown before the script has started: the first screenful is enough, and the script draws all of it a moment later.
+const home = homePage(open({ getItem: () => null, setItem() { } })).split('</section>').slice(0, 2).join('</section>') + '</section></div></div>'
 const put = { '%%LOOK%%': small(first), '%%HOME%%': home.replace(/>\s+</g, '><'), '%%PACK%%': pack(small(later ?? '') + '\0' + script) }
 const files = {
   'index.html': read('page/shell.html').replace(/%%\w+%%/g, k => put[k]),

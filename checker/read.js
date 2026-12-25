@@ -390,7 +390,9 @@ class Reader {
       this.need(']')
       return { t: sign === ':' ? 'records' : 'record', fields }
     }
-    const bounds = this.attempt(() => { const b = this.bounds(); this.need('|->'); return b })
+    const all = () => { const b = this.bounds(); this.need('|->'); return b }
+    // after “[x \in” TLA+ reads a function and nothing else, even where x \in S would do
+    const bounds = t.k === 'name' && next.v === '\\in' ? all() : this.attempt(all)
     if (bounds) { const a = this.free(); this.need(']'); return { t: 'function', bounds, a } }
     const a = this.free()
     if (this.eat('->')) { const b = this.free(); this.need(']'); return { t: 'functions', a, b } }

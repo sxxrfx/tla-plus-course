@@ -208,7 +208,7 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
 
 function cut(t, k) {
   const i = t.toLowerCase().indexOf(k), a = i > 40 ? t.indexOf(' ', i - 36) + 1 : 0
-  return (a ? '… ' : '') + t.slice(a, a + 110) + (t.length > a + 110 ? ' …' : '')
+  return (a ? '… ' : '') + (t.length > a + 110 ? t.slice(a, t.lastIndexOf(' ', a + 110)) + ' …' : t.slice(a))
 }
 
 /** words.txt and films.txt as data */
