@@ -1,0 +1,192 @@
+// Promises about whole runs. The promise is turned round: is there a run, fair to every action that asks
+// for fairness, that breaks it? Such a run is found as a walk into a loop.
+
+// pushes every "not" down to the smallest parts, and turns fairness into always and in the end
+function tidy(f, not = false) {
+  switch (f.k) {
+    case 'not': return tidy(f.f, !not)
+    case 'atom': return { k: 'atom', test: f.test, step: f.step, not }
+    case 'and': case 'or': return { k: (f.k === 'and') !== not ? 'and' : 'or', fs: f.fs.map(g => tidy(g, not)) }
+    case 'always': case 'finally': return { k: (f.k === 'always') !== not ? 'always' : 'finally', f: tidy(f.f, not) }
+    case 'fair': return tidy(spell(f), not)
+  }
+  throw new Error(`unknown formula ${f.k}`)
+}
+function spell(f) {
+  const on = { k: 'atom', test: s => f.on(s), step: false }, took = { k: 'atom', test: f.took, step: true }
+  const often = g => ({ k: 'always', f: { k: 'finally', f: g } })
+  return f.strong ? { k: 'or', fs: [{ k: 'not', f: often(on) }, often(took)] } : often({ k: 'or', fs: [{ k: 'not', f: on }, took] })
+}
+
+const atomsOf = (f, out = []) => { if (f.k === 'atom') out.push(f); f.fs?.forEach(g => atomsOf(g, out)); if (f.f) atomsOf(f.f, out); return out }
+
+// Works out every small part of the promises while the states are being found, so a part without a value is
+// noticed in the state where it happens. steps[i] lists i itself first, because standing still is always allowed.
+export class Watch {
+  constructor(formulas, fair) {
+    this.states = []; this.steps = []
+    this.fair = fair
+    this.asks = fair.map(f => ({ on: { test: s => f.on(s), step: false }, took: { test: f.took, step: true }, strong: f.strong }))
+    this.promises = formulas.map(formula => ({ formula, top: tidy({ k: 'not', f: formula }) }))
+    this.atoms = [...this.asks.flatMap(f => [f.on, f.took]), ...this.promises.flatMap(p => atomsOf(p.top))]
+    for (const a of this.atoms) a.seen = []
+  }
+  see(i, next) {
+    const s = this.states[i], steps = this.steps[i] = [...new Set([i, ...next])]
+    for (const a of this.atoms) a.seen[i] = a.step ? steps.map(j => a.test(s, this.states[j])) : a.test(s)
+  }
+}
+
+// The walk into a loop that breaks this promise, or null when there is none.
+export function* liveness(watch, { formula, top }, starts) {
+  const { states, steps, asks, fair } = watch, weak = asks.filter(f => !f.strong), strong = asks.filter(f => f.strong)
+  // number every part of the formula, so a set of duties is a sorted list of numbers
+  const parts = [], number = f => { f.id = parts.push(f) - 1; f.fs?.forEach(number); if (f.f) number(f.f); return f }
+  number(top)
+  const waits = parts.filter(f => f.k === 'finally').map(f => f.id)
+
+  const duties = [], dutyIds = new Map()
+  const duty = ids => {
+    const sorted = [...new Set(ids)].sort((a, b) => a - b), k = sorted.join()
+    if (!dutyIds.has(k)) dutyIds.set(k, duties.push({ ids: sorted, ways: null }) - 1)
+    return dutyIds.get(k)
+  }
+  // all the ways to meet a set of duties now, and what each way leaves for the next state
+  const ways = d => d.ways ??= (() => {
+    const out = []
+    const go = (todo, done, tests, next, late) => {
+      if (!todo.length) { out.push({ now: tests.filter(f => !f.step), then: tests.filter(f => f.step), next: duty(next), late }); return }
+      const [id, ...rest] = todo
+      if (done.has(id)) return go(rest, done, tests, next, late)
+      const f = parts[id], seen = new Set(done).add(id)
+      if (f.k === 'atom') go(rest, seen, [...tests, f], next, late)
+      else if (f.k === 'and') go([...f.fs.map(g => g.id), ...rest], seen, tests, next, late)
+      else if (f.k === 'or') for (const g of f.fs) go([g.id, ...rest], seen, tests, next, late)
+      else if (f.k === 'always') go([f.f.id, ...rest], seen, tests, [...next, id], late)
+      else { go([f.f.id, ...rest], seen, tests, next, late); go(rest, seen, tests, [...next, id], [...late, id]) }
+    }
+    go(d.ids, new Set(), [], [], [])
+    return out
+  })()
+
+  const nodes = [], ids = new Map(), out = [], from = []
+  const node = (i, d, parent) => {
+    const k = i + d * states.length
+    let n = ids.get(k)
+    if (n === undefined) { ids.set(k, n = nodes.push({ i, d }) - 1); out.push(null); from.push(parent) }
+    return n
+  }
+  const start = duty([top.id])
+  for (const i of starts) node(i, start, -1)
+  for (let n = 0; n < nodes.length; n++) {
+    if (n % 500 === 499) yield { states: states.length, waiting: nodes.length - n }
+    const { i, d } = nodes[n], list = out[n] = [], next = steps[i]
+    for (const w of ways(duties[d])) {
+      if (!w.now.every(f => f.seen[i] !== f.not)) continue
+      for (let e = 0; e < next.length; e++) if (w.then.every(f => f.seen[i][e] !== f.not)) list.push({ to: node(next[e], w.next, n), e, late: w.late })
+    }
+  }
+
+  const on = (f, n) => f.on.seen[nodes[n].i], took = (f, n, e) => f.took.seen[nodes[n].i][e.e]
+  const good = members => {
+    const inside = new Set(members), wanted = []
+    const edge = pick => {
+      for (const n of members) for (const e of out[n]) if (inside.has(e.to) && pick(n, e)) return [n, e.to]
+      return null
+    }
+    if (!edge(() => true)) return null
+    for (const id of waits) { const x = edge((n, e) => !e.late.includes(id)); if (!x) return null; wanted.push(x) }
+    for (const f of weak) { const x = edge((n, e) => !on(f, n) || took(f, n, e)); if (!x) return null; wanted.push(x) }
+    for (const f of strong) {
+      const x = edge((n, e) => took(f, n, e))
+      if (x) { wanted.push(x); continue }
+      const off = members.filter(n => !on(f, n))
+      if (off.length === members.length) continue
+      for (const part of components(off, out)) { const found = good(part); if (found) return found }
+      return null
+    }
+    if (!wanted.length) wanted.push(edge(() => true))
+    return { members, wanted }
+  }
+
+  let best = null
+  for (const part of components(nodes.map((_, n) => n), out)) {
+    const found = good(part)
+    if (!found) continue
+    const entry = Math.min(...found.members)
+    if (!best || entry < best.entry) best = { ...found, entry }
+  }
+  if (!best) return null
+
+  const lead = []
+  for (let n = best.entry; n >= 0; n = from[n]) lead.unshift(n)
+  const inside = new Set(best.members), round = []
+  const walk = (a, b) => {
+    if (a === b) return
+    const prev = new Map([[a, -1]]), queue = [a]
+    for (const n of queue) {
+      if (n === b) break
+      for (const e of out[n]) if (inside.has(e.to) && !prev.has(e.to)) { prev.set(e.to, n); queue.push(e.to) }
+    }
+    const steps = []
+    for (let n = b; n !== a; n = prev.get(n)) steps.unshift(n)
+    round.push(...steps)
+  }
+  let at = best.entry
+  for (const [a, b] of best.wanted) { walk(at, a); round.push(b); at = b }
+  walk(at, best.entry)
+  round.pop()
+  const run = { lead: lead.slice(0, -1).map(n => nodes[n].i), round: [best.entry, ...round].map(n => nodes[n].i) }
+  confirm(run, formula, fair, states)
+  return run
+}
+
+function components(members, out) {
+  const inside = new Set(members), index = new Map(), low = new Map(), on = new Set(), stack = [], found = []
+  let count = 0
+  for (const root of members) {
+    if (index.has(root)) continue
+    const work = [[root, 0]]
+    while (work.length) {
+      const top = work.at(-1), [n] = top
+      if (top[1] === 0) { index.set(n, count); low.set(n, count++); stack.push(n); on.add(n) }
+      const next = out[n]
+      let deeper = false
+      while (top[1] < next.length) {
+        const m = next[top[1]++].to
+        if (!inside.has(m)) continue
+        if (!index.has(m)) { work.push([m, 0]); deeper = true; break }
+        if (on.has(m)) low.set(n, Math.min(low.get(n), index.get(m)))
+      }
+      if (deeper) continue
+      if (low.get(n) === index.get(n)) {
+        const part = []
+        let m
+        do { m = stack.pop(); on.delete(m); part.push(m) } while (m !== n)
+        found.push(part)
+      }
+      work.pop()
+      if (work.length) { const up = work.at(-1)[0]; low.set(up, Math.min(low.get(up), low.get(n))) }
+    }
+  }
+  return found
+}
+
+// reads the promise again on the run that was found, straight from its meaning, before anyone is told about it
+function confirm({ lead, round }, formula, fair, states) {
+  const all = [...lead, ...round], n = all.length, next = p => p + 1 < n ? p + 1 : lead.length
+  const value = f => {
+    switch (f.k) {
+      case 'atom': return all.map((i, p) => f.test(states[i], states[all[next(p)]]))
+      case 'not': return value(f.f).map(x => !x)
+      case 'and': { const xs = f.fs.map(value); return all.map((_, p) => xs.every(x => x[p])) }
+      case 'or': { const xs = f.fs.map(value); return all.map((_, p) => xs.some(x => x[p])) }
+      case 'fair': return value(spell(f))
+      case 'always': case 'finally': {
+        const x = value(f.f), some = f.k === 'finally', later = p => some ? x.slice(p).some(Boolean) : x.slice(p).every(Boolean)
+        return all.map((_, p) => p < lead.length ? later(p) : later(lead.length))
+      }
+    }
+  }
+  if (value(formula)[0] || !fair.every(f => value(f)[0])) throw new Error('the checker found a run and then could not confirm it')
+}
