@@ -20,6 +20,6 @@ await pool(Array.from({ length: many }, (_, i) => first + i), 5, async seed => {
 })
 rest()
 odd.sort((a, b) => a.sort < b.sort ? -1 : 1)
-for (const o of odd.filter(o => o.sort === 'DIFFERENT' || process.argv[4])) console.log(o.sort + o.text)
+for (const o of odd.filter(o => ['DIFFERENT', 'order'].includes(o.sort) || process.argv[4])) console.log(o.sort + o.text)
 console.log(JSON.stringify({ first, many, tally, verdicts, seconds: Math.round((performance.now() - at) / 1000) }))
 if (tally.DIFFERENT) process.exitCode = 1

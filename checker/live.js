@@ -19,10 +19,11 @@ function spell(f) {
 }
 
 const under = f => f.f ? [f.f] : f.fs ?? []
-// "again and again" and "from some point on" ask nothing of the first state alone, and neither does fairness
+// "again and again" and "from some point on" ask nothing of the first state alone, and neither does fairness.
+// Inside another promise about the run they do, because there TLC follows them state by state.
 const flat = f => f.k === 'atom' || !!f.fs?.every(flat)
 const patient = f => (f.k === 'always' || f.k === 'finally') && ['always', 'finally'].includes(f.f.k) && f.f.k !== f.k && flat(f.f.f)
-const atStart = f => f.k === 'atom' ? f.step ? [] : [f] : patient(f) ? [] : under(f).flatMap(atStart)
+const atStart = (f, top = true) => f.k === 'atom' ? f.step ? [] : [f] : top && patient(f) ? [] : under(f).flatMap(g => atStart(g, top && !!f.fs))
 
 const atomsOf = (f, out = []) => { if (f.k === 'atom') out.push(f); f.fs?.forEach(g => atomsOf(g, out)); if (f.f) atomsOf(f.f, out); return out }
 

@@ -1,0 +1,146 @@
+Fair turns
+chapter 5
+needs 24
+can choose the weakest fairness that makes the promise true
+draws Two children and one swing
+breaks One child never gets a turn
+write The fairness line for the swing
+longer fairness
+problems ps-l9-jobs
+
+@spec weak
+@set SPECIFICATION Spec
+@set PROPERTY Turns
+@expect breaks run
+@label GetOn $1 gets on
+@label GetOff $1 gets off
+VARIABLE swing
+
+Kids == {"Ada", "Ben"}
+
+Init == swing = "empty"
+
+GetOn(p) == /\ swing = "empty"         \* A child can get on when the swing is empty.
+            /\ swing' = p
+GetOff(p) == /\ swing = p              \* The child on the swing can get off.
+             /\ swing' = "empty"
+
+Next == \E p \in Kids : GetOn(p) \/ GetOff(p)
+
+Fair == \A p \in Kids : WF_swing(GetOn(p)) /\ WF_swing(GetOff(p))  \* Weak fairness for every step.
+Spec == Init /\ [][Next]_swing /\ Fair
+
+Turns == \A p \in Kids : []<>(swing = p)  \* The promise: each child is on the swing again and again.
+@end
+
+@spec strong
+@from weak
+@expect holds 3
+Fair == \A p \in Kids : SF_swing(GetOn(p)) /\ WF_swing(GetOff(p))  \* Strong fairness for getting on.
+@end
+
+@spec queue
+@set SPECIFICATION Spec
+@set PROPERTY Turns
+@expect holds 4
+@label GetOn The first in line gets on
+@label GetOff The child gets off
+EXTENDS Sequences
+VARIABLES swing, line
+vars == <<swing, line>>
+
+Kids == {"Ada", "Ben"}
+Init == swing = "empty" /\ line \in {<<"Ada", "Ben">>, <<"Ben", "Ada">>}
+
+GetOn == /\ swing = "empty"
+         /\ swing' = Head(line)        \* Only the first in line may get on.
+         /\ line' = Tail(line)
+GetOff == /\ swing /= "empty"
+          /\ swing' = "empty"
+          /\ line' = Append(line, swing)  \* Whoever gets off goes to the end of the line.
+
+Fair == WF_vars(GetOn) /\ WF_vars(GetOff)
+Spec == Init /\ [][GetOn \/ GetOff]_vars /\ Fair
+Turns == \A p \in Kids : []<>(swing = p)
+@end
+
+@spec yours
+@from weak Fair
+@end
+
+There is one swing in the park, and two children want it. When one gets off, the swing is empty, and either of them may get on.
+
+Let Ada swing, get off, and swing again. How long can you keep Ben waiting?
+
+@bench weak swing code=GetOn,GetOff
+Two children and one swing. Ben says it isn’t fair.
+
+= What fair means here
+
+A spec says what may happen. {fairness|Fairness} adds what must not be put off for ever. It is a rule about a step: *if this step is possible often enough, it happens*. There are two kinds, and they differ in “often enough”.
+
+@def fairness
+If a step stays possible, it must happen some day.
+not: Taking turns one by one. A fair swing may give Ada ten turns and Ben one.
+
+@table Question | Weak fairness, `WF` | Strong fairness, `SF`
+The step must happen if | from some moment on it is possible all the time | it is possible again and again, with breaks in between
+A child who | stands at the swing and never looks away | comes back to look, again and again
+In a computer | the job is ready, and somebody will get to it | the door opens and shuts, and once you must get through
+
+Every step that `SF` forces is forced at least as much as `WF` would force it. So strong fairness is the bigger demand.
+
+= Weak isn’t enough here
+
+Now every step of the swing gets weak fairness. Is that enough for both children?
+
+@bench weak swing Fair run=check
+found: Ada gets on and off, for ever. Ben never gets on.
+The checker looks for a run that is fair and still leaves somebody out.
+
+Why does weak fairness allow that? Look at “Ben gets on”. It is possible while the swing is empty. Then Ada gets on, and it isn’t possible any more. So it is never possible *all the time*, and weak fairness asks for nothing.
+
+It is possible *again and again*, though. That is the case for strong fairness.
+
+@bench strong swing Fair run=check
+Getting on is strongly fair now. Getting off needs only the weak kind: a child on the swing can get off all the time.
+
+= Somebody has to make it true
+
+`SF` is easy to write. But a spec only asks. In the real park somebody must see to it, or Ben waits for ever in a “correct” design. The usual way is a queue.
+
+@bench queue swing code=GetOn,GetOff,Fair run=check
+The first in line gets on. Whoever gets off goes to the end.
+
+With a queue the weak kind is enough. When Ben is first in line, nobody can jump in front, so Ben’s step stays possible until it happens. That is why you should always look for the *weakest* fairness that works. Every `SF` in a spec is a job for the people who build it.
+
+@ask why: Why don’t we just write `SF` everywhere, to be on the safe side?
+- The checker can’t do it | It can. It only takes a little longer.
++ Then the promise may hold in the spec, and fail in the machine | You have asked for more than your machine does. The spec is about a machine you don’t have.
+- `SF` is only for swings | It fits any step that is possible again and again, with breaks.
+
+@exercise fair: The fairness line
+Write `Fair` for the swing without a queue, so that each child gets a turn again and again. Ask for no more than you need. The list after the underscore is just `swing`.
+@draw swing
+@given
+GetOn(p) == /\ swing = "empty"
+            /\ swing' = p
+GetOff(p) == /\ swing = p
+             /\ swing' = "empty"
+@start
+Fair == \A p \in Kids : 
+@answer
+Fair == \A p \in Kids : SF_swing(GetOn(p)) /\ WF_swing(GetOff(p))
+@hint Two steps, so two parts with `/\` between them.
+@hint When is GetOff(p) possible? From the moment p gets on until p gets off, without a break.
+@hint When is GetOn(p) possible? Whenever the swing is empty, with breaks in between.
+@in yours holds
+@wrong Weak for both
+Fair == \A p \in Kids : WF_swing(GetOn(p)) /\ WF_swing(GetOff(p))
+@wrong Nobody has to get off
+Fair == \A p \in Kids : SF_swing(GetOn(p))
+@wrong Nobody has to get on
+Fair == \A p \in Kids : WF_swing(GetOff(p))
+@wrong Fair to the swing, not to the child
+Fair == SF_swing(\E p \in Kids : GetOn(p)) /\ WF_swing(\E p \in Kids : GetOff(p))
+@end

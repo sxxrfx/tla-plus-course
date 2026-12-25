@@ -1,0 +1,131 @@
+A stale copy
+chapter 7
+needs 13
+can keep an old copy from coming back
+draws A whiteboard, a camera, and a photo on the wall
+breaks A photo of yesterday that stays for ever
+write The rule for hanging a photo
+longer cache
+problems ps-final-skew
+
+@spec quick
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Fresh
+@expect breaks invariant 4
+@label Snap Somebody takes a photo
+@label Hang The photo goes on the wall
+@label Write The board is written anew
+EXTENDS Integers
+VARIABLES board, hand, wall, low
+
+Init == /\ board = 1                   \* The first text is on the board.
+        /\ hand = 0 /\ wall = 0        \* 0 means: no photo.
+        /\ low = 1
+
+Snap == /\ hand = 0
+        /\ hand' = board               \* The photo shows what is on the board now.
+        /\ UNCHANGED <<board, wall, low>>
+Hang == /\ hand > 0
+        /\ wall' = hand                \* The photo goes on the wall.
+        /\ hand' = 0
+        /\ UNCHANGED <<board, low>>
+Write == /\ board < 3
+         /\ board' = board + 1         \* A new text,
+         /\ wall' = 0                  \* the old photo comes down,
+         /\ low' = board + 1           \* and a note on the wall says which text is the newest.
+         /\ UNCHANGED hand
+
+Next == Snap \/ Hang \/ Write
+Fresh == wall \in {0, board}           \* The promise: the photo on the wall shows what is on the board, or there is no photo.
+@end
+
+@spec noted
+@from quick
+@expect holds 15
+Hang == /\ hand > 0
+        /\ wall' = IF hand >= low THEN hand ELSE wall  \* An old photo doesn’t go on the wall.
+        /\ hand' = 0                   \* It goes in the bin.
+        /\ UNCHANGED <<board, low>>
+@end
+
+@spec yours
+@from noted Hang
+@end
+
+The timetable is on a whiteboard, far down the corridor. Nobody likes to walk so far. So somebody takes a photo and hangs it by the door. Whoever writes a new timetable takes the old photo down.
+
+That sounds safe. Can you get an old photo to stay on the wall?
+
+@bench quick photo code=Snap,Hang,Write
+bad: The board shows text 2, and the wall shows text 1.
+Three buttons, and a promise about the wall.
+
+The photo was taken, then the board changed, then the photo went up. The one who wrote the board did take the old photo down. There just wasn’t one there yet.
+
+The worst thing about this mistake is that it stays. Nobody comes back to take that photo down, because everybody has done their job.
+
+@def stale
+It was true when you looked, and it isn’t true now.
+not: Wrong from the start. The photo was right when it was taken.
+
+= A note on the wall
+
+Whoever writes the board leaves a note on the wall: “Text 2 is the newest.” Whoever comes with a photo looks at the note first. An old photo goes in the bin.
+
+@pair quick noted photo code=Hang
+left: Fails: hangs any photo
+right: Works: reads the note
+bad: The board shows text 2, and the wall shows text 1.
+The note helps against a photo that is still on its way.
+
+In a computer, the board is a database and the photo is a *cache*, a copy that is close at hand. The number is called a version. The one who brings a copy must show its version, and the place that keeps the copy compares.
+
+It is the same idea as the hotel door in {lesson 33}. Somebody comes late and doesn’t know it. The place they come to has to notice.
+
+@ask order: Somebody has another idea: take the old photo down first, and then write the board. Does that help?
+- Yes, then the old one is gone | A photo that is in somebody’s hand isn’t on the wall, so nobody can take it down.
++ No, it makes things worse | Between the two steps somebody can take a photo of the old text and hang it up. Now one careless moment is enough.
+- It changes nothing | It opens one more gap: the wall is empty, and the old text is still on the board.
+
+@exercise hang: The rule for hanging a photo
+Write `Hang`. Somebody has a photo in the hand. If it is as new as the note `low` says, or newer, it goes on the wall. If not, the wall stays as it is. In both cases the hand is empty afterwards.
+@draw photo
+@given
+Write == /\ board < 3
+         /\ board' = board + 1
+         /\ wall' = 0
+         /\ low' = board + 1
+         /\ UNCHANGED hand
+@start
+Hang == /\ hand > 0
+@answer
+Hang == /\ hand > 0
+        /\ wall' = IF hand >= low THEN hand ELSE wall
+        /\ hand' = 0
+        /\ UNCHANGED <<board, low>>
+@hint `wall' = IF … THEN … ELSE …`
+@hint Without the photo the wall keeps what it has: `wall`.
+@in yours holds
+@same
+@wrong Hangs any photo
+Hang == /\ hand > 0
+        /\ wall' = hand
+        /\ hand' = 0
+        /\ UNCHANGED <<board, low>>
+@wrong Compares with the wall, and the wall is empty
+Hang == /\ hand > 0
+        /\ wall' = IF hand >= wall THEN hand ELSE wall
+        /\ hand' = 0
+        /\ UNCHANGED <<board, low>>
+@wrong Never hangs anything
+Hang == /\ hand > 0
+        /\ wall' = IF hand > low THEN hand ELSE wall
+        /\ hand' = 0
+        /\ UNCHANGED <<board, low>>
+@wrong Keeps the old photo in the hand
+Hang == /\ hand >= low
+        /\ wall' = hand
+        /\ hand' = 0
+        /\ UNCHANGED <<board, low>>
+@end

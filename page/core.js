@@ -34,6 +34,8 @@ const LOOK = { theme: ['auto', 'light', 'dark'], size: [16.5, 18.5, 21], motion:
 const text = (x, most = 200000) => typeof x === 'string' ? x.slice(0, most) : null
 const table = (x, keep) => Object.fromEntries(Object.entries(x && typeof x === 'object' && !Array.isArray(x) ? x : {}).map(([k, v]) => [k, keep(v)]).filter(([, v]) => v !== null && v !== undefined))
 const list = x => Array.isArray(x) ? x : []
+/** A keyboard that means well writes curly quotes, and TLA+ knows only the straight ones. */
+const straight = t => t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
 const whole = n => Number.isInteger(n) && n >= 0 ? n : null
 
 /** Takes what was saved, by this version or by hand, and keeps only what makes sense. */
@@ -62,10 +64,10 @@ function fromOld(raw) {
 }
 
 function store(box, say) {
-  let now, last
+  let now, last, held = null // why nothing may be written just now
   const read = () => {
     let raw = null
-    try { raw = box.getItem(KEY) } catch { say('off'); return now ?? clean() }
+    try { raw = box.getItem(KEY); held = null } catch { say(held = 'off'); return now ?? clean() }
     if (raw === null) return now && last ? now : clean(fromOld(box.getItem('tla-course-v1')))
     if (raw === last) return now
     try {
@@ -74,9 +76,10 @@ function store(box, say) {
       last = raw
       return clean(x)
     } catch {
-      try { box.setItem(KEY + '.broken', raw); box.removeItem(KEY) } catch { }
+      // until the damaged text is safe under another name, nothing is written over it
+      try { box.setItem(KEY + '.broken', raw); box.removeItem(KEY) } catch { held = 'full' }
       say('broken')
-      return clean()
+      return held && now ? now : clean()
     }
   }
   now = read()
@@ -88,7 +91,7 @@ function store(box, say) {
       f(next)
       now = next
       const raw = JSON.stringify(next)
-      try { box.setItem(KEY, raw); last = raw; say(null) } catch { say('full') }
+      try { if (held) throw 0; box.setItem(KEY, raw); last = raw; say(null) } catch { say(held ?? 'full') }
     },
     again() { now = read() },
   }
@@ -111,9 +114,9 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
   const name = t => /-{4,} *MODULE +(\w+)/.exec(t)?.[1]
 
   // the reader's spec under its own name, and the others next to it so that one can use another
-  const filesFor = s => {
-    const root = name(s.text) ?? 'Spec', files = {}
-    for (const o of S.now.specs) if (name(o.text)) files[name(o.text)] ??= o.text
+  const filesFor = ({ text, set }) => {
+    const s = { text: straight(text), set }, root = name(s.text) ?? 'Spec', files = {}
+    for (const o of S.now.specs) if (name(o.text)) files[name(o.text)] ??= straight(o.text)
     files[root] = name(s.text) ? s.text : `---- MODULE Spec ----\n${s.text}\n====`
     return [files, root, s.set]
   }
@@ -125,7 +128,8 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
     lessons: () => heads.map(({ id, chapter, title, needs, opens, can, exercises }) => ({ id, chapter: chapters[chapter], title, needs, opens, can, exercises, solved: solvedOne(id), ready: ready(id) })),
     lesson: n => { const { id, title, can, blocks } = (head(n), lesson(+n)); return { id, title, can, exercises: blocks.filter(b => b.k === 'ex').map(x => ({ id: x.id, title: x.title, ask: x.ask.map(plainProse), given: x.given, start: x.start, options: x.pick?.map(o => o.text) })), questions: blocks.filter(b => b.k === 'ask').map(q => ({ id: q.id, ask: plainProse(q.ask), options: q.options.map(o => plainProse(o.text)) })) } },
     answer(n, id, t) {
-      const x = exercise(+n, id), k = `${n}/${id}`, r = judge(lesson(+n), x, x.pick ? Number(t) : t)
+      t = String(t)
+      const x = exercise(+n, id), k = `${n}/${id}`, r = judge(lesson(+n), x, x.pick ? Number(t) : straight(t))
       const ours = r.ok && !x.pick && shown.has(k) && t.replace(/\s/g, '') === x.answer.replace(/\s/g, '')
       change(s => { if (!x.pick) s.answers[k] = t; if (r.ok && !ours) s.solved[k] ??= Date.now() })
       return { ...r, ours, solved: solvedOne(+n) }
@@ -145,7 +149,7 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
     write(id, more) { spec(id); change(s => { const x = s.specs.find(x => x.id === id); if (x) Object.assign(x, more, 'text' in more || 'set' in more ? { result: null } : {}) }) },
     remove(id) { const x = spec(id), i = S.now.specs.indexOf(x); change(s => { s.specs = s.specs.filter(x => x.id !== id) }); return { spec: x, i } },
     putBack({ spec: x, i }) { change(s => { if (!s.specs.some(y => y.id === x.id)) s.specs.splice(i, 0, x) }) },
-    check(t, set = EMPTY.set) { const s = { text: t, set }, r = fix(s, answer(...filesFor(s), { most: 200000 })); return { ...verdict(r), ...r } },
+    check(t, set = EMPTY.set, more = {}) { const s = { text: t, set }, [files, ...rest] = filesFor(s), r = fix(s, answer({ ...more, ...files }, ...rest, { most: 200000 })); return { ...verdict(r), ...r } },
     search(q) {
       const k = q.toLowerCase().trim(), hit = t => t.toLowerCase().includes(k)
       if (!k) return { lessons: [], words: [], places: [] }
@@ -165,7 +169,8 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
       return { saved: x.saved, exercises: Object.keys(s.solved).length, specs: s.specs.length, marks: s.marks.length, state: s }
     },
     restore(raw) { const { state, ...found } = does.look_at(raw); before = structuredClone(S.now); change(s => { Object.assign(s, state) }); return found },
-    undo() { if (!before) return false; const b = before; before = null; change(s => { Object.assign(s, b) }); return true },
+    /** Changes places with what was there before, so taking it back twice loses nothing either. */
+    undo() { if (!before) return false; const b = before; before = structuredClone(S.now); change(s => { Object.assign(s, b) }); return true },
     forget() { before = structuredClone(S.now); change(s => { Object.assign(s, clean({ look: s.look, specs: s.specs })) }) },
   }
 

@@ -25,6 +25,12 @@ also: agreement
 means: A group of machines choose one value, and never choose a second one.
 lesson: 22
 
+constraint
+means: A limit that keeps a check small. The checker goes on only from states in which it is true.
+lesson: 27
+say: CONSTRAINT Small
+not: A promise. Nothing is wrong with the states behind the limit. They just haven’t been looked at.
+
 element
 also: member
 means: One thing that is in a set.

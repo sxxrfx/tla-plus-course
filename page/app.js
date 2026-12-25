@@ -174,7 +174,7 @@ const DOES = {
   settings: () => render(),
   restore() { C.does.restore(copy); copy = null; render(); tell(`<p>Your copy is back.</p>${undo}`) },
   forget() { C.does.forget(); render(); tell(`<p>The course starts again from lesson 1.</p>${undo}`) },
-  undo() { C.does.undo(); render(); tell('<p>Everything is as it was before.</p>') },
+  undo() { C.does.undo(); render(); tell(`<p>Everything is as it was before.</p>${undo}`) },
 }
 
 document.addEventListener('click', e => {

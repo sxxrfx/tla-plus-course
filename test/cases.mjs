@@ -43,7 +43,7 @@ for (const [name, verdict, kind, states, long, settings, body] of CASES) {
   if (String(got) !== String(want)) { bad++; console.log(`WRONG  ${name}: expected ${want}, got ${got} ${r.message ?? ''}`) }
   if (real) {
     const b = await real.tlc(files, 'G', settings), v = judge({ ...r, long: r.trace.length }, b)
-    if (v === 'DIFFERENT') { bad++; console.log(v + tell({ id: name, ours: { ...r, long: r.trace.length, ms: 0 }, theirs: b })) } else same++
+    if (['DIFFERENT', 'order'].includes(v)) { bad++; console.log(v + tell({ id: name, ours: { ...r, long: r.trace.length, ms: 0 }, theirs: b })) } else same++
   }
 }
 console.log(`${CASES.length} cases, ${bad} wrong${real ? `, TLC agrees on ${same}` : ''}`)

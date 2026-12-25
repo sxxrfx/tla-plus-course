@@ -28,6 +28,15 @@ function translated(l, s) {
   fs.rmSync(dir, { recursive: true })
   if (plain(theirs) !== plain(files[root])) wrong(l, `${s.name} doesn’t show what the PlusCal translator writes`)
 }
+// Every text and every problem of the old course must be reachable from some lesson.
+function nothingLost() {
+  const at = path.join(dir, '../words'), all = fs.readdirSync(at).filter(f => f.endsWith('.html')), kept = new Set(lessons.flatMap(l => l.longer)), asked = lessons.flatMap(l => l.problems)
+  const problems = all.filter(f => f.startsWith('ps-')).flatMap(f => [...fs.readFileSync(path.join(at, f), 'utf8').matchAll(/id="(ps-[a-z0-9]+-[a-z0-9-]+)"/g)].map(m => m[1]))
+  for (const f of all) if (!f.startsWith('ps-') && !kept.has(f.slice(0, -5))) faults.push(`no lesson leads to the longer text ${f}`)
+  for (const p of problems) if (asked.filter(a => a === p).length !== 1) faults.push(`the old problem ${p} belongs to ${asked.filter(a => a === p).length} lessons`)
+  for (const p of asked) if (!problems.includes(p)) faults.push(`there is no old problem ${p}`)
+}
+if (!only.length) nothingLost()
 const limit = { most: 100000 }
 let endless = 0
 const course = path.dirname(dir), text = f => fs.readFileSync(path.join(course, f), 'utf8')

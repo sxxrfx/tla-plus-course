@@ -4,12 +4,14 @@
 //   declined   the page said it can't read the spec, or stopped before the end
 //   lost       TLC stopped before the end or can't read the promise, so there is nothing to compare
 //   cut        both say the same, but TLC couldn't print the last state of its own failing run
+//   order      neither lets the spec pass, and each met another fault first: one a broken promise, one a part without meaning
 //   DIFFERENT  the page is wrong, or says something TLC doesn't
 export function judge(a, b) {
-  if (a.verdict === 'unreadable' && a.unsupported || a.verdict === 'unfinished') return 'declined'
   if (a.verdict === 'unreadable' && ['unreadable', 'senseless', 'refused'].includes(b.verdict)) return 'same'
+  if (a.verdict === 'unreadable' && a.unsupported || a.verdict === 'unfinished') return 'declined'
   if (b.verdict === 'unfinished' || b.verdict === 'refused') return 'lost'
   if (['empty', 'senseless'].includes(a.verdict) && b.verdict === 'holds' && b.states === 0) return 'same'
+  if (['breaks', 'senseless'].includes(a.verdict) && ['breaks', 'senseless'].includes(b.verdict) && a.verdict !== b.verdict) return 'order'
   if (a.verdict !== b.verdict) return 'DIFFERENT'
   if (a.verdict === 'breaks') {
     if (a.kind !== b.kind) return 'DIFFERENT'

@@ -1,0 +1,143 @@
+In the end
+chapter 5
+needs 23
+can say that something good must happen at some time
+draws A lift button that stays lit
+breaks A lift that is always about to come
+write The promise that the lift arrives
+film l9a
+longer temporal
+
+@spec lazy
+@set SPECIFICATION Spec
+@set PROPERTY Arrives
+@expect breaks run
+@label Press Somebody presses the button
+@label Up Up
+@label Down Down
+EXTENDS Integers
+VARIABLES floor, lit
+vars == <<floor, lit>>
+
+Init == floor = 1 /\ lit = FALSE
+
+Press == /\ ~lit /\ floor /= 3         \* Somebody on floor 3 presses the button, and it lights up.
+         /\ lit' = TRUE
+         /\ UNCHANGED floor
+
+Up == /\ floor < 3
+      /\ floor' = floor + 1
+      /\ lit' = (lit /\ floor' /= 3)   \* When the lift comes to floor 3, the light goes out.
+Down == /\ floor > 1
+        /\ floor' = floor - 1
+        /\ UNCHANGED lit
+
+Move == Up \/ Down
+Spec == Init /\ [][Press \/ Move]_vars \* It says what may happen. It doesn’t say that anything must.
+
+Arrives == lit ~> (floor = 3)          \* The promise: whenever the button is lit, the lift is on floor 3 some time later.
+@end
+
+@spec wanders
+@from lazy
+@expect breaks run
+Spec == Init /\ [][Press \/ Move]_vars /\ WF_vars(Move)  \* The last part says: the lift doesn’t stand still for ever while it could move.
+@end
+
+@spec comes
+@from wanders
+@expect holds 5
+Down == /\ floor > 1
+        /\ ~lit                        \* While the button is lit, the lift doesn’t go down.
+        /\ floor' = floor - 1
+        /\ UNCHANGED lit
+@end
+
+@spec good
+@from comes Arrives
+@end
+
+@spec stops
+@from wanders Arrives
+@end
+
+@spec lamp
+@from good
+Up == /\ floor < 3
+      /\ floor' = IF lit THEN floor ELSE floor + 1
+      /\ lit' = FALSE
+Down == /\ floor > 1
+        /\ floor' = 1
+        /\ UNCHANGED lit
+@end
+
+You are on floor 3. You press the button, it lights up, and you wait. This lift never does anything forbidden. It doesn’t move with open doors, and it doesn’t leave the shaft. Is it a good lift?
+
+@bench lazy hail code=Press,Up,Down
+The button is lit. How long can you make the person wait?
+
+You can make them wait for ever. No promise of the kind we had until now would complain, because nothing bad ever happens. The good thing just doesn’t come.
+
+= Two kinds of promise
+
+@def safety
+A promise that nothing bad ever happens. If it breaks, you can point at the moment.
+not: “The lift comes.” After any number of minutes it could still come.
+
+@def liveness
+A promise that something good happens in the end. If it breaks, you need a run that never ends to show it.
+not: A promise about how long it takes. “In the end” may be a thousand years.
+
+To write the second kind you speak about the rest of the run. Think of the run as a film that starts now.
+
+@table You write | It means
+`[]P` | P is true in every picture of the film
+`<>P` | P is true in at least one picture, now or later. Read it as {eventually}.
+`P ~> Q` | whenever P is true, Q is true at that moment or some time later
+`[]<>P` | again and again: however late it is, P comes once more
+`<>[]P` | from some moment on, P is true and stays true
+
+= The run that never ends
+
+The promise for our lift is `lit ~> (floor = 3)`. Now let the checker look for a run that breaks it.
+
+@bench lazy hail none run=check
+found: The button is lit, and then nothing happens any more.
+The checker shows a run with an end that repeats for ever.
+
+This is what you learned in {lesson 23}: a machine may stop at any time. So `Spec` alone never makes anything happen. You have to ask for it. The next lift has one more part in its spec, `WF_vars(Move)`. It means that the lift doesn’t stand still for ever while it can move. {lesson 25} is about that part.
+
+@bench wanders hail Spec run=check
+found: Up and down, up and down. It is always about to come.
+Now the lift must move. The checker finds another run that never ends.
+
+It moves, and it still doesn’t come. This one is harder to see, because the lift is busy all the time. The mistake is in the machine: it may turn round before it has been to floor 3.
+
+@bench comes hail code=Down,Spec run=check
+While the button is lit, the lift doesn’t go down.
+
+@ask how: A lift takes a year to come, but it does come. Does it keep the promise `lit ~> (floor = 3)`?
+- No, a year is too long | You may think so, and then you must say how long is all right. `~>` doesn’t say it.
++ Yes | “Some time later” has no limit. If you need one, count the steps and make a promise about the number.
+- The checker can’t know | It can. It follows every run, and in each one it sees whether floor 3 comes.
+
+@exercise arrives: The lift arrives
+Write the promise `Arrives`: whenever the button is lit, the lift comes to floor 3 some time later.
+@draw hail
+@start
+Arrives == 
+@answer
+Arrives == lit ~> (floor = 3)
+@hint “Whenever … some time later …” has its own sign. Look at the table.
+@in good holds: This lift is good, and nobody has to press the button. Your promise asks for too much.
+@in stops breaks run: This lift can go up and down for ever and never come. Your promise doesn’t notice.
+@in lamp breaks run: In this house the light goes out and the lift doesn’t come. Your promise doesn’t notice.
+@wrong Only speaks about the first picture
+Arrives == lit => <>(floor = 3)
+@wrong Always wants it to come, button or not
+Arrives == <>(floor = 3)
+@wrong Looks at the light, not at the lift
+Arrives == lit ~> ~lit
+@wrong Wants it at once
+Arrives == [](lit => floor = 3)
+@end

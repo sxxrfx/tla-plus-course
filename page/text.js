@@ -49,15 +49,16 @@ function readSpec(name, lines, others) {
   return { ...s, set: s.set || b.set, labels: { ...b.labels, ...s.labels }, text: change(b.text, s.text, gaps) }
 }
 
-// A spec that is another one with some definitions written anew, and a gap where the named ones stood.
+// A spec that is another one with some definitions changed, some added before the changed one they come before, and one gap where the first of the named ones stood.
 function change(base, fresh, gaps) {
-  const put = new Map(gaps.map(n => [n, '%%'])), lines = fresh.split('\n')
+  const put = new Map(gaps.map((n, i) => [n, i ? null : '%%'])), lines = fresh.split('\n')
   for (const [n, [a, b]] of Object.entries(places(fresh))) put.set(n, lines.slice(a - 1, b).join('\n'))
+  const old = places(base), order = [...put.keys()]
   let out = base
   for (const [n, t] of put) {
-    const at = places(out)[n], all = out.split('\n')
-    if (!at) throw new Error(`There is no ${n} to change.`)
-    out = [...all.slice(0, at[0] - 1), t, ...all.slice(at[1])].join('\n')
+    const next = old[n] ? n : order.slice(order.indexOf(n)).find(x => old[x]), at = places(out)[next], all = out.split('\n')
+    if (!old[n] && gaps.includes(n)) throw new Error(`There is no ${n} to take out.`)
+    out = [...all.slice(0, at ? at[0] - 1 : all.length), ...t === null ? [] : [t], ...at ? all.slice(old[n] ? at[1] : at[0] - 1) : []].join('\n')
   }
   return out
 }

@@ -10,7 +10,7 @@ export const lessonLink = (C, n) => `<a href="#lesson/${n}"${C.solvedOne(n) ? ' 
 const listing = t => t.split('\n').map(l => `<div class="ln"><b></b><span>${code(l)}</span></div>`).join('')
 
 const BLOCK = {
-  h: (b, c) => { c.heads.push(b.text); return `<h2 id="h${c.heads.length}">${prose(b.text)}</h2>` },
+  h: (b, c) => { const id = 'h' + c.heads.length; c.heads.push([id, prose(b.text)]); return `<h2 id="${id}">${prose(b.text)}</h2>` },
   p: (b, c) => { const p = ++c.p, m = `${c.l.id}.${p}`; return `<div class="para" id="p${p}"><button class="pn" data-do="mark" data-p="${p}" aria-pressed="${c.C.now.marks.includes(m)}" aria-label="Mark paragraph ${m}" title="Mark this paragraph">${m}</button><p>${prose(b.text)}</p></div>` },
   def: b => `<div class="def"><p><b>${cap(b.word)}.</b> ${prose(b.means)}</p>${b.not ? `<p class="not"><b>Not ${an(b.word)}:</b> ${prose(b.not)}</p>` : ''}</div>`,
   bench: (b, c, i) => `${b.swap ? `<div class="bench"><div class="swap"><div class="seg" role="group" aria-label="Which machine">${[b.left, b.right].map((t, k) => `<button data-swap="${k}" aria-pressed="${!k}">${t}</button>`).join('')}</div></div><div data-b="${i}"></div></div>` : `<div class="bench" data-b="${i}"></div>`}<p class="cap">${prose(b.cap)}</p>`,
@@ -26,6 +26,7 @@ const BLOCK = {
   two: b => `<div class="two">${b.items.map(x => `<div class="${x.good ? 'good' : 'bad'}"><h3>${x.good ? 'Works' : 'Fails'}</h3><div class="lines">${listing(x.code)}</div><p class="verdict">${prose(x.say ?? '')}</p></div>`).join('')}</div>`,
   ask: (b, c) => `<div class="ask" id="q-${b.id}" data-q="${b.id}"><h3>${prose(b.ask)}</h3><ul>${b.options.map((o, i) => `<li><button data-opt="${i}"><span>${prose(o.text)}</span><b></b></button></li>`).join('')}</ul><p class="why" role="status"></p></div>`,
   ex: (x, c) => {
+    c.heads.push(['ex-' + x.id, x.title])
     const k = `${c.l.id}/${x.id}`, done = c.C.now.solved[k]
     return `<section class="ex" id="ex-${x.id}" data-ex="${x.id}"><h2>${x.title}</h2>${done ? '<p class="hint">You have solved this one. You can do it again.</p>' : ''}${x.ask.map(a => `<p>${prose(a)}</p>`).join('')}${x.pick
       ? `<div class="picks">${x.pick.map((o, i) => `<button data-pick="${i}"><span class="draw"></span><span>${prose(o.text.replace(/^\{"[^}]*\} */, ''))}</span></button>`).join('')}</div><p class="why" role="status"></p>`
@@ -43,11 +44,10 @@ export function lessonPage(C, n, longer) {
   const l = C.lesson(n), c = { C, l, p: 0, heads: [], lines: (s, only) => { const at = places(s.text); return only.flatMap(n => { const [a, b] = at[n]; return Array.from({ length: b - a + 1 }, (_, i) => a - 1 + i) }) } }
   const body = l.blocks.map((b, i) => BLOCK[b.k](b, c, i)).join('')
   const list = (a, none) => a.length ? `<ul>${a.map(k => `<li>${lessonLink(C, k)}</li>`).join('')}</ul>` : `<p>${none}</p>`
-  const ex = l.blocks.filter(b => b.k === 'ex')
   return `<article class="lesson"><div class="body"><div class="top"><span class="big" aria-hidden="true">${n}</span><h1>${l.title}</h1><p>After this lesson you can ${l.can}.</p></div>${body}
     ${longer(l)}<div class="next">${nextRows(C, n)}</div></div>
     <aside class="side"><section><h3>Needs</h3>${list(l.needs, 'Nothing')}</section><section><h3>Opens up</h3>${list(l.opens, 'An end of the map')}</section>
-    <section class="secs"><h3>On this page</h3><ul>${c.heads.map((h, i) => `<li><button class="link" data-head="h${i + 1}">${prose(h)}</button></li>`).join('')}${ex.map(x => `<li><button class="link" data-head="ex-${x.id}">${x.title}</button></li>`).join('')}</ul></section>
+    <section class="secs"><h3>On this page</h3><ul>${c.heads.map(([id, t]) => `<li><button class="link" data-head="${id}">${t}</button></li>`).join('')}</ul></section>
     <section><a href="#map/${n}">Show on the map</a></section>${l.film ? `<section><h3>Lamport’s lecture</h3>${l.film.map(f => `<p>${film(C.films[f])}</p>`).join('')}</section>` : ''}</aside></article>`
 }
 export const film = f => `<a href="https://www.youtube.com/watch?v=${f.yt}" target="_blank" rel="noopener noreferrer">${f.title}</a> <small>(${f.long})</small>`

@@ -1,0 +1,163 @@
+From checking to proof
+chapter 6
+needs 30
+can prove a promise for every number, in three short steps
+draws Squares made of dots
+breaks A rule that works ten times and then fails
+write What the sum of a staircase is
+longer proofs
+problems ps-b2-proof
+
+@spec ten
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Rule
+@set CHECK_DEADLOCK FALSE
+@expect holds 10
+@label Next The next number
+EXTENDS Integers
+VARIABLE n
+
+Prime(k) == \A d \in 2..(k - 1) : k % d /= 0  \* No number between 1 and k divides k.
+
+Init == n = 0
+Next == n < 9 /\ n' = n + 1            \* Go up to 9.
+
+Rule == Prime(n * n + n + 11)          \* The promise: n · n + n + 11 is a prime number.
+@end
+
+@spec more
+@from ten
+@expect breaks invariant 11
+Next == n < 99 /\ n' = n + 1           \* Go up to 99.
+@end
+
+@spec square
+@set INIT Init
+@set NEXT Add
+@set INVARIANT Square
+@set CHECK_DEADLOCK FALSE
+@expect holds 9
+@label Add One more row and one more column
+EXTENDS Integers
+VARIABLES n, sum
+
+Init == n = 0 /\ sum = 0
+
+Add == /\ n < 8
+       /\ n' = n + 1
+       /\ sum' = sum + (2 * n + 1)     \* First 1, then 3, then 5, always the next odd number.
+
+Square == sum = n * n                  \* The promise: after n steps the sum is n times n.
+@end
+
+@spec real
+@set INIT Init
+@set NEXT Add
+@set INVARIANT Stairs
+@set CHECK_DEADLOCK FALSE
+@label Add One more step
+EXTENDS Integers
+VARIABLES n, sum
+
+Init == n = 0 /\ sum = 0
+Add == /\ n < 12
+       /\ n' = n + 1
+       /\ sum' = sum + (n + 1)
+
+%%
+@end
+
+@spec anywhere
+@from real
+@set INIT Anywhere
+@set NEXT Add
+@set INVARIANT Stairs
+@set INVARIANT Enough
+@set CHECK_DEADLOCK FALSE
+Anywhere == n \in 0..12 /\ sum \in 0..90 /\ Stairs
+Enough == n = 12 => sum = 78
+@end
+
+Take a number n. Work out n · n + n + 11. With 0 you get 11, with 1 you get 13, with 2 you get 17. These are all prime numbers: nothing divides them but 1 and themselves. Is it always so?
+
+@bench ten prime run=check
+From 0 to 9 it works every time.
+
+Ten out of ten! Would you bet on the next one?
+
+@bench more prime run=check
+bad: 121 is 11 · 11. The rule is false.
+The same rule, a little further.
+
+Checking ten sizes tells you about ten sizes. To know something about *every* number you need a reason. You already have the tool. A promise that holds itself up doesn’t care how far you go.
+
+= A square that grows
+
+Add up the odd numbers: 1, then 1 + 3, then 1 + 3 + 5. What do you get?
+
+@bench square dots words
+One more row and one more column in each step.
+
+The sum is always a square. The picture shows why. To make a square of n rows one bigger, you add a row of n dots, a column of n dots, and one dot in the corner. That is n + n + 1.
+
+= Three questions
+
+@def proof
+Reasons that cover every size, each so small that nobody can doubt it.
+not: A long check. A check of a million sizes says nothing about the next one.
+
+A proof of a promise answers three questions.
+
+*Is it true at the start?* The sum is 0 and n is 0. And 0 = 0 · 0. Yes.
+
+*Does each step keep it?* Suppose that sum = n · n before the step. The step adds 2n + 1. So now we have n · n + 2n + 1, and that is the same as (n + 1) · (n + 1). After the step, n + 1 is the new n. Yes.
+
+*Is it enough?* We wanted to know that the sum is n · n. That is the promise itself. Yes.
+
+Look at the second answer again. It didn’t say how big n is. It works for 3, and it works for a number with a hundred digits. That is the whole trick.
+
+@ask luck: Why can’t you prove the rule with n · n + n + 11 in this way?
+- The numbers get too big | Big numbers are no problem for a proof.
++ The second question has no answer | That n · n + n + 11 is prime tells you nothing about the next one. There is no reason, and at 10 it fails.
+- It is false for n = 0 | For 0 you get 11, and that is prime.
+
+= Let a program check the proof
+
+People make mistakes in proofs too. So there is a program that reads a proof and checks each step of it. For TLA+ it is called TLAPS. It isn’t part of this page. What you write for it looks like this.
+
+@code
+THEOREM Spec => []Square
+:In every run, Square is always true.
+<1>1. Init => Square
+:First step: it is true at the start.
+<1>2. Square /\ [Add]_vars => Square'
+:Second step: no step breaks it.
+
+Most people who write specs never go so far. They check small models, and that finds most mistakes. A proof is for the places where “most” isn’t good enough.
+
+@exercise stairs: The staircase
+Now add up 1, then 1 + 2, then 1 + 2 + 3. After n steps `sum` is a staircase with n steps. Write `Stairs`, a promise that says exactly what `sum` is, and that holds itself up. Two such staircases fit together. What do they make?
+@draw stairs
+@given
+Init == n = 0 /\ sum = 0
+Add == /\ n < 12
+       /\ n' = n + 1
+       /\ sum' = sum + (n + 1)
+@start
+Stairs == 
+@answer
+Stairs == 2 * sum = n * (n + 1)
+@hint Turn the second staircase over and put it on the first. You get a block with n rows. How wide is it?
+@hint The block has n · (n + 1) dots, and the staircase is half of it.
+@in real holds: This is false for a sum that you really get.
+@in anywhere holds: The checker started from every n and sum that fit your promise. Then a step broke it, or it allowed a wrong sum for n = 12. It should be 78.
+@wrong That was the square
+Stairs == sum = n * n
+@wrong True, and it says too little
+Stairs == sum >= n
+@wrong One step behind
+Stairs == 2 * sum = n * (n - 1)
+@wrong Half a square
+Stairs == 2 * sum = n * n
+@end

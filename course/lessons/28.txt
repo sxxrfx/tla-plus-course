@@ -1,0 +1,154 @@
+Keep the bigger promise
+chapter 6
+needs 23
+can show that a detailed spec does what a simple one promises
+draws A map with three towns, and the street below it
+breaks A parcel that leaves before anyone has paid
+write The line that ties two specs together
+film l10a
+longer implementation impl-general
+problems ps-l8-cache ps-l8-heuristic
+
+@spec order
+@set SPECIFICATION Spec
+@set CHECK_DEADLOCK FALSE
+@expect holds 3
+@label Pay The order is paid
+@label Send The order is sent
+VARIABLE status
+
+Init == status = "new"
+Pay == status = "new" /\ status' = "paid"
+Send == status = "paid" /\ status' = "sent"
+
+Spec == Init /\ [][Pay \/ Send]_status
+@end
+
+@spec shop
+@with order
+@set SPECIFICATION Spec
+@set PROPERTY Promise
+@set CHECK_DEADLOCK FALSE
+@expect holds 7
+@label Ask The shop asks the bank
+@label No The bank says no
+@label Yes The bank says yes
+@label Pack The shop packs the box
+@label Send The box leaves
+VARIABLES status, bank, box
+vars == <<status, bank, box>>
+
+Init == status = "new" /\ bank = "quiet" /\ box = "empty"
+
+Ask == /\ status = "new" /\ bank = "quiet"
+       /\ bank' = "asked"
+       /\ UNCHANGED <<status, box>>
+No == /\ bank = "asked"                \* The bank may say no, and then the shop can ask again.
+      /\ bank' = "quiet"
+      /\ UNCHANGED <<status, box>>
+Yes == /\ bank = "asked"
+       /\ bank' = "yes"
+       /\ status' = "paid"             \* Now the order is paid.
+       /\ UNCHANGED box
+Pack == /\ box = "empty"               \* The shop can pack the box at any time.
+        /\ box' = "full"
+        /\ UNCHANGED <<status, bank>>
+Send == /\ box = "full" /\ status = "paid"
+        /\ box' = "gone"
+        /\ status' = "sent"
+        /\ UNCHANGED bank
+
+Next == Ask \/ No \/ Yes \/ Pack \/ Send
+Spec == Init /\ [][Next]_vars
+
+Big == INSTANCE Order                  \* Big is the simple spec, with the same status.
+Promise == Big!Spec                    \* The promise: seen through status, every run is a run of the simple spec.
+@end
+
+@spec hasty
+@with order
+@from shop
+@expect breaks step 3
+Send == /\ box = "full"
+        /\ box' = "gone"
+        /\ status' = "sent"
+        /\ UNCHANGED bank
+@end
+
+@spec tied
+@with order
+@from shop Big Promise
+@end
+
+@spec loose
+@with order
+@from hasty Big Promise
+@end
+
+You order a book, and the shop shows you one word: new, paid, or sent. That is all you want to know. Here is the whole machine.
+
+@bench order street code=Pay,Send
+What the customer sees.
+
+Behind that word there is a lot of work. The shop asks the bank, and the bank may say no. Somebody packs a box, perhaps before the money is there. Let the book be sent, and watch the word on the map.
+
+@bench shop street words
+What the shop does. The map above it is the same as before.
+
+= A map and a street
+
+Both specs are about the same order. One is a map with three towns. The other shows every street. A good map leaves things out, but it never says anything false. If you walk through the streets and look only at the map, you must see a walk that the map allows.
+
+Most steps of the shop don’t move you on the map. The shop packs a box, and the word is still “new”. In {lesson 23} you saw why that is all right: the simple spec allows steps that change nothing.
+
+So the promise is easy to say. Every run of the shop, seen through `status`, is a run of the simple spec.
+
+@read shop Big Promise
+
+`INSTANCE Order` fetches the other spec. The name `Big` goes in front of everything that comes from it, with a `!` between. So `Big!Spec` is the line `Spec` in the module Order. It is an ordinary promise, and the checker can test it.
+
+@def implements
+Every run of the detailed spec, seen through the variables of the simple one, is a run of the simple one.
+not: It is better. It does the same thing and shows more of how it is done.
+
+= A shop in a hurry
+
+@pair hasty shop street code=Send
+left: Fails: sends any full box
+right: Works: waits for the money
+bad: The word jumps from new to sent. The map has no such road.
+One missing test, and the shop leaves the map.
+
+What do you gain? You can think about the simple spec, which has three states. Whatever you find out there about `status` is true for the shop as well, with all its steps. And when you change the way the shop packs, you only have to check that it still keeps to the map.
+
+@ask no: The bank says no. What does the customer’s map see?
+- A step back | `status` was “new” before and is “new” after.
++ Nothing | The step changes `bank` and leaves `status` alone. On the map that is a step in which nothing happens.
+- A step that isn’t allowed | The simple spec allows every step that leaves `status` as it is.
+
+@exercise tie: Tie the shop to the map
+The module Order is there. Write two lines: `Big`, which fetches it, and `Promise`, which says that the shop keeps to all of it.
+@draw street
+@start
+Big == 
+Promise == 
+@answer
+Big == INSTANCE Order
+Promise == Big!Spec
+@hint `INSTANCE` and the name of the module make the first line.
+@hint The second line is one name from that module, with `Big!` in front.
+@in tied holds: This shop is fine, and your promise says no.
+@in loose breaks step: This shop sends a book that nobody has paid for, and your promise doesn’t notice.
+@wrong Only looks at the start
+Big == INSTANCE Order
+Promise == Big!Init
+@wrong Promises to do what it does
+Big == INSTANCE Order
+Promise == Spec
+@wrong Wants every step to be a step on the map
+Big == INSTANCE Order
+Promise == Big!Init /\ [][Big!Pay \/ Big!Send]_vars
+@wrong Wants the word to stay “new”
+Big == INSTANCE Order
+Promise == []Big!Init
+@end

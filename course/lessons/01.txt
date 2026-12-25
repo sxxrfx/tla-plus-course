@@ -6,7 +6,7 @@ breaks The bolt comes out while the door is open
 write Nothing yet. You choose the bad state of a lift
 film l1
 longer orientation why states
-problems ps-l1-elevator ps-l1-button ps-l1-txn ps-l1-deploy
+problems ps-l1-elevator ps-l1-button ps-l1-txn
 
 @spec door
 @set INIT Init

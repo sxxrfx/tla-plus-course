@@ -172,4 +172,84 @@ export const DRAWINGS = {
       [0, 1, 2].map(i => { const x = 80 + i * 150; return [person('c' + i, x, 274, `clerk ${i + 1}`), box('b' + i, x - 52, 62, 104, 100, 'deep'), word && say('w' + i, x, 184, word[i] ? `word: ${word[i]}` : 'no word yet', '')] }),
       [0, 1, 2].flatMap(i => [1, 2].flatMap(b => ['Ada', 'Ben'].map(v => card(`v${i}${b}${v}`, 80 + i * 150, 62 + b * 34, `${b} ${v}`, 'on', votes.some(x => x.by === i + 1 && x.nr === b && x.for === v), 72)))), ring('ring', 230, 114, 214, 74, bad)],
   },
+  clock: {
+    name: 'A tower clock with a big and a small hand',
+    draw: ({ hr, min }) => {
+      const hand = (key, deg, r, cls) => { const a = deg * Math.PI / 180; return line(key, `M150 140L${(150 + r * Math.sin(a)).toFixed(1)} ${(140 - r * Math.cos(a)).toFixed(1)}`, cls) }
+      return [line('tower', 'M36 300V60L150 6L264 60V300', 'line'), dot('face', 150, 140, 92, 'solid'), Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return say('h' + i, 150 + 76 * Math.sin(a), 145 - 76 * Math.cos(a), i || 12, i % 12 === hr % 12 ? 'val on' : '') }), hand('min', min * 6, 60, 'thin'), hand('hr', hr * 30, 42, 'pipe'), dot('pin', 150, 140, 5, 'metal'), say('a', 306, 128, `hr = ${hr}`, 'val', 'start'), say('b', 306, 156, `min = ${min}`, 'val', 'start')]
+    },
+  },
+  hail: {
+    name: 'A lift with a button on floor 3',
+    draw: ({ floor, lit }) => [box('shaft', 170, 12, 120, 276, 'deep'), box('car', 178, 204, 104, 76, 'solid', false), ['cabin', 'g', {}, [['rect', { width: 104, height: 76, class: 'solid' }], ['path', { d: 'M52 0V76', class: 'line' }]], 178, 204 - (floor - 1) * 92], [1, 2, 3].map(f => [line('f' + f, `M290 ${288 - (f - 1) * 92}H440`), say('n' + f, 150, 250 - (f - 1) * 92, f, 'val')]), person('you', 392, 104, ''), dot('lamp', 318, 58, 12, lit ? 'glow' : 'solid'), say('l', 318, 90, lit ? 'lit' : 'off', '')],
+  },
+  swing: {
+    name: 'Two children and one swing',
+    draw: ({ swing, line: row }) => [floor, line('frame', 'M130 260L170 40H290L330 260', 'pipe'), line('ropes', 'M206 40V206M254 40V206', 'line'), box('seat', 194, 206, 72, 10, 'metal'), ['Ada', 'Ben'].map((p, i) => { const k = row?.indexOf(p) ?? -1; return person(p, swing === p ? 230 : row ? (k > 0 ? 36 : 92) : i ? 404 : 60, swing === p ? 206 : 260, swing === p ? '' : p) }), swing !== 'empty' && say('who', 230, 118, swing, ''), row && say('q', 64, 160, 'line', '')],
+  },
+  flags: {
+    name: 'Two people with a flag each, and two roads between them',
+    draw: ({ n, a, b, got, toBen, toAda }, step, bad) => {
+      const flag = (k, x, up) => [line('pole' + k, `M${x} 260V150`, 'pipe'), shape('flag' + k, 'M0 0H34L26 12L34 24H0z', x, up ? 150 : 214, 'lit')]
+      return [floor, person('Ada', 44, 260, 'Ada'), person('Ben', 416, 260, 'Ben'), flag('a', 82, a), flag('b', 344, b), line('r1', 'M130 176H330M130 128H330', 'line'), line('r2', 'M130 252H330M130 204H330', 'line'),
+        toBen.map(l => card('p', 230, 152, `parcel ${l.what}, ${l.flag ? 'up' : 'down'}`, 'on', true, 150)), toAda.map(l => card('q', 230, 228, `answer, ${l.flag ? 'up' : 'down'}`, '', true, 130)), say('n', 20, 40, `Ada sends ${n}`, 'val', 'start'), say('g', 440, 40, got.length ? `Ben has ${got.join(' ')}` : 'Ben has nothing', 'val', 'end'), ring('ring', 388, 36, 66, 24, bad)]
+    },
+  },
+  waiting: {
+    name: 'A room with one light', wants: ['People'],
+    draw: ({ inside, light, People = [] }, step, bad) => [box('room', 170, 24, 276, 236, light === 'on' ? 'solid' : 'deep'), floor, line('wire', 'M308 24V52', 'line'), dot('bulb', 308, 66, 14, light === 'on' ? 'glow' : 'solid'), say('l', 334, 71, light, 'val', 'start'), People.map((p, i) => person(p, inside.includes(p) ? 218 + i * 86 : 28 + i * 50, 260, p)), ring('ring', 308, 220, 128, 62, bad)],
+  },
+  seats: {
+    name: 'A doctor’s waiting room with four chairs',
+    draw: ({ came, seen }, step, bad) => [floor, say('a', 20, 40, `came ${came}`, 'val', 'start'), say('b', 20, 66, `seen ${seen}`, 'val', 'start'), [0, 1, 2, 3].map(i => line('ch' + i, `M${62 + i * 72} 196V260M${62 + i * 72} 230H${104 + i * 72}V260`, 'pipe')), Array.from({ length: Math.min(came - seen, 6) }, (_, i) => person('p' + i, i < 4 ? 86 + i * 72 : 356 + (i - 4) * 52, i < 4 ? 228 : 260, '')), ring('ring', 356, 212, 34, 62, bad)],
+  },
+  street: {
+    name: 'A map with three towns, and a shop below it',
+    draw: ({ status, bank, box: b }, step, bad) => [line('road', 'M80 56H380', 'thin'), ['new', 'paid', 'sent'].map((s, i) => card('t' + s, 80 + i * 150, 56, s, s === status ? 'on' : '', true, 84)), ring('ring', 380, 56, 56, 28, bad),
+      bank && [line('mid', 'M0 112H460', 'line'), floor, box('bank', 40, 190, 120, 70, 'solid'), line('roof', 'M30 190L100 150L170 190z', 'line'), say('bt', 100, 176, 'bank', ''), card('bs', 100, 226, bank, bank === 'yes' ? 'on' : ''), ['parcel', 'g', {}, [['rect', { x: -44, y: -56, width: 88, height: 56, class: b === 'empty' ? 'solid' : 'lit' }], ['path', { d: b === 'empty' ? 'M-44 -56L-64 -78M44 -56L64 -78' : 'M0 -56V0', class: 'line' }]], b === 'gone' ? 560 : 330, 260], say('ps', b === 'gone' ? 400 : 330, 284, b === 'gone' ? 'the box is gone' : `box ${b}`, '', b === 'gone' ? 'middle' : 'middle')]],
+  },
+  pockets: {
+    name: 'Two pockets and one number', wants: ['Total'],
+    draw: ({ left, right, hand, Total }, step, bad) => [line('mid', 'M0 84H460', 'line'), say('t', 230, 54, Total === undefined ? 'total ?' : `total ${Total}`, 'huge'), ring('ring', 230, 44, 110, 34, bad),
+      [['left', left, 100], ['right', right, 360]].map(([k, c, x]) => [box(k, x - 58, 130, 116, 140, 'solid'), line('hem' + k, `M${x - 58} 152H${x + 58}`, 'line'), say('n' + k, x, 290, `${k} ${c}`, ''), Array.from({ length: c }, (_, i) => dot(k + i, x + (i % 2 ? 20 : -20), 244 - (i >> 1) * 42, 16, 'lit'))]),
+      hand !== undefined && [line('palm', 'M192 214Q230 244 268 214', 'pipe'), say('h', 230, 260, `hand ${hand}`, ''), dot('coin', 230, 208, 16, 'lit', hand > 0)]],
+  },
+  frog: {
+    name: 'A frog on a row of stones',
+    draw: ({ x }, step, bad) => [['pond', 'rect', { x: 0, y: 214, width: 460, height: 86, class: 'water' }], Array.from({ length: 13 }, (_, i) => [i !== 7 && shape('s' + i, 'M-14 0Q-14 -14 0 -14Q14 -14 14 0L10 14H-10z', 26 + i * 34, 220, 'solid'), say('n' + i, 26 + i * 34, 268, i, i === x ? 'val' : '')]), shape('frog', 'M-15 0Q-18 -20 -6 -22Q-6 -32 1 -30Q8 -28 7 -20Q18 -16 15 0z', 26 + x * 34, x === 7 ? 228 : 206, 'lit'), ring('ring', 26 + 7 * 34, 214, 28, 36, bad)],
+  },
+  prime: {
+    name: 'A number and what the rule makes of it',
+    draw: ({ n }, step, bad) => [say('a', 230, 90, `${n} · ${n} + ${n} + 11`, 'val'), say('b', 230, 160, n * n + n + 11, 'huge'), say('c', 230, 220, bad ? '= 11 · 11' : 'is prime', ''), ring('ring', 230, 146, 80, 46, bad)],
+  },
+  dots: {
+    name: 'A square of dots that grows by a row and a column',
+    draw: ({ n, sum }) => [Array.from({ length: n * n }, (_, i) => { const m = Math.ceil(Math.sqrt(i + 1)), k = i - (m - 1) ** 2, [c, r] = k < m ? [m - 1, k] : [k - m, m - 1]; return dot('d' + i, 36 + c * 32, 34 + r * 32, 11, m === n ? 'lit' : 'solid') }), say('n', 310, 60, `n = ${n}`, 'val', 'start'), say('s', 310, 88, `sum = ${sum}`, 'val', 'start'), n > 0 && say('l', 310, 132, `the last step added ${2 * n - 1}`, '', 'start')],
+  },
+  stairs: {
+    name: 'A staircase of dots',
+    draw: ({ n, sum }) => [Array.from({ length: Math.min(n, 12) }, (_, r) => Array.from({ length: r + 1 }, (_, c) => dot(`d${r}-${c}`, 26 + c * 23, 24 + r * 23, 8, r === n - 1 ? 'lit' : 'solid'))), say('n', 320, 60, `n = ${n}`, 'val', 'start'), say('s', 320, 88, `sum = ${sum}`, 'val', 'start')],
+  },
+  stamps: {
+    name: 'A phone, letters with stamps, and a shop with a book',
+    draw: ({ sky, book, sent }, step, bad) => [floor, box('phone', 24, 176, 48, 84, 'solid'), line('scr', 'M32 188H64V240H32z', 'line'), say('ph', 48, 280, 'your phone', ''), box('shop', 250, 130, 190, 130, 'solid'), line('roof', 'M240 130H450L430 96H260z', 'line'), say('sh', 345, 280, 'the shop', ''),
+      Object.keys(sent).map((s, i) => [letter('l' + s, 150, 60 + i * 56, s, 'on', sky.includes(s)), say('c' + s, 266, 206 + i * 32, `${s}: ${sent[s] === 1 ? '1 parcel' : sent[s] + ' parcels'}`, 'val', 'start'), ring('ring' + s, 316, 201 + i * 32, 70, 18, bad && sent[s] > 1)]), book && card('book', 345, 158, book.length ? `book: ${book.join(', ')}` : 'book: empty', '', true, 130)],
+  },
+  hotel: {
+    name: 'A hotel door, two guests, and the desk',
+    draw: ({ card: cards, next, door, inside }, step, bad) => [box('wall', 158, 20, 144, 240, 'deep'), floor, box('door', 180, 60, 100, 200, 'solid', inside === 'nobody'), say('r', 230, 48, `last card ${door}`, 'val'), ['Ada', 'Ben'].map((g, i) => [person(g, inside === g ? 230 : i ? 392 : 68, 260, g), card('c' + g, i ? 392 : 68, 130, cards[g] ? `card ${cards[g]}` : 'no card', cards[g] ? 'on' : '')]), say('d', 440, 40, `next card: ${next}`, '', 'end'), ring('ring', 230, 212, 48, 62, bad)],
+  },
+  photo: {
+    name: 'A whiteboard, a photo in the hand, and a wall by the door',
+    draw: ({ board, hand, wall, low }, step, bad) => [floor, box('board', 20, 40, 130, 90, 'solid'), say('b', 85, 92, `text ${board}`, 'val'), say('bn', 85, 150, 'the board', ''), person('you', 230, 260, ''), card('p', wall && !hand ? 375 : 230, wall && !hand ? 92 : 158, `text ${hand || wall}`, 'on', hand > 0), box('wall', 310, 40, 130, 90, 'deep'), card('w', 375, 80, `text ${wall}`, 'on', wall > 0), say('n', 375, 122, `note: ${low} is the newest`, ''), say('wn', 375, 150, 'the wall', ''), ring('ring', 375, 80, 58, 30, bad)],
+  },
+  club: {
+    name: 'The old list and the new list of a club', wants: ['People'],
+    draw: ({ old, new: fresh, People = [] }, step, bad) => [['old', old, 120], ['new', fresh, 340]].map(([k, list, x], j) => { const most = (list.length >> 1) + 1, mine = bad ? (j ? list.filter(p => !old.includes(p)).concat(list.filter(p => old.includes(p))) : list.filter(p => !fresh.includes(p)).concat(list.filter(p => fresh.includes(p)))).slice(0, most) : []; return [box(k, x - 80, 50, 160, 226, 'solid'), say('t' + k, x, 34, `${k} list, majority ${most}`, ''), People.map((p, i) => [card(k + p, x, 82 + i * 54, p, mine.includes(p) ? 'on' : '', list.includes(p), 110)])] }),
+  },
+  banks: {
+    name: 'Two banks with coins, and letters between them',
+    draw: ({ here, there, ada = here, ben = there, sky = [], book }, step, bad) => [floor, [['Ada’s bank', ada, 80], ['Ben’s bank', ben, 380]].map(([t, c, x], j) => [box('b' + j, x - 64, 150, 128, 110, 'solid'), line('roof' + j, `M${x - 74} 150L${x} 106L${x + 74} 150z`, 'line'), say('t' + j, x, 282, t, ''), say('c' + j, x, 140, c, 'val'), Array.from({ length: c }, (_, i) => dot(`c${j}-${i}`, x - 36 + (i % 3) * 36, 236 - Math.floor(i / 3) * 36, 14, 'lit'))]),
+      [1, 2, 3].map(n => letter('l' + n, sky.includes(n) ? 230 : 80, sky.includes(n) ? 60 + n * 48 : 200, `no. ${n}`, 'on', sky.includes(n))), book && card('book', 380, 60, book.length ? `book: ${book.join(', ')}` : 'book: empty', '', true, 124), ring('ring', 380, 134, 28, 20, bad)],
+  },
 }

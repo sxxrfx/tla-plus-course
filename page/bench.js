@@ -91,7 +91,7 @@ export function bench(host, lesson, o) {
     const [t, cls] = note ?? (bad ? [wanted ? `${o.found} That took ${count(i, 'step')}.` : kind === 'stuck' && last ? o.bad ?? 'No step is possible here, and the machine has not finished.' : o.bad ?? (promise ? `This state breaks ${promise.name}.` : ''), wanted ? 'good' : 'bad']
       : last && loop !== null ? [o.bad ?? (loop === hist.length - 1 ? 'From here on nothing happens, for ever.' : `From here the run goes back to state ${loop + 1}, again and again.`), 'bad']
         : i === 0 ? [o.hello ?? (o.run || o.trace ? 'This is the start.' : 'Choose a step.'), ''] : ended ? [o.end ?? 'No step is possible now.', '']
-          : [o.good ?? (promise && !o.trace && !g.promises.some(p => p.name !== promise.name && 0) ? wanted ? 'Not yet.' : `${promise.name} holds in this state.` : ''), ''])
+          : [o.good ?? (!promise || o.trace ? '' : wanted ? 'Not yet.' : promise.state ? `${promise.name} holds in this state.` : ''), ''])
     const p = $('.say', host); p.innerHTML = prose(t); p.className = 'say ' + cls
     $('.run', host).innerHTML = `<div aria-hidden="true"><span></span><span></span>${names.map(v => `<span class="v">${v}</span>`).join('')}</div>` + hist.map((h, k) => `<button data-k="${k}" class="${k > i ? 'later ' : ''}${wrongAt(k) && !wanted ? 'bad' : ''}"${k === i ? ' aria-current="step"' : ''}><span class="st">${esc(named(spec, h.step))}</span><span class="no">state ${k + 1}</span>${names.map(v => `<span class="v${k && h.say[v] !== hist[k - 1].say[v] ? ' ch' : ''}">${esc(show(h.say[v] ?? 'no value'))}</span>`).join('')}</button>`).join('')
       + (loop === null ? '' : `<div class="loop"><span>${loop === hist.length - 1 ? 'nothing more happens' : `back to state ${loop + 1}`}</span></div>`)

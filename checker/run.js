@@ -42,6 +42,7 @@ export function prepare(files, root, settingsText) {
     if (!settings.init || !settings.next) throw new Unreadable('The settings need SPECIFICATION, or both INIT and NEXT.', [1, 1, 1, 1])
     model.init.push(find(settings.init, 'definition', 1))
     model.next.push(find(settings.next, 'definition', 2))
+    model.top = settings.next.name
   }
   if (!n) throw new Unreadable('This spec has no variables, so it has no states.', [1, 1, 1, 1])
   for (const set of settings.properties) {
@@ -106,9 +107,9 @@ function whole(s, model, message) {
 
 // what the reader is told about the step just made: its action, or the line of the choice.
 // A definition that only offers a choice of other actions isn't the action itself. TLC names steps the same way.
-function via() {
+function via(top = null) {
   const steps = trail.filter(x => x.step), named = steps.find(x => !x.choice()) ?? steps.at(-1), last = trail.at(-1)
-  if (!named) return { name: null, args: [], at: last?.at ?? null }
+  if (!named) return { name: top, args: [], at: last?.at ?? null }
   let values = []
   try { values = named.slots().map(v => v.get ? v.get(named.s, null) : v).filter(v => !v?.env) } catch { values = [] }
   return { name: named.name, args: values.map(v => V.show(v, 40)), values, at: named.at, module: named.module }
@@ -120,7 +121,7 @@ function eachNext(model, s, found) {
   trail.length = 0
   code.go(e, s, t, () => {
     whole(t, model, 'This step gives no next value to')
-    return !!(end = found(t.slice(), via()) ?? null)
+    return !!(end = found(t.slice(), via(model.top)) ?? null)
   })
   return end
 }

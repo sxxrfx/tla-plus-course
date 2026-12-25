@@ -1,0 +1,140 @@
+A promise that holds itself up
+chapter 6
+needs 7 11
+can find the missing half of a promise
+draws A frog on a row of stones
+breaks A promise that is true by luck
+write What is missing from the promise about the gate
+problems ps-b2-ledger
+
+@spec frog
+@set INIT Init
+@set NEXT Jump
+@set INVARIANT Dry
+@set CHECK_DEADLOCK FALSE
+@expect holds 7
+@label Jump The frog jumps
+EXTENDS Integers
+VARIABLE x
+
+Init == x = 0                          \* The frog starts on stone 0.
+Jump == x < 12 /\ x' = x + 2           \* It always jumps over one stone.
+
+Dry == x /= 7                          \* The promise: the frog never lands on 7, where a stone is missing.
+@end
+
+@spec luck
+@from frog
+@set INIT Anywhere
+@set NEXT Jump
+@set INVARIANT Dry
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 2
+Anywhere == x \in 0..12 /\ Dry         \* Start from every stone for which the promise is true.
+@end
+
+@spec own
+@from luck
+@expect holds 7
+Dry == x /= 7 /\ x % 2 = 0             \* The promise: not on 7, and always on an even stone.
+@end
+
+@spec real
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Half
+@set INVARIANT Fits
+@label Arrive A car drives in
+@label Leave A car drives out
+EXTENDS Integers
+VARIABLES free, inside
+
+Init == free = 3 /\ inside = 0
+
+Arrive == free > 0 /\ free' = free - 1 /\ inside' = inside + 1
+Leave == inside > 0 /\ free' = free + 1 /\ inside' = inside - 1
+Next == Arrive \/ Leave
+
+Fits == inside <= 3
+
+%%
+@end
+
+@spec anywhere
+@from real
+@set INIT Anywhere
+@set NEXT Next
+@set INVARIANT Half
+@set INVARIANT Fits
+Anywhere == free \in 0..3 /\ inside \in 0..3 /\ Half
+@end
+
+A frog sits on stone 0. It jumps two stones at a time. Stone 7 is missing. Will the frog ever get wet?
+
+@bench frog frog words
+Jump to the end.
+
+The checker says no after seven states. You say no as well, and you didn’t have to jump at all. You know a *reason*. In this lesson we make a promise carry its own reason. Then it holds for a row of any length.
+
+= True by luck
+
+Forget where the frog started. Suppose you know only the promise: the frog isn’t on 7. Can you be sure about the next jump?
+
+@bench luck frog run=check code=Jump,Dry
+bad: It was on 5. That kept the promise, and one jump later it is in the water.
+Now the checker starts from every stone on which the promise is true.
+
+You may say: but the frog is never on 5! That is so. But the promise doesn’t say it. From the promise alone you can’t see why it is true.
+
+= Say the reason too
+
+Why is the frog never on 5? It started on an even stone, and two more is even again. So put that in the promise.
+
+@bench own frog run=check code=Jump,Dry
+Start on any even stone, and you land on an even stone. 7 isn’t even.
+
+Now the promise holds itself up. Think of a row of dominoes. The first one falls. Each one that falls pushes the next. Then they all fall, however long the row is, and you don’t have to watch.
+
+@def inductive promise
+A promise that is true at the start. And whenever it is true before a step, it is true after the step.
+not: A promise that is true in every state you can reach. The first one was, and it still leaned on something it didn’t say.
+
+So there are two questions, and both are about something small. Is it true at the start? If it is true now, is it still true after any one step? You never have to think about a whole run again.
+
+@code
+Init => Dry
+:The start keeps the promise.
+Dry /\ [Jump]_x => Dry'
+:If the promise holds now, it holds after one step.
+
+`Dry'` with a mark is the promise about the next state.
+
+@ask five: Your promise holds in every state the checker finds, and it isn’t inductive. What does that tell you?
+- The machine has a mistake | The machine is fine. No run breaks the promise.
++ The promise is true, and it doesn’t say why | Something else is always true as well, and the promise needs it. Look for a state like stone 5 that can’t be reached, and ask what keeps you out of it.
+- The checker made a mistake | It didn’t. It answered two different questions.
+
+@exercise half: The missing half
+This is the car park from {lesson 9}, without the mistake at midnight. The promise `inside <= 3` is true, and it doesn’t hold itself up. With 1 on the sign and 3 cars inside, one more could drive in. Write `Half`, the thing that is always true and keeps us out of such states.
+@draw garage
+@given
+Arrive == free > 0 /\ free' = free - 1 /\ inside' = inside + 1
+Leave == inside > 0 /\ free' = free + 1 /\ inside' = inside - 1
+Fits == inside <= 3
+@start
+Half == 
+@answer
+Half == free + inside = 3
+@hint What do the sign and the cars have to do with each other?
+@hint At the start it is 3 and 0. After one car it is 2 and 1.
+@in real holds: This is false in a state that the car park can really reach.
+@in anywhere holds: The checker started from every state in which your line and the promise are true, and one step broke them.
+@wrong Says nothing new
+Half == inside <= 3
+@wrong True at the start only
+Half == free = 3
+@wrong The wrong way round
+Half == free + inside >= 3
+@wrong Too strong
+Half == free + inside = 3 /\ free > 0
+@end

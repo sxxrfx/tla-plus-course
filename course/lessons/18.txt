@@ -6,7 +6,7 @@ draws A wedding: both must say yes
 breaks One is married, and the other went home
 write The step where one person decides
 film l5
-longer tcommit transactions
+longer tcommit
 problems ps-l5-schema ps-l6-booking
 
 @spec alone

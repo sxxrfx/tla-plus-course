@@ -1,0 +1,162 @@
+Nothing happens
+chapter 5
+needs 8
+can explain why a spec must allow steps that change nothing
+draws A clock with two hands, and one with one hand
+breaks A spec that forbids the world to move
+write The box around the next step
+film l8a l8b
+problems ps-l8-clock
+
+@spec clock
+@set SPECIFICATION Spec
+@set PROPERTY Tower
+@expect holds 48
+@label Tick A quarter of an hour goes by
+EXTENDS Integers
+VARIABLES hr, min
+vars == <<hr, min>>
+
+Init == hr = 12 /\ min = 0
+
+Tick == /\ min' = (min + 15) % 60      \* The big hand moves by a quarter.
+        /\ hr' = IF min = 45 THEN (hr % 12) + 1 ELSE hr  \* The small hand moves only when the hour is full.
+
+Spec == Init /\ [][Tick]_vars          \* The clock starts at 12, and each step is a Tick or changes nothing.
+
+HourTick == hr' = (hr % 12) + 1          \* The hour goes one on, and after 12 comes 1.
+Tower == [][HourTick]_hr               \* The promise: each step that changes hr is an HourTick.
+@end
+
+@spec strict
+@from clock
+@expect breaks step 2
+Tower == [][HourTick]_vars             \* The promise: each step that changes hr or min is an HourTick.
+@end
+
+@spec yours
+@set SPECIFICATION Spec
+@set INVARIANT Fine
+@label Turn Turn the light
+@label Break The light breaks
+EXTENDS Integers
+VARIABLES light, count
+Init == light = "red" /\ count = 0
+Next == /\ light' = IF light = "red" THEN "green" ELSE "red"
+        /\ count' = (count + 1) % 4
+
+%%
+
+Fine == light \in {"red", "green"}
+@end
+
+@spec good
+@from clock Tower
+@end
+
+@spec jumps
+@from good
+Tick == /\ min' = (min + 15) % 60
+        /\ hr' = IF min = 45 THEN ((hr + 1) % 12) + 1 ELSE hr
+@end
+
+@spec frozen
+@from good
+Tick == /\ min' = (min + 15) % 60
+        /\ hr' = IF min = 45 /\ hr /= 12 THEN hr + 1 ELSE hr
+@end
+
+On the church tower there is a clock with one hand. It shows only the hour. Inside, the machine turns a second hand that nobody in the street can see.
+
+Let an hour go by, and watch the small hand.
+
+@bench clock clock code=Tick,HourTick,Tower
+The small hand is `hr`. The big one is `min`.
+
+= What the street sees
+
+Someone in the street makes a rule for the tower: “The hour goes one on, and after 12 comes 1.” That is `HourTick`. Is it true of this machine?
+
+Look at four steps. Three times nothing happens to `hr`. Once it goes one on. So “every step is an HourTick” is false. But the clock is fine! Seen from the street, those three steps are not steps at all.
+
+@def stuttering step
+A step that changes nothing.
+not: A mistake. It only means that something moved somewhere else, or that nobody moved.
+
+That is what the odd line at the end of a spec is for.
+
+@code
+[][HourTick]_hr
+:In every step, either HourTick happens or hr stays the same.
+
+Read it from the inside out. `[HourTick]_hr` means “HourTick, or hr doesn’t change”. The empty box `[]` in front means “always”.
+
+= Forbid it, and the world stands still
+
+@pair strict clock clock code=Tower
+left: Fails: nothing else may move
+right: Works: hr may stay
+bad: The big hand moved, and the hour didn’t. This rule calls that a mistake.
+One small name after the underscore makes the difference.
+
+On the left, any step that changes `hr` or `min` must be an HourTick. So the first quarter of an hour already breaks it. A rule like that fits only a world in which nothing else ever happens.
+
+Real parts live next to other parts. Your shop, your lift and your clock all stand still while something else moves. A spec that can’t stand still can’t live next to anything.
+
+= The whole spec in one line
+
+Until now we gave the checker two names, `Init` and `Next`. Now you can read the line that joins them. Nearly every spec in the world ends with it.
+
+@code
+Spec == Init /\ [][Next]_vars
+:It starts with Init, and every step is a Next step or changes nothing.
+
+`vars` is the list of all variables. In the settings you then write `SPECIFICATION Spec`, in place of the two names.
+
+@ask stop: A clock obeys `Init /\ [][Tick]_vars`. May it stop at half past three and never move again?
+- No, Next must happen | The box says that each step is a Tick *or changes nothing*. Changing nothing for ever is allowed.
++ Yes | Every one of those steps changes nothing, and the box allows that. If you want it to go on, you must say so. That is the next lesson.
+- Only if the checker says that it is stuck | Stuck means that no step is possible. This clock could move. It just doesn’t.
+
+@exercise spec: The whole spec in one line
+A traffic light has the variables `light` and `count`, a start `Init` and a step `Next`. Write `Spec`: it starts with Init, and every step is a Next step or changes nothing.
+@draw none
+@start
+Spec == 
+@answer
+Spec == Init /\ [][Next]_<<light, count>>
+@hint Two parts with `/\` between them.
+@hint After the underscore comes the list of all variables: `<<light, count>>`.
+@in yours holds
+@same
+@wrong Forgets the start
+Spec == [][Next]_<<light, count>>
+@wrong Forgets the box
+Spec == Init /\ Next
+@wrong Leaves out the underscore
+Spec == Init /\ [][Next]
+@wrong Only the start, and then nothing ever changes
+Spec == Init /\ [][FALSE]_<<light, count>>
+@end
+
+@exercise tower: The rule for the tower
+Write `Tower`, the rule of the street: each step that changes `hr` moves it one on, and after 12 comes 1. Other things may move as they like.
+@draw clock
+@start
+Tower == 
+@answer
+Tower == [][hr' = (hr % 12) + 1]_hr
+@hint `[][ … ]_hr`, with the step in the middle.
+@hint `(hr % 12) + 1` is 1 after 12. You can also use `HourTick`, which has the same meaning.
+@in good holds: This clock is fine. Look at the last step: your rule forbids it.
+@in jumps breaks step: This clock jumps two hours at once. Your rule doesn’t notice.
+@in frozen holds: This clock stops at 12 and never shows 1 again. The rule only speaks about steps that change the hour, so it still holds.
+@wrong Forbids the quarters
+Tower == [][hr' = (hr % 12) + 1]_vars
+@wrong Goes on to 13
+Tower == [][hr' = hr + 1]_hr
+@wrong Only says that something changes
+Tower == [][hr' /= hr]_hr
+@wrong Looks at the wrong hand
+Tower == [][hr' = (hr % 12) + 1]_min
+@end

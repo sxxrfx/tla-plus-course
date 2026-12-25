@@ -1,0 +1,148 @@
+Too many states
+chapter 6
+needs 9
+can choose a model that is small enough to check and big enough to trust
+draws A room where the last one out turns off the light
+breaks A small model that hides the mistake
+write The limit for an endless count
+longer scaling
+problems ps-b2-pool
+
+@spec two
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Lit
+@expect holds 4
+@label Come $1 comes in
+@label Go $1 goes out
+EXTENDS Integers, FiniteSets
+VARIABLES inside, light
+
+People == {"Ada", "Ben"}
+
+Init == inside = {} /\ light = "off"
+
+Come(p) == /\ p \notin inside
+           /\ inside' = inside \cup {p}
+           /\ light' = "on"            \* Whoever comes in turns the light on.
+Go(p) == /\ p \in inside
+         /\ inside' = inside \ {p}
+         /\ light' = IF Cardinality(inside) = 2 THEN "on" ELSE "off"  \* If two were inside, somebody is still there, and the light stays on.
+
+Next == \E p \in People : Come(p) \/ Go(p)
+
+Lit == inside /= {} => light = "on"    \* The promise: nobody sits in the dark.
+@end
+
+@spec three
+@from two
+@expect breaks invariant 5
+People == {"Ada", "Ben", "Cem"}
+@end
+
+@spec rice
+EXTENDS Integers
+@end
+
+@spec count
+@set INIT Init
+@set NEXT Next
+@set CONSTRAINT Small
+@set INVARIANT Order
+@expect holds 15
+@label Arrive Somebody comes
+@label Serve The doctor sees the next one
+EXTENDS Integers
+VARIABLES came, seen
+
+Init == came = 0 /\ seen = 0
+
+Arrive == came' = came + 1 /\ seen' = seen
+Serve == seen < came /\ seen' = seen + 1 /\ came' = came
+
+Next == Arrive \/ Serve
+
+Small == came <= 4                     \* The checker doesn’t go on from a state in which more than 4 people have come.
+Order == seen <= came                  \* The promise: the doctor sees only people who have come.
+@end
+
+@spec calm
+@from count Small
+@end
+
+@spec seats
+@from calm
+Order == came - seen <= 4
+@end
+
+A room has one light. Whoever comes in turns it on. Whoever goes out must decide: is somebody still inside? This is the rule on the door: “If you were two, leave it on. If not, turn it off.”
+
+We check it with Ada and Ben.
+
+@bench two waiting run=check
+Two people, four states, and the promise holds.
+
+Would you put this rule on the door? Try it with one person more.
+
+@bench three waiting code=Go,Lit
+bad: Two people are sitting in the dark.
+The same rule and three people.
+
+The checker made no mistake. It looked at every state of a room with two people. The mistake needs three, so it wasn’t there to be found.
+
+= Why not a hundred people?
+
+A story tells of a man who may ask a king for a gift. He asks for one grain of rice on the first square of a chess board, two on the second, four on the third, and so on. There isn’t so much rice in the world.
+
+States grow in the same way. One lamp can be on or off. Every lamp that you add doubles the number of states.
+
+@calc rice
+2^2 | Two lamps
+2^10 | Ten lamps
+2^20 | Twenty lamps, already more than a million
+
+At a hundred lamps no computer will ever be finished. So we check a small model. The art is to make it no smaller than the mistake.
+
+@def model
+The spec together with the sizes you choose for one check: how many people, how many letters, how many tries.
+not: The real thing. If a promise holds in the model, it holds for these sizes.
+
+Most mistakes in a design already show up with two or three of everything. Start with two. Then go to three, and to four if your computer can do it. If the promise is about majorities, take at least three, and better five.
+
+= When the count never ends
+
+Some machines have no last state, even with few people. A doctor counts everyone who comes and everyone who has been seen. Both numbers grow for ever.
+
+@bench count seats run=check
+The checker goes on only from states in which at most 4 people have come.
+
+`Small` is a {constraint}. In the settings you write `CONSTRAINT Small`. The checker still tests the promise in the first state past the limit, but it doesn’t go on from there. Everything further away stays unseen, so say it when you show somebody your result: “It holds for up to 4 people.”
+
+@ask sizes: You check a design with 2 people, and the promise holds. What do you know?
+- It holds for any number of people | The light in the room held for two, and failed for three.
++ It holds for 2 people | That is all the checker has seen. It is worth a lot, and it is still only 2.
+- Nothing | You know that no run with 2 people breaks it. That is every single one of them.
+
+@exercise limit: A limit that hides nothing
+The doctor has four chairs. The promise `came - seen <= 4` says that nobody has to stand. It is false, and the checker should find that out. Write the limit `Small` so that the check comes to an end and still finds the mistake.
+@draw seats
+@given
+Arrive == came' = came + 1 /\ seen' = seen
+Serve == seen < came /\ seen' = seen + 1 /\ came' = came
+@start
+Small == 
+@answer
+Small == came <= 6
+@hint How many people must have come before one has to stand?
+@hint The limit must stop the number that grows. If `came` has an end, `seen` has one too.
+@in seats breaks invariant: Five people can come before the doctor sees anyone, and then one has to stand. Your limit hides that.
+@in calm holds: With your limit the numbers can still grow for ever, so the check never ends.
+@wrong Too small to see the mistake
+Small == came <= 3
+@wrong Limits the people who wait, and they can come and go for ever
+Small == came - seen <= 5
+@wrong Limits the wrong number
+Small == seen <= 6
+@wrong Not even the start is inside the limit
+Small == came = 6
+@end

@@ -6,7 +6,7 @@ draws The same wedding, with a registrar
 breaks The registrar leaves after the vote
 write The leader’s second round
 film l6
-longer implementation
+longer transactions
 problems ps-l6-prepared ps-final-saga ps-l10-sharded
 
 @spec leaves

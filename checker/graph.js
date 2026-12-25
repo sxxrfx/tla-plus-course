@@ -75,7 +75,7 @@ export function graph(files, root, settings, { most = 3000, wants = [] } = {}) {
   return {
     names: model.names, states, starts, steps, refused, whole: raw.length <= most,
     actions: [...actions.values()].sort((a, b) => (a.at?.[0] ?? 0) - (b.at?.[0] ?? 0)).map(({ values, ...a }) => a),
-    promises: [...model.invariants, ...model.starts, ...model.steps, ...model.runs].map(p => ({ name: p.name, at: p.at })),
+    promises: [...model.invariants, ...model.starts, ...model.steps, ...model.runs].map((p, i) => ({ name: p.name, at: p.at, state: i < model.invariants.length })),
   }
 }
 

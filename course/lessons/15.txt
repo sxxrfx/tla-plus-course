@@ -6,7 +6,7 @@ draws A chute that holds three parcels
 breaks The fourth parcel lands on the third
 write The rule that stops the sender
 longer fifo app-state
-problems ps-b2-pool ps-b4-toast
+problems ps-b4-toast
 
 @spec crush
 @set INIT Init
