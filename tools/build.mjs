@@ -7,12 +7,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { deflateRawSync } from 'node:zlib'
-import { openCourse, readFilms, readWords } from '../page/core.js'
 import { homePage } from '../page/screens.js'
+import { open, texts as readTexts } from './texts.mjs'
 
 const HERE = path.resolve(import.meta.dirname, '..'), at = (...p) => path.join(HERE, ...p), read = (...p) => fs.readFileSync(at(...p), 'utf8')
 const quick = process.argv.includes('--look'), OUT = quick ? at('work/look') : at('dist')
 const fail = t => { console.error(t); process.exit(1) }
+if (process.argv.slice(2).some(a => a !== '--look')) fail('I only know --look. Nothing was built.')
 
 if (!quick) {
   const runs = [['test/cases.mjs'], ['test/lessons.mjs', '--quick'], ['test/page.mjs']].filter(([f]) => fs.existsSync(at(f)))
@@ -48,10 +49,9 @@ function join(root) {
   return out.join('\n')
 }
 
-const lessons = fs.readdirSync(at('course/lessons')).filter(f => /^\d+\.txt$/.test(f)).sort().map(f => read('course/lessons', f))
 // the reader's page doesn't need the wrong answers that only the tests use
 const forReader = t => t.replace(/^@wrong [\s\S]*?(?=^@)/gm, '').replace(/^@expect .*\n/gm, '')
-const texts = { lessons: lessons.map(forReader), words: read('course/words.txt'), films: read('course/films.txt'), chapters: read('course/chapters.txt'), longer: {} }
+const raw = readTexts(), texts = { ...raw, lessons: raw.lessons.map(forReader), longer: {} }
 
 // the older text: its pages without the twelve experiments that the benches replaced
 const pages = {}
@@ -81,12 +81,11 @@ function pack(t) {
   if (n) put(a << 7 - n & 127)
   return out
 }
-const face = `@font-face{font-family:Stix;font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(at('page/fonts/stix.woff2')).toString('base64')}) format("woff2")}`
 const [first, later] = read('page/look.css').split('/* later */\n')
 const small = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '')
 const script = `const TEXTS_ = ${JSON.stringify(texts)}\n${join(at('page/app.js'))}`
-const home = homePage(openCourse({ lessons, words: readWords(texts.words), films: readFilms(texts.films), chapters: texts.chapters.trim().split('\n') }, { getItem: () => null, setItem() { } }))
-const put = { '%%LOOK%%': face + small(first), '%%HOME%%': home.replace(/>\s+</g, '><'), '%%PACK%%': pack(small(later ?? '') + '\0' + script) }
+const home = homePage(open({ getItem: () => null, setItem() { } }))
+const put = { '%%LOOK%%': small(first), '%%HOME%%': home.replace(/>\s+</g, '><'), '%%PACK%%': pack(small(later ?? '') + '\0' + script) }
 const files = {
   'index.html': read('page/shell.html').replace(/%%\w+%%/g, k => put[k]),
   'longer.js': `longer('${pack(JSON.stringify(pages))}')\n`,
