@@ -1,0 +1,169 @@
+And, or, not
+chapter 1
+can join small facts into bigger ones and say when the result is true
+draws Three switches and one lamp
+breaks An “or” where you meant “and”
+write The rule for a lamp that needs two switches
+longer logic
+problems ps-l2-bisect
+
+@spec lamp
+@set INIT Init
+@set NEXT Next
+@expect holds 8
+@label FlipA Switch a
+@label FlipB Switch b
+@label FlipC Switch c
+VARIABLES a, b, c
+
+Init == a = FALSE /\ b = FALSE /\ c = FALSE
+
+FlipA == a' = ~a /\ b' = b /\ c' = c
+FlipB == b' = ~b /\ a' = a /\ c' = c
+FlipC == c' = ~c /\ a' = a /\ b' = b
+
+Next == FlipA \/ FlipB \/ FlipC
+
+Lamp == a /\ (b \/ c)    \* The lamp shines when a is on, and b or c is on.
+@end
+
+@spec cutter
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@expect breaks invariant 2
+@label Left Left hand
+@label Right Right hand
+VARIABLES left, right
+
+Init == left = FALSE /\ right = FALSE
+
+Left  == left' = ~left /\ right' = right
+Right == right' = ~right /\ left' = left
+
+Next == Left \/ Right
+
+Down == left \/ right             \* The knife comes down when left is on the button, or right is.
+
+Safe == Down => (left /\ right)   \* If the knife is down, then both hands are on the buttons.
+@end
+
+@spec cutterok
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@expect holds 4
+@label Left Left hand
+@label Right Right hand
+VARIABLES left, right
+
+Init == left = FALSE /\ right = FALSE
+
+Left  == left' = ~left /\ right' = right
+Right == right' = ~right /\ left' = left
+
+Next == Left \/ Right
+
+Down == left /\ right             \* The knife comes down when left and right are both on the buttons.
+
+Safe == Down => (left /\ right)   \* If the knife is down, then both hands are on the buttons.
+@end
+
+@spec two
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+@label FlipA Switch a
+@label FlipB Switch b
+@label FlipC Switch c
+EXTENDS Integers
+VARIABLES a, b, c
+
+Init == a = FALSE /\ b = FALSE /\ c = FALSE
+
+FlipA == a' = ~a /\ b' = b /\ c' = c
+FlipB == b' = ~b /\ a' = a /\ c' = c
+FlipC == c' = ~c /\ a' = a /\ b' = b
+
+Next == FlipA \/ FlipB \/ FlipC
+
+%%
+
+One(x) == IF x THEN 1 ELSE 0
+Right == Lamp = (One(a) + One(b) + One(c) >= 2)
+@end
+
+A fact is a sentence that is true or false. “Switch a is on” is a fact. “Hello” is not. In TLA+ the two answers are written `TRUE` and `FALSE`.
+
+This lesson joins small facts into bigger ones. You need only three words: and, or, not.
+
+@bench lamp lamp code=Lamp show=Lamp
+Three switches and one lamp. Find every way to make it shine.
+
+= The three words
+
+`a /\ b` is true when both facts are true. Say “a and b”. The sign `/\` looks like the A in “and”.
+
+`a \/ b` is true when at least one of them is true. Say “a or b”. If both are true, it is still true. In daily talk, “tea or coffee” often means only one. In TLA+ it never does.
+
+`~a` is true when a is false. Say “not a”.
+
+@table a | b | `a /\ b` | `a \/ b` | `~a`
+TRUE | TRUE | TRUE | TRUE | FALSE
+TRUE | FALSE | FALSE | TRUE | FALSE
+FALSE | TRUE | FALSE | TRUE | TRUE
+FALSE | FALSE | FALSE | FALSE | TRUE
+
+Brackets work as they do in school. Look at the rule of our lamp, `a /\ (b \/ c)`. First find `b \/ c`, then join it with a. TLA+ doesn’t let you leave these brackets out, because `a /\ b \/ c` could mean two things.
+
+Change these lines and see what they are worth.
+
+@calc
+2 < 3 /\ 3 < 4 | Both facts are true.
+2 = 3 \/ 2 < 3 | One true fact is enough.
+~(2 = 3) | 2 is not 3, so “not” turns it into true.
+TRUE /\ ~TRUE | Nothing is true and not true.
+
+= If, then
+
+`a => b` says: if a is true, then b is true too. It is false in one case only, when a is true and b is false.
+
+What if a is false? Then the sentence promised nothing, so nobody broke it, and it counts as true. “If it rains, I take the bus” is not a lie on a sunny day.
+
+@calc
+(2 < 3) => (2 < 4) | The first part is true, and so is the second.
+(2 = 3) => (2 = 7) | The first part is false, so nothing was promised.
+(2 < 3) => (2 = 7) | Here the promise is broken.
+
+= One wrong word
+
+A paper cutter has two buttons, one for each hand. The knife may come down only when both hands are on the buttons, because then no hand is under it. Somebody wrote “or”.
+
+@pair cutter cutterok cutter show=Down code=Down,Safe
+left: Fails: or
+right: Works: and
+One word decides if a hand can be under the knife.
+
+@ask both: “You may enter with a ticket or a pass.” Ada has both. The rule is `ticket \/ pass`. What does it say?
+- FALSE, because Ada should have only one | “Or” in TLA+ means at least one. Two are fine.
++ TRUE | At least one of the facts is true, so the whole is true.
+- It depends on what Ada shows first | A fact has no first and second. It is true or false in this state.
+
+@exercise two: Two out of three
+A lamp in a museum has three switches, a, b and c. It must shine when at least two of them are on. Write its rule.
+@draw lamp
+@start
+Lamp == 
+@answer
+Lamp == (a /\ b) \/ (a /\ c) \/ (b /\ c)
+@hint Which pairs of switches can be on? Write one fact for each pair.
+@hint There are three pairs: a and b, a and c, b and c. One of them is enough.
+@hint Put each pair in brackets and join the three with \/.
+@in two holds: Look at the switches in the last state. Should the lamp shine there? Your rule says something else.
+@wrong Asks for all three
+Lamp == a /\ b /\ c
+@wrong One is enough
+Lamp == a \/ b \/ c
+@wrong Forgets a and b without c
+Lamp == (a \/ b) /\ c
+@end

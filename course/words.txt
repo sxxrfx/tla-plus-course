@@ -1,0 +1,203 @@
+action
+means: One kind of step, with a name. It says when the step may happen and what it changes.
+lesson: 4
+say: FillBig == /\ big' = 5 /\ small' = small
+
+atomic step
+means: A step is atomic when nothing can happen in the middle of it.
+lesson: 13
+say: Buy(b)
+not: Look, then Take. Someone else can move in between.
+
+checker
+also: model checker, TLC
+means: A program that visits every state a spec can reach and tests your promise in each one.
+lesson: 8
+not: A test. A test tries some runs. A checker tries all of them.
+
+commit
+means: Everyone agrees to do the change, and nobody can go back.
+lesson: 18
+say: rmState[r] = "committed"
+
+consensus
+also: agreement
+means: A group of machines choose one value, and never choose a second one.
+lesson: 22
+
+element
+also: member
+means: One thing that is in a set.
+lesson: 3
+say: "Ada" \in owners
+
+eventually
+means: At some time from now on. It doesn’t say when.
+lesson: 24
+say: <>(floor = 3)
+not: Soon.
+
+failed run
+also: counterexample, error trace
+means: The list of states that leads from the start to a broken promise.
+lesson: 9
+
+fairness
+means: If a step stays possible, it must happen some day.
+lesson: 25
+say: WF_vars(Move)
+not: Taking turns one by one.
+
+fencing token
+means: A number that grows each time the key is given out. An old number is refused.
+lesson: 33
+say: token > fence
+
+function
+means: One value for every name in a set, like a wall of boxes with one name on each.
+lesson: 12
+say: box["Ada"] = 3
+not: A small program that you call.
+
+guard
+also: enabling condition
+means: The part of an action that says when the step may happen.
+lesson: 1
+say: tickets > 0
+not: `tickets' = tickets - 1`. That says what changes.
+
+idempotent
+means: Doing it twice gives the same result as doing it once.
+lesson: 32
+say: done \cup {order}
+
+implements
+means: Every run of the small spec is also a run of the big one.
+lesson: 28
+say: Small => Big
+
+inductive promise
+also: inductive invariant
+means: A promise that is true at the start, and that no step can break.
+lesson: 30
+not: A promise that is true only because some states can’t be reached.
+
+interleaving
+means: One order in which the steps of several people can happen, mixed together.
+lesson: 13
+say: Ada looks, Ben looks, Ada takes
+not: “Ada and Ben at the same time.” We always say who goes first.
+
+lease
+means: A key that stops working at a fixed time.
+lesson: 33
+
+liveness
+means: A promise that something good happens in the end.
+lesson: 24
+say: <>(owners /= {})
+not: “Nothing bad happens.” That is safety.
+
+lock
+also: mutual exclusion, mutex
+means: A rule that lets one person in at a time.
+lesson: 14
+say: Cardinality(inside) <= 1
+
+majority
+also: quorum
+means: More than half of a group. Any two majorities share a person.
+lesson: 20
+say: Cardinality(Q) * 2 > 5
+not: Exactly half.
+
+message
+means: A letter from one machine to another. It can be late, lost or doubled.
+lesson: 17
+say: [from |-> "Ada", ask |-> "seat"]
+
+model
+means: A spec with real sizes filled in, so that it can be checked: two buyers, one seat.
+lesson: 8
+say: Buyers = {"Ada", "Ben"}
+
+prime
+means: x′ is the value of x after the step. x without the mark is the value before.
+lesson: 6
+say: big' = 5
+not: `big = 5`. That asks if the jug is already full.
+
+promise
+also: invariant, safety property
+means: Something that must be true in every state you can reach.
+lesson: 7
+say: Cardinality(owners) <= 1
+not: “The film starts in the end.” That is about a run, not about a state.
+
+proof
+means: Reasons that cover every size, written so that a program can check them.
+lesson: 31
+not: A check of ten sizes.
+
+reachable
+means: A state is reachable when some run from the start arrives at it.
+lesson: 8
+
+refinement
+also: refinement mapping
+means: A translation from each state of the small spec to a state of the big one.
+lesson: 29
+
+run
+also: behavior, execution
+means: A list of states. It begins at the start, and one step leads from each state to the next.
+lesson: 1
+
+safety
+means: A promise that nothing bad ever happens.
+lesson: 24
+say: []Promise
+
+set
+means: A collection of different things, in no order.
+lesson: 3
+say: {"Ada", "Ben"}
+not: Two of a thing. `{"Ada", "Ada"}` has one thing in it, not two.
+
+spec
+also: specification
+means: A description of a machine: how it starts, and which steps it may take.
+lesson: 4
+say: Init /\ [][Next]_vars
+not: A program. Nobody runs a spec.
+
+stale
+means: It was true when you looked, and it isn’t true now.
+lesson: 34
+
+state
+means: One value for every variable, at one moment.
+lesson: 1
+say: door = "closed" /\ bolt = "in"
+not: `door = "closed"` alone. It says nothing about the bolt.
+
+step
+means: Two states: the one before and the one after.
+lesson: 1
+not: “The bolt moves.” It doesn’t say where the door was.
+
+stuck
+also: deadlock
+means: No step is possible, and the machine has not finished.
+lesson: 10
+
+stuttering step
+means: A step that changes nothing.
+lesson: 23
+say: UNCHANGED vars
+
+variable
+means: A name for something that can change as time passes.
+lesson: 1
+say: VARIABLES door, bolt
+not: The x in a school equation. That is one number you have to find.

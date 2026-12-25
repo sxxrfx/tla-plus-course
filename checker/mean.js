@@ -2,7 +2,7 @@
 //   ev(e, s, t)     its value, with e the bound names, s the state now and t the state after the step
 //   go(e, s, t, k)  every way to make it true by filling in the state that is still open; k is called for each
 //   level           0 constant, 1 about one state, 2 about a step, 3 about a whole run
-import { Unreadable, readModule, readSettings } from './read.js'
+import { Unreadable, readExpression, readModule, readSettings } from './read.js'
 import * as V from './value.js'
 import { inLine } from './order.js'
 
@@ -813,3 +813,6 @@ export function load(files, root, settingsText) {
   for (const c of settings.constants) if (!c.used) stop(`The settings give a value to ${c.name}, and the spec has no constant with that name.`, c.at)
   return { world, scope, settings }
 }
+
+// one more expression, read with everything a loaded spec has defined
+export const phrase = (scope, text) => compile(readExpression(text), { scope, depth: 0, bound: null })

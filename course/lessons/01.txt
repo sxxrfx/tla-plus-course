@@ -1,0 +1,153 @@
+States and steps
+chapter 1
+can list every state of a small machine and say which one must never happen
+draws A door with a bolt
+breaks The bolt comes out while the door is open
+write Nothing yet. You choose the bad state of a lift
+film l1
+longer orientation why states
+problems ps-l1-elevator ps-l1-button ps-l1-txn ps-l1-deploy
+
+@spec door
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@expect holds 3
+@label Open Open the door
+@label Close Close the door
+@label PushOut Push the bolt out
+@label PullIn Pull the bolt in
+VARIABLES door, bolt
+
+Init == /\ door = "closed"      \* At the start, the door is closed and the bolt is in.
+        /\ bolt = "in"
+
+Open == /\ door = "closed"      \* Open the door: only when it is closed and the bolt is in.
+        /\ bolt = "in"
+        /\ door' = "open"
+        /\ bolt' = bolt
+
+Close == /\ door = "open"       \* Close the door: only when it is open.
+         /\ door' = "closed"
+         /\ bolt' = bolt
+
+PushOut == /\ bolt = "in"       \* Push the bolt out: only when it is in and the door is closed.
+           /\ door = "closed"
+           /\ bolt' = "out"
+           /\ door' = door
+
+PullIn == /\ bolt = "out"       \* Pull the bolt in: only when it is out.
+          /\ bolt' = "in"
+          /\ door' = door
+
+Next == Open \/ Close \/ PushOut \/ PullIn
+
+Safe == ~(door = "open" /\ bolt = "out")   \* Never: the door is open and the bolt is out.
+@end
+
+@spec loose
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@expect breaks invariant 3
+@label Open Open the door
+@label Close Close the door
+@label PushOut Push the bolt out
+@label PullIn Pull the bolt in
+VARIABLES door, bolt
+
+Init == /\ door = "closed"      \* At the start, the door is closed and the bolt is in.
+        /\ bolt = "in"
+
+Open == /\ door = "closed"      \* Open the door: only when it is closed and the bolt is in.
+        /\ bolt = "in"
+        /\ door' = "open"
+        /\ bolt' = bolt
+
+Close == /\ door = "open"       \* Close the door: only when it is open.
+         /\ door' = "closed"
+         /\ bolt' = bolt
+
+PushOut == /\ bolt = "in"       \* Push the bolt out: only when it is in.
+           /\ bolt' = "out"
+           /\ door' = door
+
+PullIn == /\ bolt = "out"       \* Pull the bolt in: only when it is out.
+          /\ bolt' = "in"
+          /\ door' = door
+
+Next == Open \/ Close \/ PushOut \/ PullIn
+
+Safe == ~(door = "open" /\ bolt = "out")   \* Never: the door is open and the bolt is out.
+@end
+
+@spec any
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@expect breaks invariant 1
+VARIABLES door, bolt
+Init == door \in {"closed", "open"} /\ bolt \in {"in", "out"}
+Next == UNCHANGED <<door, bolt>>
+Safe == ~(door = "open" /\ bolt = "out")
+@end
+
+= One picture at a time
+
+This drawing shows a door. The door can be open or closed. It has a bolt, and the bolt can be in or out. That is all we will say about this door. We leave out its colour and its weight, because they don’t help with our question.
+
+Our question is this: can the door get into trouble? Press the buttons and look for it.
+
+@bench door door words swap=loose
+left: With rule 4
+right: Without it
+bad: The door is open and the bolt is out. The door can’t shut now.
+A door with a bolt. You can take rule 4 away and put it back.
+
+Two things about the door can change. We give each one a name, `door` and `bolt`. A name for something that can change is a {variable}. In school, x stands for one number that you have to find. Here, `door` stands for a value that changes as time passes.
+
+The drawing tells you what `door` and `bolt` are right now. Together, those two values are the {state} of the machine.
+
+@def state
+A state gives one value to every variable, at one moment.
+not: `door = "closed"` alone. It says nothing about the bolt, so it breaks the words “every variable”.
+
+= Count the states first
+
+`door` has 2 values and `bolt` has 2 values. That makes 2 × 2 = 4 states. Here they all are.
+
+@all any door
+Every state of the door.
+
+Look at the last one. The door is open and the bolt is out. If you pull the door shut now, the bolt hits the frame. This state must never happen.
+
+The other three are fine, and the buttons take you to each of them. While rule 4 is there, no button takes you to the last one.
+
+= Before and after
+
+@def step
+A step is two states: the one before and the one after.
+not: “The bolt moves.” It doesn’t say where the door was, or where it is after.
+
+Each button is one kind of {step}. “Push the bolt out” goes from closed and in to closed and out. A list of states, where one step leads from each state to the next, is a {run}.
+
+A step can have a rule about when it may happen. This is called a {guard}. The guard of “Push the bolt out” is: only when it is in and the door is closed. When the guard is false, the step can’t happen, and the button turns grey.
+
+Now choose “Without it” under the first drawing, so that rule 4 forgets the door. Open the door, then push the bolt out. In two steps you are in the bad state. You did nothing wrong. The design had no rule against it.
+
+You can also ask for help. Choose “Check every state”. A program inside this page tries every button in every state and shows you the shortest way into trouble.
+
+@ask lamp: A lamp has a switch, which is on or off, and a bulb, which is good or broken. How many states does it have?
+- 2 | You counted the switch or the bulb. A state gives a value to both.
++ 4 | Two values for the switch, times two for the bulb. The lamp only shines in one of the four.
+- 3 | “Shining, dark, broken” feels natural, but a broken bulb can have its switch on or off. Those are two states.
+
+@exercise lift: A lift
+A lift can stand still or move. Its doors can be shut or open. Choose the state that must never happen.
+@draw lift
+@pick
+- {"move": "still", "doors": "shut"} still, doors shut | The lift stands still and nobody can get in yet. That is fine.
+- {"move": "still", "doors": "open"} still, doors open | People can walk in and out. That is what a lift is for.
+- {"move": "moving", "doors": "shut"} moving, doors shut | The lift carries people with its doors shut. That is fine.
++ {"move": "moving", "doors": "open"} moving, doors open | Somebody could fall out. This state must never happen, so “open the doors” needs a guard: only when the lift stands still.
+@end

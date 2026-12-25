@@ -1,0 +1,68 @@
+// Runs everything the lessons claim. Each spec goes through the page's checker and TLC, and both must say what the lesson says.
+// In each exercise the empty start and every wrong answer must be refused, and our own answer accepted.
+//   node test/lessons.mjs [number]
+import fs from 'node:fs'
+import path from 'node:path'
+import { filesOf, readLesson, bare, places } from '../page/text.js'
+import { judge as mark } from '../page/judge.js'
+import { answer, graph, worth } from '../checker/graph.js'
+import { tlc, warm, pool } from './tlc.mjs'
+import { judge, tell } from './judge.mjs'
+
+const dir = path.resolve(import.meta.dirname, '../course/lessons'), only = process.argv[2]
+const lessons = fs.readdirSync(dir).filter(f => f.endsWith('.txt') && (!only || Number(only) === parseInt(f))).sort().map(f => readLesson(fs.readFileSync(path.join(dir, f), 'utf8'), parseInt(f)))
+const faults = [], jobs = []
+const wrong = (l, text) => faults.push(`lesson ${l.id}: ${text}`)
+const limit = { most: 100000 }
+let endless = 0
+
+for (const l of lessons) {
+  for (const s of Object.values(l.specs)) {
+    if (s.text.includes('%%') || s.set.includes('%%') || !s.set.trim()) continue
+    const files = filesOf(l, s.name), r = answer(...files, limit)
+    if (s.expect) {
+      const [verdict, a, b] = s.expect.split(' ')
+      const ok = r.verdict === verdict && (verdict === 'holds' ? !a || r.states === Number(a) : !a || r.kind === a && (!b || r.trace.length === Number(b)))
+      if (!ok) wrong(l, `${s.name} should be “${s.expect}”, and is ${r.verdict} ${r.kind ?? ''} ${r.states} states, ${r.trace.length} long ${r.message ?? ''} ${r.at ?? ''}`)
+    } else wrong(l, `${s.name} doesn’t say what to expect`)
+    jobs.push({ id: `${l.id} ${s.name}`, files, r })
+  }
+  for (const b of l.blocks) {
+    if (b.k === 'calc') for (const x of b.sums) {
+      const files = b.spec ? filesOf(l, b.spec) : [{ Sum: '---- MODULE Sum ----\nEXTENDS Integers\n====' }, 'Sum', ''], w = worth(...files, x.text)
+      if (w.trouble) wrong(l, `${x.text}: ${w.trouble}`)
+      else {
+        const [mods, root, set] = files, text = mods[root].replace(/\n====\s*$/, `\nASSUME (${x.text}) = (${w.value})\n====\n`)
+        jobs.push({ id: `${l.id} ${x.text}`, files: [{ ...mods, [root]: text }, root, set], r: { verdict: 'holds', states: 0, trace: [] }, sum: w.value })
+      }
+    }
+    if ((b.k === 'bench' || b.k === 'all' || b.k === 'runs') && b.code) for (const n of b.code.split(',')) if (n !== 'none' && !places(l.specs[b.spec].text)[n]) wrong(l, `${b.spec} has no ${n} to show`)
+    if (b.k === 'bench' && b.run && b.run !== 'check') {
+      const g = graph(...filesOf(l, b.spec)); let at = g.starts[0]
+      for (const x of b.run.split(';')) { const s = g.steps[at].find(s => s.label === x); if (!s) { wrong(l, `${b.spec} can’t do ${x}`); break } at = s.to }
+    }
+    if (b.k === 'ask' && b.options.filter(o => o.right).length !== 1) wrong(l, `the question “${b.ask}” needs one right answer`)
+    if (b.k !== 'ex') continue
+    if (b.pick) { if (b.pick.filter(o => o.right).length !== 1) wrong(l, `${b.id} needs one right choice`); continue }
+    const say = r => `${r.head} ${r.say ?? ''} ${r.line ?? ''}`
+    const a = mark(l, b, b.answer); if (!a.ok) wrong(l, `our own answer to ${b.id} is refused: ${say(a)}`)
+    if (mark(l, b, b.start).ok) wrong(l, `${b.id} accepts an empty answer`)
+    if (!b.wrong.length) wrong(l, `${b.id} has no wrong answer to test`)
+    for (const w of b.wrong) { const r = mark(l, b, w.text); if (r.ok) wrong(l, `${b.id} accepts a wrong answer: ${w.why}`); else if (process.env.SAY) console.log(`  ${l.id} ${b.id}, ${w.why}: ${say(r)}`) }
+    for (const [why, text] of [['answer', b.answer], ...b.wrong.map(w => [w.why, w.text])]) for (const c of b.cases) {
+      const files = filesOf(l, c.spec, text), r = answer(...files, limit)
+      if (r.verdict === 'unfinished' && why !== 'answer') endless++
+      else jobs.push({ id: `${l.id} ${b.id} ${c.spec} (${why})`, files, r })
+    }
+  }
+}
+warm()
+let same = 0
+await pool(jobs, 5, async j => {
+  const b = await tlc(...j.files, { seconds: 60 }), a = { ...j.r, long: j.r.trace.length, ms: 0 }, v = judge(a, b)
+  if (v === 'same') same++
+  else faults.push(tell({ id: j.id + (j.sum ? ' = ' + j.sum : ''), ours: a, theirs: b }))
+})
+console.log(`${lessons.length} lessons: TLC agrees on ${same} of ${jobs.length} runs, and ${faults.length} things are wrong${endless ? `. ${endless} wrong answers never end, so TLC wasn’t asked` : ''}`)
+faults.forEach(f => console.log(f))
+process.exitCode = faults.length ? 1 : 0

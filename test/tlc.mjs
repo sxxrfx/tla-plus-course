@@ -49,7 +49,8 @@ export function read(log) {
   const trace = messages.filter(m => m.code === 2217).map(m => m.text)
   const last = messages.findLast(m => m.code === 2199)
   const nums = last && /([\d,]+) states generated.*?, ([\d,]+) distinct/.exec(last.text)
-  const base = { made: nums ? num(nums[1]) : null, states: nums ? num(nums[2]) : null, trace, log }
+  const deep = /depth of the complete state graph search is (\d+)/.exec(log)
+  const base = { depth: deep ? Number(deep[1]) : null, made: nums ? num(nums[1]) : null, states: nums ? num(nums[2]) : null, trace, log }
   const said = (verdict, kind, m) => ({ verdict, kind, name: m ? /(?:Invariant|property|Property) (\S+) (?:is|was|line)/.exec(m.text)?.[1] ?? null : null, message: m?.text ?? null, ...base, long: ['invariant', 'start'].includes(kind) && !trace.length && m.code !== 2230 ? 1 : trace.length })
   if (log.endsWith('TOO LATE')) return said('unfinished')
   if (has(2230) && !/^The invariant of .* is equal to FALSE/.test(has(2230).text)) return said('senseless', null, has(2230))

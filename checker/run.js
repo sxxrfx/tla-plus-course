@@ -83,18 +83,21 @@ const yes = ({ code, e }, s, t = null) => {
 
 const known = p => { try { return yes(p, null) } catch (x) { if (x instanceof Broken) return null; throw x } }
 
-export function firstStates(model) {
-  const out = [], s = Array(model.names.length).fill(undefined)
+// found is told each state as soon as it is made, as in TLC: a promise broken by one state comes before trouble in a later one.
+// When found gives something back, the search ends there and gives it back too.
+function eachFirst(model, found) {
+  const s = Array(model.names.length).fill(undefined)
+  let end = null
   trail.length = 0
   const from = i => {
     if (i < model.init.length) return model.init[i].code.go(model.init[i].e, s, STARTING, () => from(i + 1))
     whole(s, model, 'The start gives no value to')
-    out.push(s.slice())
-    return false
+    return !!(end = found(s.slice()) ?? null)
   }
   from(0)
-  return out
+  return end
 }
+export const firstStates = model => { const out = []; eachFirst(model, s => { out.push(s) }); return out }
 
 function whole(s, model, message) {
   const open = model.names.filter((_, i) => s[i] === undefined)
@@ -105,21 +108,22 @@ function whole(s, model, message) {
 function via() {
   const named = trail.find(x => x.name), last = trail.at(-1)
   if (!named) return { name: null, args: [], at: last?.at ?? null }
-  let args = []
-  try { args = named.slots().map(v => v.get ? v.get(named.s, null) : v).filter(v => !v?.env).map(v => V.show(v, 40)) } catch { args = [] }
-  return { name: named.name, args, at: named.at, module: named.module }
+  let values = []
+  try { values = named.slots().map(v => v.get ? v.get(named.s, null) : v).filter(v => !v?.env) } catch { values = [] }
+  return { name: named.name, args: values.map(v => V.show(v, 40)), values, at: named.at, module: named.module }
 }
 
-export function nextStates(model, s) {
-  const out = [], t = Array(model.names.length).fill(undefined), { code, e } = model.next[0]
+function eachNext(model, s, found) {
+  const t = Array(model.names.length).fill(undefined), { code, e } = model.next[0]
+  let end = null
   trail.length = 0
   code.go(e, s, t, () => {
     whole(t, model, 'This step gives no next value to')
-    out.push({ state: t.slice(), via: via() })
-    return false
+    return !!(end = found(t.slice(), via()) ?? null)
   })
-  return out
+  return end
 }
+export const nextStates = (model, s) => { const out = []; eachNext(model, s, (state, via) => { out.push({ state, via }) }); return out }
 
 // A generator, so the page can draw between slices of work. It gives back the finished result.
 export function* explore(model, { most = Infinity, every = 200 } = {}) {
@@ -135,7 +139,7 @@ export function* explore(model, { most = Infinity, every = 200 } = {}) {
   if (watch) watch.states = states
   let made = 0
   const path = i => { const out = []; for (; i >= 0; i = parents[i]) out.unshift({ state: states[i], via: vias[i] }); return out }
-  const result = more => ({ states: states.length, made, depth: depth.length ? depth.at(-1) + 1 : 0, ...more })
+  const result = more => ({ names: model.names, states: states.length, made, depth: depth.length ? depth.at(-1) + 1 : 0, ...more })
   const fail = (kind, p, trace) => result({ verdict: 'breaks', kind, name: p?.name ?? null, at: p?.at ?? null, module: p?.module, trace })
   const inside = s => model.constraints.every(c => yes(c, s))
   const add = (s, k, parent, v) => {
@@ -145,25 +149,27 @@ export function* explore(model, { most = Infinity, every = 200 } = {}) {
   }
   let where = []
   try {
-    for (const s of firstStates(model)) {
+    const early = eachFirst(model, s => {
       made++
       const k = stateKey(s)
-      if (seen.has(k)) continue
+      if (seen.has(k)) return
       where = [{ state: s, via: null }]
       if (inside(s)) add(s, k, -1, null)
       for (const p of model.invariants) if (!yes(p, s)) return fail('invariant', p, where)
       for (const p of model.starts) if (!yes(p, s)) return fail('start', p, where)
-    }
+      where = []
+    })
+    if (early) return early
     const starts = states.map((_, i) => i)
     if (!made) return result({ verdict: 'empty', trace: [] })
     for (let i = 0; i < states.length; i++) {
       if (i % every === every - 1) yield { states: states.length, waiting: states.length - i }
       if (states.length > most) return result({ verdict: 'unfinished', trace: [] })
       where = i
-      const s = states[i], steps = nextStates(model, s), next = []
-      if (!steps.length && model.settings.deadlock) return fail('stuck', null, path(i))
-      for (const { state: t, via: v } of steps) {
-        made++
+      const s = states[i], next = []
+      let steps = 0
+      const end = eachNext(model, s, (t, v) => {
+        made++; steps++
         const k = stateKey(t)
         let j = seen.get(k)
         where = [i, t, v]
@@ -172,8 +178,10 @@ export function* explore(model, { most = Infinity, every = 200 } = {}) {
         if (fresh) for (const p of model.invariants) if (!yes(p, t)) return fail('invariant', p, [...path(i), { state: t, via: v }])
         for (const p of model.steps) if (!yes(p, s, t)) return fail('step', p, [...path(i), { state: t, via: v }])
         if (j !== undefined) next.push(j)
-      }
-      where = i
+        where = i
+      })
+      if (end) return end
+      if (!steps && model.settings.deadlock) return fail('stuck', null, path(i))
       watch?.see(i, next)
     }
     where = null
@@ -219,4 +227,3 @@ export function trouble(x) {
   if (x instanceof RangeError) return { verdict: 'senseless', message: 'A definition here calls itself without end.', at: null, states: 0, trace: [] }
   throw x
 }
-

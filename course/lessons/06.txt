@@ -1,0 +1,186 @@
+The two jugs
+chapter 1
+needs 5
+can write one action for every move, and let a false promise find the answer
+draws Two jugs, a tap and a drain
+breaks A step that forgets the other jug
+write The action that empties the big jug
+film l4
+longer diehard diehard-tlc
+problems ps-l4-hanoi ps-l4-modal ps-l4-migration ps-l4-dosing
+
+@spec jugs
+@set INIT Init
+@set NEXT Next
+@set INVARIANT NotFour
+@expect breaks invariant 7
+@label FillSmall Fill the small jug
+@label FillBig Fill the big jug
+@label EmptySmall Empty the small jug
+@label EmptyBig Empty the big jug
+@label SmallToBig Pour small into big
+@label BigToSmall Pour big into small
+EXTENDS Integers
+VARIABLES small, big
+
+Init == /\ small = 0             \* At the start, the small jug is empty
+        /\ big = 0               \* and the big jug is empty.
+
+FillSmall == /\ small' = 3       \* Fill the small jug. After the step it holds 3
+             /\ big' = big       \* and the big jug holds what it held before.
+FillBig == /\ big' = 5           \* Fill the big jug. After the step it holds 5
+           /\ small' = small     \* and the small jug stays the same.
+EmptySmall == /\ small' = 0      \* Empty the small jug
+              /\ big' = big      \* and leave the big one.
+EmptyBig == /\ big' = 0          \* Empty the big jug
+            /\ small' = small    \* and leave the small one.
+
+SmallToBig ==                    \* Pour the small jug into the big one.
+  IF small + big <= 5            \* If all the water fits,
+  THEN /\ big' = small + big     \* the big jug gets everything
+       /\ small' = 0             \* and the small jug is empty.
+  ELSE /\ big' = 5               \* If not, the big jug is full
+       /\ small' = small - (5 - big)  \* and the small jug keeps what did not fit.
+
+BigToSmall ==                    \* Pour the big jug into the small one.
+  IF small + big <= 3            \* If all the water fits,
+  THEN /\ small' = small + big   \* the small jug gets everything
+       /\ big' = 0               \* and the big jug is empty.
+  ELSE /\ small' = 3             \* If not, the small jug is full
+       /\ big' = big - (3 - small)    \* and the big jug keeps the rest.
+
+Next == \/ FillSmall  \/ FillBig
+        \/ EmptySmall \/ EmptyBig
+        \/ SmallToBig \/ BigToSmall
+
+NotFour == big /= 4              \* The promise: the big jug never holds 4 litres. We hope it is false.
+@end
+
+@spec six
+@set INIT Init
+@set NEXT Next
+@set INVARIANT NotSix
+@expect holds 16
+EXTENDS Integers
+VARIABLES small, big
+Init == small = 0 /\ big = 0
+Next == \/ small' = 3 /\ big' = big
+        \/ big' = 5 /\ small' = small
+        \/ small' = 0 /\ big' = big
+        \/ big' = 0 /\ small' = small
+        \/ IF small + big <= 5 THEN big' = small + big /\ small' = 0 ELSE big' = 5 /\ small' = small - (5 - big)
+        \/ IF small + big <= 3 THEN small' = small + big /\ big' = 0 ELSE small' = 3 /\ big' = big - (3 - small)
+NotSix == big /= 6
+@end
+
+@spec empty
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Fits
+@label FillSmall Fill the small jug
+@label FillBig Fill the big jug
+@label EmptySmall Empty the small jug
+@label EmptyBig Empty the big jug
+@label SmallToBig Pour small into big
+@label BigToSmall Pour big into small
+EXTENDS Integers
+VARIABLES small, big
+
+Init == small = 0 /\ big = 0
+
+FillSmall == small' = 3 /\ big' = big
+FillBig == big' = 5 /\ small' = small
+EmptySmall == small' = 0 /\ big' = big
+
+%%
+
+SmallToBig == IF small + big <= 5
+              THEN big' = small + big /\ small' = 0
+              ELSE big' = 5 /\ small' = small - (5 - big)
+BigToSmall == IF small + big <= 3
+              THEN small' = small + big /\ big' = 0
+              ELSE small' = 3 /\ big' = big - (3 - small)
+
+Next == \/ FillSmall  \/ FillBig
+        \/ EmptySmall \/ EmptyBig
+        \/ SmallToBig \/ BigToSmall
+
+Fits == small \in 0..3 /\ big \in 0..5
+@end
+
+You have a small jug that holds 3 litres and a big jug that holds 5 litres. There is a tap and a drain. The jugs have no marks on them. How do you get exactly 4 litres?
+
+Try it here first. Two squares on the paper are one litre. On a real jug you could not see that.
+
+@bench jugs jugs code=Init,FillSmall,FillBig,EmptySmall,EmptyBig,NotFour
+found: 4 litres in the big jug. You found it.
+good: Not 4 litres yet.
+Two jugs, a tap and a drain. Try to get 4 litres.
+
+= Write down what can change
+
+Two things change: how much water is in the small jug, and how much is in the big one. We call them `small` and `big`. The tap never runs dry, so we leave it out.
+
+There are six moves, and each one is an action. The four easy ones are beside the drawing. Here is a hard one.
+
+@read jugs SmallToBig
+
+Take the last line. Say `small` is 3 and `big` is 4. The big jug has room for 5 − 4 = 1 litre. So the small jug keeps 3 − 1 = 2.
+
+= Say what stays the same
+
+The second line of each easy action looks useless. It says that the other jug keeps what it had. You know from {lesson 5} why it is there.
+
+@two
+-FillSmall == small' = 3
+:The checker stops. After this step, `big` has no value. The line never says what happens to the big jug.
++FillSmall == /\ small' = 3
++             /\ big' = big
+:Both jugs have a value after the step, so the checker can go on.
+
+= Ask for the opposite
+
+A {checker} is a program that visits every state. It is good at one thing: finding a state that breaks your {promise}. So we make a promise that we hope is false.
+
+@code
+NotFour == big /= 4
+:The big jug never holds 4 litres.
+
+The checker tries every move from every state. When it finds 4 litres in the big jug, it stops and shows how it got there. That list of steps is our answer.
+
+@bench jugs jugs run=check code=none
+found: 4 litres in the big jug.
+A shortest run that breaks NotFour. It has six steps.
+
+There are 4 × 6 = 24 pairs of whole numbers that fit in these jugs. Only 16 of them can happen. For example, you can’t have 1 litre in the small jug and 1 in the big one.
+
+@ask six: You promise `big /= 6`. The checker says that the promise is never broken. What do you know?
+- It has not looked long enough | It has looked in all 16 states, and every move leads back to one of them. There is nowhere else to look.
++ No run ever puts 6 litres in the big jug | The checker visited every state you can reach, and none of them has 6.
+- It takes more than six steps | The number of steps doesn’t matter. The checker goes on until there is no new state.
+
+@exercise empty: Empty the big jug
+Write the action that pours the big jug down the drain.
+@draw jugs
+@given
+FillBig == /\ big' = 5
+           /\ small' = small
+@start
+EmptyBig == 
+@answer
+EmptyBig == /\ big' = 0
+            /\ small' = small
+@hint What does the big jug hold after the step? Use the small mark.
+@hint You need two lines. One is about the big jug and one is about the small jug.
+@hint The second line says that the small jug keeps what it had. Look at the action above.
+@in empty holds
+@same
+@wrong Empties both
+EmptyBig == /\ big' = 0
+            /\ small' = 0
+@wrong Forgets the small jug
+EmptyBig == big' = 0
+@wrong Asks if the jug is empty
+EmptyBig == /\ big = 0
+            /\ small' = small
+@end

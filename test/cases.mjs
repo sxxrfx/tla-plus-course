@@ -1,0 +1,41 @@
+// Small specs that once went wrong, or could. The page's checker must give the answer written here.
+//   node test/cases.mjs         takes a moment, needs nothing else
+//   node test/cases.mjs --tlc   asks the real TLC as well
+import { check } from '../checker/run.js'
+import { judge, tell } from './judge.mjs'
+
+const free = 'CHECK_DEADLOCK FALSE\n', plain = 'INIT Init\nNEXT Next\n'
+// name, verdict, kind, states, length of the failing run, settings, spec
+const CASES = [
+  ['holds', 'holds', null, 3, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = (x + 1) % 3\nInv == x < 3`],
+  ['breaks', 'breaks', 'invariant', 3, 3, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = (x + 1) % 3\nInv == x < 2`],
+  ['broken at the start', 'breaks', 'invariant', 1, 1, plain + 'INVARIANT Inv\n', `Init == x = 5\nNext == x' = x\nInv == x < 5`],
+  ['stuck', 'breaks', 'stuck', 3, 3, plain, `Init == x = 0\nNext == x < 2 /\\ x' = x + 1`],
+  ['no first state', 'empty', null, 0, 0, plain, `Init == x = 0 /\\ x = 1\nNext == x' = x`],
+  ['a promise broken before a senseless step', 'breaks', 'invariant', 2, 2, plain + 'INVARIANT Inv\n' + free, `Init == x = 0\nNext == \\E i \\in {x, x + 1} : x' = IF i = 0 THEN 5 ELSE CHOOSE q \\in {} : TRUE\nInv == x # 5`],
+  ['a senseless step before a broken promise', 'senseless', null, 1, 1, plain + 'INVARIANT Inv\n' + free, `Init == x = 0\nNext == \\E i \\in {x, x + 1} : x' = IF i = 1 THEN 5 ELSE CHOOSE q \\in {} : TRUE\nInv == x # 5`],
+  ['a promise broken before a senseless start', 'breaks', 'invariant', 1, 1, plain + 'INVARIANT Inv\n', `Init == x = 5 \\/ x = CHOOSE q \\in {} : TRUE\nNext == x' = x\nInv == x # 5`],
+  ['a forgotten next value', 'senseless', null, 1, 1, plain, `Init == x = 0\nNext == x = 0`],
+  ['text against a number', 'senseless', null, 1, 1, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == x = "0"`],
+  ['never arrives', 'breaks', 'run', 3, 1, 'SPECIFICATION Spec\nPROPERTY Live\n', `Init == x = 0\nNext == x' = (x + 1) % 3\nSpec == Init /\\ [][Next]_x\nLive == <>(x = 2)`],
+  ['arrives with fairness', 'holds', null, 3, 0, 'SPECIFICATION Spec\nPROPERTY Live\n', `Init == x = 0\nNext == x' = (x + 1) % 3\nSpec == Init /\\ [][Next]_x /\\ WF_x(Next)\nLive == <>(x = 2)`],
+  ['a step that is not allowed', 'breaks', 'step', 2, 3, 'SPECIFICATION Spec\nPROPERTY Up\n', `Init == x = 0\nNext == x' = (x + 1) % 2\nSpec == Init /\\ [][Next]_x\nUp == [][x' > x]_x`],
+  ['a limit keeps the outside states out', 'holds', null, 4, 0, plain + 'CONSTRAINT Small\n', `Init == x = 0\nNext == x' = x + 1\nSmall == x < 4`],
+  ['a promise broken just outside the limit', 'breaks', 'invariant', 4, 5, plain + 'CONSTRAINT Small\nINVARIANT Inv\n', `Init == x = 0\nNext == x' = x + 1\nSmall == x < 4\nInv == x < 4`],
+  ['symmetry is refused', 'unreadable', null, 0, 0, plain + 'SYMMETRY Perms\n', `Init == x = 0\nNext == x' = x\nPerms == {}`],
+  ['a set with no end is refused', 'unreadable', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == \\A n : n = n`],
+]
+const real = process.argv[2] === '--tlc' ? await import('./tlc.mjs') : null
+real?.warm()
+let bad = 0, same = 0
+for (const [name, verdict, kind, states, long, settings, body] of CASES) {
+  const files = { G: `---- MODULE G ----\nEXTENDS Integers\nVARIABLE x\n${body}\n====\n` }, r = check(files, 'G', settings)
+  const got = [r.verdict, r.kind ?? null, r.states, r.trace.length], want = [verdict, kind, states, long]
+  if (String(got) !== String(want)) { bad++; console.log(`WRONG  ${name}: expected ${want}, got ${got} ${r.message ?? ''}`) }
+  if (real) {
+    const b = await real.tlc(files, 'G', settings), v = judge({ ...r, long: r.trace.length }, b)
+    if (v === 'DIFFERENT') { bad++; console.log(v + tell({ id: name, ours: { ...r, long: r.trace.length, ms: 0 }, theirs: b })) } else same++
+  }
+}
+console.log(`${CASES.length} cases, ${bad} wrong${real ? `, TLC agrees on ${same}` : ''}`)
+process.exitCode = bad ? 1 : 0
