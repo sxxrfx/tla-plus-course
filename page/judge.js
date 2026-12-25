@@ -35,7 +35,7 @@ function ownLine(lesson, spec, r) {
 /** { ok, head, say, line, run: { spec, trace, loop, kind } } */
 export function judge(lesson, x, text) {
   if (x.pick) { const o = x.pick[text]; return { ok: !!o?.right, head: o?.right ? 'Yes, that one' : 'No', say: o?.why } }
-  if (!text.trim() || text.replace(/\s/g, '') === x.start.replace(/\s/g, '')) return { ok: false, head: 'Nothing is written yet', say: 'Write your answer after the two equals signs.' }
+  if (!text.trim() || text.replace(/\s/g, '') === x.start.replace(/\s/g, '')) return { ok: false, head: 'Nothing is written yet', say: x.start.includes('==') ? 'Write your answer after the two equals signs.' : 'Write the missing lines.' }
   let states = 0
   for (const c of x.cases) {
     const files = filesOf(lesson, c.spec, text), r = answer(...files, limits(x)), rows = text.split('\n').length
@@ -50,7 +50,7 @@ export function judge(lesson, x, text) {
   }
   if (x.same) {
     const d = difference(lesson, x, text)
-    if (d) return { ok: false, head: d.head, say: x.same.say ?? '', run: d.run }
+    if (d) return { ok: false, head: d.head, say: x.same.say ?? 'Follow the run below to its last state.', run: d.run }
   }
   return { ok: true, head: 'It works', say: states > 1 ? `${plural(states, 'state')}, and everything holds in each one.` : '' }
 }
@@ -67,7 +67,7 @@ function difference(lesson, x, text) {
     if (j === undefined) return { head: 'Your machine can’t start here', run: { spec, trace: path(i) } }
     const right = known(i), mine = new Map(theirs.steps[j].map(t => [name(theirs.states[t.to]), t]))
     for (const [k, t] of mine) if (!right.has(k)) return { head: `${t.label} does something it should not`, run: { spec, trace: [...path(i), { ...theirs.states[t.to], step: t.label }] } }
-    for (const [k, t] of right) if (!mine.has(k)) return { head: `${t.label} should be possible here, and it isn’t`, run: { spec, trace: path(i) } }
+    for (const [k, t] of right) if (!mine.has(k)) return { head: theirs.steps[j].some(s => s.label === t.label) ? `${t.label} should give another result here` : `${t.label} should be possible here, and it isn’t`, run: { spec, trace: path(i) } }
     for (const t of ours.steps[i]) if (!from.has(t.to)) from.set(t.to, { i, step: t.label })
   }
   return null

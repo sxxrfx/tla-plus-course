@@ -22,13 +22,13 @@ const course = path.dirname(dir), text = f => fs.readFileSync(path.join(course, 
 const words = new Set(readWords(text('words.txt')).map(w => w.word)), films = readFilms(text('films.txt')), many = fs.readdirSync(dir).length
 
 for (const l of lessons) {
-  const all = JSON.stringify(l.blocks)
+  const all = JSON.stringify(l.blocks, (k, v) => ['code', 'given', 'start', 'answer', 'wrong'].includes(k) ? undefined : typeof v === 'string' ? v.replace(/`[^`]*`/g, '') : v)
   for (const [, w] of all.matchAll(/\{(?!line |lesson )([a-z][^}|"\\]*)(?:\|[^}]*)?\}/g)) if (!words.has(w)) wrong(l, `there is no word “${w}” in words.txt`)
   for (const [, n] of all.matchAll(/\{lesson (\d+)\}/g)) if (n > 36) wrong(l, `there is no lesson ${n}`)
   for (const f of l.film ?? []) if (!films[f]) wrong(l, `there is no film ${f}`)
   for (const n of l.needs) if (n >= l.id) wrong(l, `it needs lesson ${n}, which comes later`)
   for (const id of l.longer) if (!fs.existsSync(path.join(course, 'words', id + '.html'))) wrong(l, `there is no longer text ${id}`)
-  for (const b of l.blocks) if (b.draw && !DRAWINGS[b.draw]) wrong(l, `there is no drawing ${b.draw}`)
+  for (const b of l.blocks) if (b.draw && b.draw !== 'none' && !DRAWINGS[b.draw]) wrong(l, `there is no drawing ${b.draw}`)
   for (const s of l.blocks.flatMap(b => b.specs ?? (b.spec ? [b.spec, b.swap ?? b.spec] : []))) if (!l.specs[s]) wrong(l, `there is no spec ${s}`)
   for (const s of Object.values(l.specs)) {
     if (s.text.includes('%%') || s.set.includes('%%') || !s.set.trim()) continue

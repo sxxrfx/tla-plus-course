@@ -1,0 +1,181 @@
+The last ticket
+chapter 3
+needs 9 11
+can decide where one step ends, and find the order of steps that breaks a design
+draws Two buyers and one seat
+breaks Two buyers trust an old look
+write The action that gives a ticket back
+longer inventory
+problems ps-l1-deploy ps-b1-refund ps-b1-seat
+
+@spec split
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 5
+@label Look $1 looks
+@label Take $1 takes
+EXTENDS Integers, FiniteSets
+VARIABLES tickets, owners, saw
+
+Init == /\ tickets = 1                 \* At the start, one ticket is left,
+        /\ owners = {}                 \* nobody owns it,
+        /\ saw = {}                    \* and nobody has looked.
+
+Look(b) == /\ tickets > 0              \* A person b can look only while a ticket is left.
+           /\ b \notin saw \cup owners
+           /\ saw' = saw \cup {b}      \* Now b has seen a ticket,
+           /\ UNCHANGED <<tickets, owners>>  \* and nothing else changes.
+
+Take(b) == /\ b \in saw                \* A person b can take only after looking. This line trusts the old look.
+           /\ tickets' = tickets - 1   \* There is one ticket less,
+           /\ owners' = owners \cup {b}  \* b owns a ticket,
+           /\ saw' = saw \ {b}         \* and the note goes in the bin.
+
+Next == \E b \in {"Ada", "Ben"} : Look(b) \/ Take(b)
+
+Promise == Cardinality(owners) <= 1    \* The promise: at most one person owns the seat.
+@end
+
+@spec one
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@expect holds 3
+@label Buy $1 buys
+EXTENDS Integers, FiniteSets
+VARIABLES tickets, owners
+
+Init == /\ tickets = 1
+        /\ owners = {}
+
+Buy(b) == /\ tickets > 0               \* A person b can buy only while a ticket is left.
+          /\ tickets' = tickets - 1    \* In the same step, there is one ticket less,
+          /\ owners' = owners \cup {b} \* and b owns it.
+
+Next == \E b \in {"Ada", "Ben"} : Buy(b)
+
+Promise == Cardinality(owners) <= 1    \* At most one person owns the seat.
+@end
+
+@spec again
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@expect holds 8
+EXTENDS Integers, FiniteSets
+VARIABLES tickets, owners, saw
+Init == tickets = 1 /\ owners = {} /\ saw = {}
+Look(b) == tickets > 0 /\ b \notin saw \cup owners /\ saw' = saw \cup {b} /\ UNCHANGED <<tickets, owners>>
+Take(b) == b \in saw /\ tickets > 0 /\ tickets' = tickets - 1 /\ owners' = owners \cup {b} /\ saw' = saw \ {b}
+Next == \E b \in {"Ada", "Ben"} : Look(b) \/ Take(b)
+Promise == Cardinality(owners) <= 1
+@end
+
+@spec back
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@label Buy $1 buys
+@label GiveBack $1 gives it back
+EXTENDS Integers, FiniteSets
+VARIABLES tickets, owners
+
+Init == tickets = 1 /\ owners = {}
+
+Buy(b) == /\ tickets > 0
+          /\ tickets' = tickets - 1
+          /\ owners' = owners \cup {b}
+
+%%
+
+Next == \E b \in {"Ada", "Ben"} : Buy(b) \/ GiveBack(b)
+
+Promise == tickets + Cardinality(owners) = 1
+@end
+
+One seat is left for the film tonight, seat 12A. Ada and Ben both want it. First each of them looks at the shop. Then each of them takes the ticket.
+
+Can the shop sell the seat twice? You choose who moves. Try to break it.
+
+@bench split tickets
+bad: Ada and Ben both own seat 12A.
+Two buyers and one seat. You choose who moves.
+
+= The gap
+
+Looking is one step and taking is another. There is a gap between them, and anyone may move in the gap. Ada’s note says “1 left”. That was true when Ada looked. It may not be true now.
+
+Read {line 14}. It asks one thing: has this person looked? It never asks how many tickets are left now. It trusts an old note.
+
+@def interleaving
+One order in which the steps of several people can happen, mixed together.
+not: “Ada and Ben take it at the same moment.” In a spec one of them always goes first.
+
+= Count the orders
+
+Ada has 2 steps and Ben has 2 steps. Choose which 2 of the 4 places belong to Ada: (4 × 3) ÷ 2 = 6. So there are six orders. In two of them the first person has the ticket before the other one looks. Then the shop says 0, and the other one goes home.
+
+@runs split tickets
+bad: sold twice
+good: sold once
+Every order that can happen. Choose one to play it.
+
+Four of the six sell the seat twice. A test that lets Ada finish before Ben begins never sees the problem. A {checker} tries every order.
+
+= One spec fails, one works
+
+@pair split one tickets code=Look,Take,Buy,Promise
+left: Fails: two steps
+right: Works: one step
+bad: Ada and Ben both own seat 12A.
+The promise is the same on both sides. Only the size of the step is different.
+
+On the right, `Buy` looks and takes in one step. There is no gap, so Ben can’t move in the middle.
+
+@def atomic step
+A step is atomic when nothing can happen in the middle of it.
+not: `Look`, then `Take`. Ben can move in between, and a moment later Ben’s note is wrong.
+
+This tells you what the real shop needs. Its database must check the number and lower it in one go. If it can’t, you have built the spec on the left.
+
+@ask again: Someone adds the line `tickets > 0` to `Take` in the failing spec. What happens now?
+- The seat can still be sold twice | When Ben takes, `tickets` is already 0. The new line stops Ben.
++ The seat is sold once | `Take` now looks and takes in one step. The first look no longer decides anything.
+- Nobody can buy the ticket | The first person to take still finds 1 ticket, so that step can happen.
+
+@exercise back: Give a ticket back
+Ada can’t come after all. Write the action that lets a person b give a ticket back. The shop makes this promise: the tickets on the hook and the people who own one always add up to 1.
+@draw tickets
+@given
+Buy(b) == /\ tickets > 0
+          /\ tickets' = tickets - 1
+          /\ owners' = owners \cup {b}
+@start
+GiveBack(b) == 
+@answer
+GiveBack(b) == /\ b \in owners
+               /\ tickets' = tickets + 1
+               /\ owners' = owners \ {b}
+@hint It is Buy, backwards. What did each line of Buy change?
+@hint Taking a person out of a set is written `owners \ {b}`.
+@hint Who may give a ticket back? Only a person who has one. That is your guard.
+@in back holds: The tickets and the owners don’t add up to 1 any more. Who may give a ticket back?
+@same
+@wrong Has no guard
+GiveBack(b) == /\ tickets' = tickets + 1
+               /\ owners' = owners \ {b}
+@wrong Keeps the seat as well
+GiveBack(b) == /\ b \in owners
+               /\ tickets' = tickets + 1
+               /\ owners' = owners
+@wrong Forgets the hook
+GiveBack(b) == /\ b \in owners
+               /\ owners' = owners \ {b}
+@wrong Leaves both for good
+GiveBack(b) == /\ b \in owners
+               /\ UNCHANGED <<tickets, owners>>
+@end

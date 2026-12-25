@@ -1,0 +1,220 @@
+A box for every name
+chapter 3
+needs 3
+can give every person their own value and change one at a time
+draws A wall of post boxes
+breaks Changing one box empties the others
+write A step that fills one box
+longer sets
+problems ps-l5-failover ps-l5-cron
+
+@spec boxes
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Fits
+@expect holds 27
+@label Post A letter for $1
+@label Empty $1 empties the box
+EXTENDS Integers
+VARIABLE box
+
+People == {"Ada", "Ben", "Cem"}
+
+Init == box = [p \in People |-> 0]             \* Every box is empty.
+
+Post(p) == /\ box[p] < 2                       \* If there is room in p's box,
+           /\ box' = [box EXCEPT ![p] = box[p] + 1]  \* p's box gets one letter more. The others stay.
+Empty(p) == /\ box[p] > 0                      \* If p has post,
+            /\ box' = [box EXCEPT ![p] = 0]    \* p's box is empty now. The others stay.
+
+Next == \E p \in People : Post(p) \/ Empty(p)
+
+Fits == \A p \in People : box[p] <= 2          \* The promise: no box holds more than 2 letters.
+@end
+
+@spec loses
+@set INIT Init
+@set NEXT Next
+@set PROPERTY OthersStay
+@expect breaks step 3
+@label Post A letter for $1
+EXTENDS Integers
+VARIABLE box
+
+People == {"Ada", "Ben", "Cem"}
+Init == box = [p \in People |-> 0]
+
+Post(p) == /\ box[p] < 2
+           /\ box' = [q \in People |->
+                IF q = p THEN box[q] + 1 ELSE 0]
+
+Next == \E p \in People : Post(p)
+OthersStay == [][\A p \in People : box'[p] >= box[p]]_box
+@end
+
+@spec keeps
+@set INIT Init
+@set NEXT Next
+@set PROPERTY OthersStay
+@set CHECK_DEADLOCK FALSE
+@expect holds 27
+@label Post A letter for $1
+EXTENDS Integers
+VARIABLE box
+
+People == {"Ada", "Ben", "Cem"}
+Init == box = [p \in People |-> 0]
+
+Post(p) == /\ box[p] < 2
+           /\ box' = [q \in People |->
+                IF q = p THEN box[q] + 1 ELSE box[q]]
+
+Next == \E p \in People : Post(p)
+OthersStay == [][\A p \in People : box'[p] >= box[p]]_box
+@end
+
+@spec sums
+EXTENDS Integers
+Box == [p \in {"Ada", "Ben"} |-> IF p = "Ada" THEN 3 ELSE 1]
+@end
+
+@spec yours
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Fits
+@label Post A letter for $1
+@label Empty $1 empties the box
+EXTENDS Integers
+VARIABLE box
+
+People == {"Ada", "Ben", "Cem"}
+Init == box = [p \in People |-> 0]
+
+%%
+
+Empty(p) == box[p] > 0 /\ box' = [box EXCEPT ![p] = 0]
+
+Next == \E p \in People : Post(p) \/ Empty(p)
+Fits == \A p \in People : box[p] \in 0..2
+@end
+
+@spec holiday
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Fits
+@label Post A letter for $1
+@label Forward Everything of $1 goes to $2
+EXTENDS Integers
+VARIABLE box
+
+People == {"Ada", "Ben", "Cem"}
+Init == box = [p \in People |-> 0]
+
+Post(p) == box["Ada"] + box["Ben"] + box["Cem"] < 2 /\ box' = [box EXCEPT ![p] = box[p] + 1]
+
+%%
+
+Next == (\E p \in People : Post(p)) \/ (\E p, q \in People : p /= q /\ Forward(p, q))
+Fits == box["Ada"] + box["Ben"] + box["Cem"] <= 2
+@end
+
+Three people live in this house, and each has a post box. We could use three variables, one for each box. With thirty people that would be thirty variables. It is better to have one variable that holds the whole wall.
+
+@bench boxes boxes
+A wall of post boxes. `box` is one variable, and it holds three numbers.
+
+= One value for every name
+
+`box` is a {function}. In TLA+ that word means what it means in school maths: for each thing you put in, one value comes out. You put in a name and get a number.
+
+@code
+box = [p \in People |-> 0]
+:For every p in People, the value is 0.
+
+Read `|->` as “gets the value”. To look into one box, write its name between square brackets: `box["Ada"]`.
+
+@def function
+One value for every thing in a set, like a wall of boxes with one name on each.
+not: A small program that you call. Nothing runs here. The wall is simply there, with all its values at once.
+
+@calc sums
+Box["Ada"] | Box gives 3 for Ada and 1 for Ben.
+Box["Ada"] + Box["Ben"] | Two values, added.
+DOMAIN Box | All the names it has a value for.
+[n \in 1..4 |-> n * n] | For the names 1, 2, 3, … TLA+ writes a function as a list.
+[n \in 1..4 |-> n * n][3] | The value for 3.
+
+= Change one box
+
+Now a letter comes for Ada. It is tempting to write `box["Ada"]' = 1`. But that says nothing about Ben’s box, and you know from {lesson 5} what happens then. The variable is `box`, the whole wall. After the step the whole wall must have a value.
+
+@pair loses keeps boxes code=Post
+left: Fails: the others get 0
+right: Works: the others keep theirs
+bad: Two people had post. Now one of them has lost it.
+Both walls are described completely. Only one of them is the wall you want.
+
+That happens so often that there is a short way to write it.
+
+@code
+box' = [box EXCEPT !["Ada"] = box["Ada"] + 1]
+:The new wall is the old wall, except that Ada’s box has one letter more.
+
+The exclamation mark stands for “the new wall”. It looks odd, and everybody copies it from another spec at first.
+
+@ask except: `box` is 1 for Ada and 2 for Ben. What is `[box EXCEPT !["Ben"] = 0]`?
+- 0 for both | Only the place you name is changed.
++ 1 for Ada and 0 for Ben | It is the old wall with one other value.
+- Nothing, it only changes Ben’s box | It doesn’t change anything by itself. It is a whole new wall, and `box' =` says that this is the wall after the step.
+
+@exercise post: A letter arrives
+Write `Post(p)`: a letter comes for p, if p’s box has fewer than 2 letters. All other boxes stay as they are.
+@draw boxes
+@given
+Empty(p) == /\ box[p] > 0
+            /\ box' = [box EXCEPT ![p] = 0]
+@start
+Post(p) == 
+@answer
+Post(p) == /\ box[p] < 2
+           /\ box' = [box EXCEPT ![p] = box[p] + 1]
+@hint First the guard. How many letters does p have? That is box[p].
+@hint The second line starts with box' = [box EXCEPT ![p] =
+@hint The new value of p's box is the old value plus 1.
+@in yours holds
+@same
+@wrong Empties the other boxes
+Post(p) == /\ box[p] < 2
+           /\ box' = [q \in People |-> IF q = p THEN box[q] + 1 ELSE 0]
+@wrong Fills every box
+Post(p) == /\ box[p] < 2
+           /\ box' = [q \in People |-> box[q] + 1]
+@wrong Forgets that the box is small
+Post(p) == box' = [box EXCEPT ![p] = box[p] + 1]
+@wrong Puts the number in place of the wall
+Post(p) == /\ box[p] < 2
+           /\ box' = box[p] + 1
+@end
+
+@exercise forward: On holiday
+Somebody goes on holiday. Write `Forward(p, q)`: all letters in p’s box move to q’s box, and p’s box is empty afterwards. It can happen only when p has post. You can change two places at once: `[box EXCEPT ![p] = …, ![q] = …]`.
+@draw boxes
+@start
+Forward(p, q) == 
+@answer
+Forward(p, q) == /\ box[p] > 0
+                 /\ box' = [box EXCEPT ![p] = 0, ![q] = box[q] + box[p]]
+@hint p's box becomes 0.
+@hint q gets what q had, plus what p had. A name without the small mark is always the old value.
+@in holiday holds
+@same
+@wrong Copies the letters
+Forward(p, q) == /\ box[p] > 0
+                 /\ box' = [box EXCEPT ![q] = box[q] + box[p]]
+@wrong Throws away what q had
+Forward(p, q) == /\ box[p] > 0
+                 /\ box' = [box EXCEPT ![p] = 0, ![q] = box[p]]
+@wrong Loses the letters
+Forward(p, q) == /\ box[p] > 0
+                 /\ box' = [box EXCEPT ![p] = 0]
+@end

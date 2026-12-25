@@ -1,5 +1,5 @@
 // One drawing for each machine. draw(state, step, bad, more) gives the things on the paper; see draw.js.
-import { box, card, dot, letter, line, person, ring, say, shape, water } from './draw.js'
+import { box, card, dot, line, person, ring, say, shape, water } from './draw.js'
 
 const floor = line('floor', 'M0 260H460')
 const PEOPLE = ['Ada', 'Ben', 'Cem']
@@ -63,5 +63,54 @@ export const DRAWINGS = {
       [['FillSmall', 'M150 30V256'], ['FillBig', 'M290 30V256'], ['EmptySmall', 'M150 262V300'], ['EmptyBig', 'M290 262V300'], ['SmallToBig', 'M190 134C220 20 270 20 290 70V256'], ['BigToSmall', 'M250 56C230 20 170 20 150 80V256']].map(([k, d]) => line(k, d, 'stream' + (step === k ? ' flow' : ''))),
       [['small', small, 110, 3], ['big', big, 250, 5]].map(([k, n, x, full]) => { const h = full * 40, top = 260 - h; return [box('g' + k, x, top, 80, h, 'glass'), water('w' + k, x + 2, 260, 76, h, (n ?? 0) / full), line('o' + k, `M${x - 6} ${top - 8}L${x} ${top}V260H${x + 80}V${top}L${x + 86} ${top - 8}`), say('v' + k, x + 40, 252 - (n ?? 0) * 40, n ?? '?', 'val on'), say('t' + k, x + 40, 284, k, 'name')] }),
       line('goal', 'M340 100H400', 'goal'), say('four', 404, 104, 4, '', 'start'), ring('ring', 290, 98, 58, 26, bad || found)],
+  },
+  shaft: {
+    name: 'A lift shaft with three floors',
+    draw: ({ at, doors, lit }, step, bad, { small }) => {
+      const y = 184 - at * 42, open = doors === 'open'
+      return [box('shaft', 170, 14, 120, 256, 'deep'), [0, 1, 2].map(f => [box('slab' + f, 60, 270 - f * 84, 110, 8, 'metal'), say('f' + f, 72, 262 - f * 84, ['ground floor', 'floor 1', 'floor 2'][f], '', 'start'), Array.isArray(lit) && dot('b' + f, 152, 240 - f * 84, 7, lit.includes(f) ? 'lit' : 'solid')]), line('rope', 'M230 14V20', 'thin'),
+        box('cab', 180, y, 100, 80), shape('one', 'M-14 0V-26a14 14 0 0 1 28 0V0zM-9 -50a9 9 0 1 0 18 0a9 9 0 1 0-18 0', 230, y + 80, 'solid', open), box('l', 180, y, open ? 10 : 49, 80, 'metal'), box('r', open ? 270 : 231, y, open ? 10 : 49, 80, 'metal'),
+        ring('ring', 230, y + 40, 72, 54, bad), !small && [say('n1', 320, 40, 'at', '', 'start'), say('v1', 320, 58, at, 'val', 'start'), doors && [say('n2', 320, 90, 'doors', '', 'start'), say('v2', 320, 108, doors, 'val', 'start')]]]
+    },
+  },
+  rooms: {
+    name: 'A house with six rooms',
+    draw: ({ seen, todo }) => [[1, 2, 3, 4, 5, 6].map(r => { const x = 60 + (r - 1) % 3 * 115, y = r < 4 ? 30 : 145; return [box('r' + r, x, y, 110, 110, seen.includes(r) ? 'lit' : 'deep'), say('n' + r, x + 55, y + 60, r, seen.includes(r) ? 'val on' : 'val'), dot('t' + r, x + 92, y + 18, 7, 'metal', todo.includes(r))] }),
+      [[168, 75, 9, 20], [105, 138, 20, 9], [220, 138, 20, 9], [168, 190, 9, 20], [335, 138, 20, 9], [55, 75, 9, 20]].map(([x, y, w, h], i) => box('d' + i, x, y, w, h, 'gap')), say('in', 48, 90, 'in', '', 'end')],
+  },
+  garage: {
+    name: 'A car park with a sign',
+    draw: ({ free, inside }, step, bad) => [line('ground', 'M20 262H440'), box('sign', 24, 40, 96, 92, 'solid'), line('post', 'M72 132V262'), say('s1', 72, 62, 'free', ''), say('s2', 72, 108, free, 'val huge'),
+      [0, 1, 2].map(i => box('p' + i, 160 + i * 92, 40, 84, 116, 'deep')), [0, 1, 2, 3].map(i => shape('car' + i, 'M-30 12V0l10-4 8-14h26l10 14 8 4v12zM-20 12a7 7 0 1 0 14 0M8 12a7 7 0 1 0 14 0', i < inside ? i < 3 ? 202 + i * 92 : 300 : -60, i < 3 ? 120 : 230, i > 2 ? 'solid bad' : 'metal', i < inside)),
+      say('n', 300, 174, `inside = ${inside}`), ring('ring', free + inside > 3 && inside < 4 ? 72 : 300, free + inside > 3 && inside < 4 ? 86 : 226, 58, 44, bad)],
+  },
+  corridor: {
+    name: 'A narrow corridor between two rooms',
+    draw: ({ ada, ben }, step, bad) => {
+      const at = (p, first) => p === 0 ? first ? 26 : 70 : p === 6 ? first ? 390 : 434 : 78 + p * 51
+      return [box('roomA', 2, 60, 98, 200, 'deep'), box('roomB', 360, 60, 98, 200, 'deep'), [1, 2, 3, 4, 5].map(i => [box('t' + i, 103 + (i - 1) * 51, 214, 49, 46, 'solid'), say('n' + i, 128 + (i - 1) * 51, 252, i, '')]), say('a', 51, 52, 'Ada’s room', ''), say('b', 409, 52, 'Ben’s room', ''),
+        person('ada', at(ada, true), 214, 'Ada'), person('ben', at(ben, false), 214, 'Ben', 'b'), ring('ring', (at(ada, true) + at(ben, false)) / 2, 170, 62, 60, bad)]
+    },
+  },
+  lockers: {
+    name: 'Three people and two lockers', wants: ['Everyone', 'Shared'],
+    draw: ({ keys, Everyone, Shared }) => [PEOPLE.map((p, i) => person(p, 90 + i * 140, 210, p)), [1, 2].map(l => { const x = 80 + (l - 1) * 180; return [box('l' + l, x, 14, 110, 60, 'metal'), say('n' + l, x + 55, 50, l, 'val on')] }),
+      PEOPLE.flatMap((p, i) => [1, 2].map(l => { const on = keys.some(k => k[0] === p && k[1] === l); return shape('k' + p + l, `M${90 + i * 140} 130L${135 + (l - 1) * 180} 76`, 0, 0, 'key', on) })),
+      typeof Everyone === 'boolean' && [say('e', 24, 262, `Everyone  ${Everyone ? 'TRUE' : 'FALSE'}`, 'val', 'start'), say('s', 24, 284, `Shared    ${Shared ? 'TRUE' : 'FALSE'}`, 'val', 'start')]],
+  },
+  bus: {
+    name: 'A bus at a stop',
+    draw: ({ bus, gone }, step, bad) => [floor, box('body', gone ? 190 : 130, 60, 260, 170, 'solid'), dot('w1', gone ? 250 : 190, 236, 22, 'metal'), dot('w2', gone ? 390 : 330, 236, 22, 'metal'), line('stop', 'M20 40V260', 'pipe'), say('sign', 34, 48, 'stop', '', 'start'),
+      PEOPLE.map((p, i) => { const on = bus.includes(p); return card(p, on ? (gone ? 240 : 180) + i * 78 : 72, on ? 130 : 110 + i * 48, p, on ? 'on' : gone ? 'bad' : '') }), ring('ring', 72, 160, 56, 78, bad)],
+  },
+  boxes: {
+    name: 'Three post boxes',
+    draw: ({ box: b }, step, bad) => [PEOPLE.map((p, i) => { const x = 40 + i * 135; return [box('b' + p, x, 50, 110, 150), shape('s' + p, 'M20 26H90', x, 50, 'line'), say('t' + p, x + 55, 226, p, 'name'), say('n' + p, x + 55, 106, b[p] ?? '?', 'val'), [0, 1].map(k => ['e' + p + k, 'path', { d: 'M-34 -14H34V14H-34zM-34 -14L0 5L34 -14', class: 'solid' }, null, x + 55, 180 - k * 34, b[p] > k])] }), line('wall', 'M20 206H440', 'line'), ring('ring', 230, 130, 200, 90, bad)],
+  },
+  tickets: {
+    name: 'Two buyers and one ticket on a hook',
+    draw: ({ tickets, owners, saw = [] }, step, bad) => [floor, box('shop', 160, 30, 140, 116), line('hook', 'M230 30v22a8 8 0 1 0 8 8'), say('t', 230, 166, `tickets = ${tickets}`),
+      [['Ada', 76], ['Ben', 384]].map(([p, x]) => [person(p, x, 260, p), ['note' + p, 'g', { class: 'card' }, [['rect', { x: -34, y: -16, width: 68, height: 32 }], ['text', { y: 5, 'text-anchor': 'middle' }, '1 left']], x, 150, saw.includes(p)]]),
+      ['Ben', 'Ada'].map(p => { const has = owners.includes(p); return ['seat' + p, 'g', { class: 'card on' }, [['path', { d: 'M-30 -18H30V-6a6 6 0 0 0 0 12V18H-30V6a6 6 0 0 0 0-12z' }], ['text', { y: 5, 'text-anchor': 'middle' }, '12A']], has ? p === 'Ada' ? 76 : 384 : 230, has ? 232 : 88, has || tickets > 0] }), ring('r1', 76, 232, 46, 30, bad), ring('r2', 384, 232, 46, 30, bad && owners.length > 1)],
   },
 }

@@ -52,7 +52,7 @@ export function bench(host, lesson, o) {
     ? lines.filter(l => l.says).map(l => `<button class="ln" data-l="${l.n}"><span>${esc(l.says)}</span></button>`).join('')
     : lines.map(l => `<button class="ln${l.gap ? ' gap' : ''}" data-l="${l.n}"><b>${l.n}</b><span>${code(l.text)}</span></button>`).join('')}</div>${o.words ? '' : '<p class="gloss"></p>'}</div>` : ''}</div>
     <div class="acts"></div><p class="say" role="status"></p><div class="run"></div><div class="ctl"></div>`
-  const picture = pic && drawing($('.draw', host), o.draw)
+  const picture = pic ? drawing($('.draw', host), o.draw) : null
 
   const start = () => ({ ...g.states[g.starts[0]], g: g.starts[0], step: null, name: null })
   const move = (from, step) => ({ ...g.states[step.to], g: step.to, step: step.label, name: step.name })

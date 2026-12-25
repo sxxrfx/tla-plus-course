@@ -1,0 +1,176 @@
+Stuck
+chapter 2
+needs 8
+can tell a machine that has finished from one that is stuck
+draws Two people in a narrow corridor
+breaks Each waits for the other to move
+write A step that lets one of them go back
+problems ps-l9-rwlock
+
+@spec corridor
+@set INIT Init
+@set NEXT Next
+@expect breaks stuck 6
+@label AdaWalks Ada takes a step
+@label BenWalks Ben takes a step
+@label Home Both are home
+EXTENDS Integers
+VARIABLES ada, ben
+
+Init == /\ ada = 0                      \* Ada starts in the left room, which is place 0,
+        /\ ben = 6                      \* and Ben in the right room, which is place 6.
+
+AdaWalks == /\ ada < 6                  \* Ada walks to the right.
+            /\ ada + 1 = 6 \/ ada + 1 /= ben  \* The room is wide. A tile has space for one.
+            /\ ada' = ada + 1
+            /\ ben' = ben
+BenWalks == /\ ben > 0                  \* Ben walks to the left.
+            /\ ben - 1 = 0 \/ ben - 1 /= ada  \* The room is wide. A tile has space for one.
+            /\ ben' = ben - 1
+            /\ ada' = ada
+
+Home == /\ ada = 6 /\ ben = 0           \* When both have arrived,
+        /\ ada' = ada /\ ben' = ben     \* they stay where they are.
+
+Next == AdaWalks \/ BenWalks \/ Home
+@end
+
+@spec stairs
+@set INIT Init
+@set NEXT Next
+@expect breaks stuck 4
+@label Climb Climb one stair
+EXTENDS Integers
+VARIABLE stair
+
+Init == stair = 0
+Climb == stair < 3 /\ stair' = stair + 1
+Next == Climb
+@end
+
+@spec rest
+@set INIT Init
+@set NEXT Next
+@expect holds 4
+@label Climb Climb one stair
+@label Done Stand at the top
+EXTENDS Integers
+VARIABLE stair
+
+Init == stair = 0
+Climb == stair < 3 /\ stair' = stair + 1
+Done == stair = 3 /\ stair' = stair
+Next == Climb \/ Done
+@end
+
+@spec polite
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Apart
+@label AdaWalks Ada takes a step
+@label BenWalks Ben takes a step
+@label AdaBack Ada goes back
+@label Home Both are home
+EXTENDS Integers
+VARIABLES ada, ben
+
+Init == ada = 0 /\ ben = 6
+
+AdaWalks == /\ ada < 6
+            /\ ada + 1 = 6 \/ ada + 1 /= ben
+            /\ ada' = ada + 1 /\ ben' = ben
+BenWalks == /\ ben > 0
+            /\ ben - 1 = 0 \/ ben - 1 /= ada
+            /\ ben' = ben - 1 /\ ada' = ada
+
+%%
+
+Home == ada = 6 /\ ben = 0 /\ ada' = ada /\ ben' = ben
+
+Next == AdaWalks \/ BenWalks \/ AdaBack \/ Home
+
+Apart == /\ ada \in 0..6
+         /\ ada = ben => ada \in {0, 6}
+@end
+
+Ada wants to go to Ben’s room, and Ben wants to go to Ada’s. Between the rooms is a corridor of five tiles, so narrow that nobody can pass. Each of them waits politely when the next tile is taken.
+
+@bench corridor corridor
+hello: Try to get both of them across.
+good: So far so good.
+end: Nobody can move. Ada waits for Ben, and Ben waits for Ada.
+Two people and a narrow corridor. It can go well, and it can go wrong.
+
+If one of them stays in the room until the other has come through, all is well. But if both walk into the corridor, they meet. They never bump into each other, so a promise like “never on the same tile” holds. And still they stand there for ever.
+
+@def stuck
+A state is stuck when no step is possible from it. Books call this a deadlock.
+not: A state where one of them has to wait. As long as somebody can move, the machine isn’t stuck.
+
+The checker looks for this without being asked. If it comes to a state with no step out of it, it shows you the run that leads there.
+
+= Waiting in a ring
+
+Ada can’t go because Ben is there. Ben can’t go because Ada is there. Nobody does anything wrong. The mistake is in the ring: each one waits for something that only the other can do.
+
+You see this wherever two people need the same two things and take them in a different order. Ada takes the pan and waits for the lid. Ben takes the lid and waits for the pan.
+
+= Finished or stuck
+
+Somebody climbs three stairs and stands at the top. There is no step after that. Is this machine stuck?
+
+@bench stairs none run=check code=Climb
+bad: The checker says “stuck”. It can’t know that the top was the goal.
+A machine that has done its work.
+
+For the checker the two cases look the same. So we tell it which end is a good end. We add a step that can happen only there and that changes nothing.
+
+@two
+-Next == Climb
+:The checker reports the top as stuck.
++Done == stair = 3 /\ stair' = stair
++Next == Climb \/ Done
+:At the top, Done is always possible. If the machine stops anywhere else, the checker still tells you.
+
+@ask off: You can also switch this test off in the settings, with `CHECK_DEADLOCK FALSE`. What do you lose?
+- Nothing, if you have promises | Think of the corridor. Every promise about tiles holds, and nobody gets home.
++ Being told when two parts wait for each other | Then a real ring of waiting goes by without a word.
+- The shortest run | Failed runs stay as short as before.
+
+@exercise back: One of them goes back
+Add the step `AdaBack`. When Ben stands on the tile right in front of her, Ada takes one step back, unless she is in her room already. Then nobody can be stuck.
+@draw corridor
+@given
+AdaWalks == /\ ada < 6
+            /\ ada + 1 = 6 \/ ada + 1 /= ben
+            /\ ada' = ada + 1
+            /\ ben' = ben
+@start
+AdaBack == 
+@answer
+AdaBack == /\ ada + 1 = ben
+           /\ ada > 0
+           /\ ada' = ada - 1
+           /\ ben' = ben
+@hint When may this happen? Ben is on the tile after hers: ada + 1 = ben.
+@hint In her room ada is 0, and she can’t go back from there. So ada > 0.
+@hint Say where Ben is after the step. He doesn’t move.
+@in polite holds
+@same
+@wrong Jumps over Ben
+AdaBack == /\ ada + 1 = ben
+           /\ ada' = ada + 2
+           /\ ben' = ben
+@wrong Walks through the wall
+AdaBack == /\ ada + 1 = ben
+           /\ ada' = ada - 1
+           /\ ben' = ben
+@wrong Goes back too early
+AdaBack == /\ ada > 0
+           /\ ada' = ada - 1
+           /\ ben' = ben
+@wrong Pushes Ben back
+AdaBack == /\ ada + 1 = ben
+           /\ ada' = ada
+           /\ ben' = ben + 1
+@end

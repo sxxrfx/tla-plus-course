@@ -1,0 +1,191 @@
+A promise
+chapter 2
+needs 4
+can write down what must be true in every state
+draws A lift shaft with doors on each floor
+breaks The doors open between two floors
+write The promise that keeps the doors shut
+longer invariants
+problems ps-l3-ratelimit
+
+@spec lift
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@expect holds 8
+@label Up Go up
+@label Down Go down
+@label Open Open the doors
+@label Close Close the doors
+EXTENDS Integers
+VARIABLES at, doors
+
+Init == /\ at = 0                    \* The lift starts at the ground floor
+        /\ doors = "closed"          \* with its doors closed.
+
+Up == /\ doors = "closed"            \* Only with closed doors
+      /\ at < 4                      \* and only below the top,
+      /\ at' = at + 1                \* it goes up half a floor.
+      /\ doors' = doors
+Down == /\ doors = "closed"          \* Only with closed doors
+        /\ at > 0                    \* and only above the ground,
+        /\ at' = at - 1              \* it goes down half a floor.
+        /\ doors' = doors
+
+Open == /\ doors = "closed"
+        /\ at % 2 = 0                \* The lift stands at a floor,
+        /\ doors' = "open"           \* so the doors may open.
+        /\ at' = at
+Close == /\ doors = "open"
+         /\ doors' = "closed"        \* The doors close.
+         /\ at' = at
+
+Next == Up \/ Down \/ Open \/ Close
+
+Safe == doors = "open" => at % 2 = 0 \* The promise: if the doors are open, the lift is at a floor.
+@end
+
+@spec early
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@expect breaks invariant 3
+@label Up Go up
+@label Down Go down
+@label Open Open the doors
+@label Close Close the doors
+EXTENDS Integers
+VARIABLES at, doors
+
+Init == at = 0 /\ doors = "closed"
+
+Up == doors = "closed" /\ at < 4 /\ at' = at + 1 /\ doors' = doors
+Down == doors = "closed" /\ at > 0 /\ at' = at - 1 /\ doors' = doors
+
+Open == /\ doors = "closed"
+        /\ doors' = "open"           \* Nobody asked where the lift is.
+        /\ at' = at
+Close == doors = "open" /\ doors' = "closed" /\ at' = at
+
+Next == Up \/ Down \/ Open \/ Close
+
+Safe == doors = "open" => at % 2 = 0 \* If the doors are open, the lift is at a floor.
+@end
+
+@spec yours
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+EXTENDS Integers
+VARIABLES at, doors
+
+Init == at = 0 /\ doors = "closed"
+
+Up == doors = "closed" /\ at < 4 /\ at' = at + 1 /\ doors' = doors
+Down == doors = "closed" /\ at > 0 /\ at' = at - 1 /\ doors' = doors
+Open == doors = "closed" /\ at % 2 = 0 /\ doors' = "open" /\ at' = at
+Close == doors = "open" /\ doors' = "closed" /\ at' = at
+
+Next == Up \/ Down \/ Open \/ Close
+
+%%
+@end
+
+@spec opens
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+EXTENDS Integers
+VARIABLES at, doors
+
+Init == at = 0 /\ doors = "closed"
+
+Up == doors = "closed" /\ at < 4 /\ at' = at + 1 /\ doors' = doors
+Down == doors = "closed" /\ at > 0 /\ at' = at - 1 /\ doors' = doors
+Open == doors = "closed" /\ at /= 1 /\ doors' = "open" /\ at' = at
+Close == doors = "open" /\ doors' = "closed" /\ at' = at
+
+Next == Up \/ Down \/ Open \/ Close
+
+%%
+@end
+
+@spec moves
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+EXTENDS Integers
+VARIABLES at, doors
+
+Init == at = 0 /\ doors = "closed"
+
+Up == at < 4 /\ at' = at + 1 /\ doors' = doors
+Down == at > 0 /\ at' = at - 1 /\ doors' = doors
+Open == doors = "closed" /\ at % 2 = 0 /\ doors' = "open" /\ at' = at
+Close == doors = "open" /\ doors' = "closed" /\ at' = at
+
+Next == Up \/ Down \/ Open \/ Close
+
+%%
+@end
+
+This lift stops at three floors. Between two floors there is only a wall. If the doors open there, somebody can fall into the shaft.
+
+We count half floors. `at` is 0 at the ground floor, 1 half way up, 2 at the first floor, and so on up to 4.
+
+@bench lift shaft
+A lift shaft with doors on each floor. Can you open the doors at the wrong place?
+
+= Say what must never happen
+
+You can’t, because the guard of `Open` stops you. But we should not have to press every button to be sure. So we write down what must be true, and let the checker look.
+
+@code
+Safe == doors = "open" => at % 2 = 0
+:If the doors are open, the lift is at a floor.
+
+`at % 2` is what is left when you divide at by 2. It is 0 for 0, 2 and 4, and those are the floors. You know the arrow from {lesson 2}: when the doors are closed, the sentence promises nothing, so it is true.
+
+@def promise
+A fact about one state that must be true in every state the machine can reach.
+not: A hope about what usually happens. One bad state is enough to break it.
+
+The machine and the promise are two different things. `Next` says what can happen. `Safe` says what we want. We write both, because we want to know if they fit together. If we built the promise into the machine, we could no longer find out that the machine is wrong.
+
+= The same promise, another lift
+
+Here somebody forgot one line of `Open`. The promise is the same.
+
+@bench early shaft code=Open,Safe run=check
+bad: The doors are open and there is a wall in front of you.
+The lift goes up half a floor, and then the doors open.
+
+A promise is worth something only if a bad machine can break it. When you write one, always ask: which mistake would this find?
+
+@ask weak: Somebody writes the promise `at % 2 = 0 => doors = "open"`. What does it say?
+- The same as Safe, the other way round | “If the doors are open, it is at a floor” and “if it is at a floor, the doors are open” are different sentences. Only the first one is about safety.
++ At every floor the doors must be open | It is broken in the very first state: the lift is at the ground floor and its doors are closed.
+- Nothing, it is always true | Look at the first state. at is 0 and the doors are closed.
+
+@exercise safe: Keep the doors shut
+Write the promise yourself, without looking up. We run it on three lifts. One is good, and your promise must hold there. The other two are broken, and your promise must notice.
+@draw shaft
+@start
+Safe == 
+@answer
+Safe == doors = "open" => at % 2 = 0
+@hint Start with the dangerous case: when are the doors open?
+@hint “If the doors are open, then the lift is at a floor.” The arrow is written =>.
+@hint at % 2 = 0 is true at a floor.
+@in yours holds: This lift is good. Your promise is false in the last state below, and that state is allowed.
+@in opens breaks invariant: This lift can open its doors between the two upper floors. Your promise doesn’t notice.
+@in moves breaks invariant: This lift can move with open doors. Your promise doesn’t notice.
+@wrong Turned round
+Safe == at % 2 = 0 => doors = "open"
+@wrong Always closed
+Safe == doors = "closed"
+@wrong Says nothing
+Safe == at >= 0
+@wrong Only looks at one place
+Safe == doors = "open" => at /= 1
+@end

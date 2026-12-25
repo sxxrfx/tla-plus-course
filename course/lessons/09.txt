@@ -1,0 +1,155 @@
+Read a failed run
+chapter 2
+needs 8
+can find the step that broke the promise and the line that allowed it
+draws A car park with a sign at the gate
+breaks Blaming the last step for an earlier mistake
+write The line that sets the sign right
+longer review
+problems ps-l3-workers ps-l3-retry
+
+@spec garage
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Fits
+@expect breaks invariant 6
+@label Arrive A car drives in
+@label Leave A car drives out
+@label Night Midnight
+EXTENDS Integers
+VARIABLES free, inside
+
+Init == /\ free = 3              \* The sign says 3 free places,
+        /\ inside = 0            \* and no car is inside.
+
+Arrive == /\ free > 0            \* The gate opens when the sign says there is room.
+          /\ free' = free - 1
+          /\ inside' = inside + 1
+Leave == /\ inside > 0           \* A car can leave if there is one.
+         /\ free' = free + 1
+         /\ inside' = inside - 1
+
+Night == /\ free = 0             \* At midnight, if the sign says 0,
+         /\ free' = 3            \* it goes back to 3 for a new day.
+         /\ inside' = inside     \* The cars stay where they are.
+
+Next == Arrive \/ Leave \/ Night
+
+Fits == inside <= 3              \* The promise: never more than 3 cars.
+@end
+
+@spec truth
+@set INIT Init
+@set NEXT Next
+@set INVARIANT SignTrue
+@expect breaks invariant 5
+@label Arrive A car drives in
+@label Leave A car drives out
+@label Night Midnight
+EXTENDS Integers
+VARIABLES free, inside
+
+Init == /\ free = 3
+        /\ inside = 0
+
+Arrive == /\ free > 0
+          /\ free' = free - 1
+          /\ inside' = inside + 1
+Leave == /\ inside > 0
+         /\ free' = free + 1
+         /\ inside' = inside - 1
+
+Night == /\ free = 0
+         /\ free' = 3
+         /\ inside' = inside
+
+Next == Arrive \/ Leave \/ Night
+
+SignTrue == free + inside = 3    \* The sign and the cars together make 3.
+@end
+
+@spec fixed
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Fits
+@set INVARIANT SignTrue
+@label Arrive A car drives in
+@label Leave A car drives out
+@label Night Midnight
+EXTENDS Integers
+VARIABLES free, inside
+
+Init == free = 3 /\ inside = 0
+
+Arrive == free > 0 /\ free' = free - 1 /\ inside' = inside + 1
+Leave == inside > 0 /\ free' = free + 1 /\ inside' = inside - 1
+
+%%
+
+Next == Arrive \/ Leave \/ Night
+
+Fits == inside <= 3
+SignTrue == free + inside = 3
+@end
+
+A car park has three places. A sign at the gate counts the free ones, and the gate opens only when the sign says more than 0. One morning there is a queue of angry drivers inside. The checker finds out why.
+
+@bench garage garage run=check
+bad: Four cars are inside, and there are three places.
+A shortest run that breaks the promise. It has five steps.
+
+@def failed run
+The list of states from the start to the state where the promise is broken.
+not: The only way it can go wrong. It is one of the shortest. There may be many others.
+
+= Read it backwards
+
+The last step is `Arrive`. Is `Arrive` the mistake? It is easy to say yes, because the promise broke there. But look at its lines. The sign said there was room, and the gate opened. `Arrive` did what it should.
+
+So go back one state. Was everything all right there? Three cars were inside and the sign said 3. That state was already wrong. Go back once more. Three cars, and the sign says 0. That state is fine.
+
+The mistake is between these two states. The step there was `Night`, and the line that allowed it is `free' = 3`.
+
+@ask blame: Somebody “repairs” the car park by adding `inside < 3` to `Arrive`. What happens?
++ The promise holds, and the sign still lies | The gate no longer opens for a fourth car. But a driver reads “3 free places” and finds none. The first wrong state is still there.
+- Nothing changes | The gate now counts the cars as well, so no fourth car gets in.
+- The checker finds the same run again | Its last step can’t happen any more.
+
+= Make the promise sharper
+
+The checker stopped two steps later than the mistake, because our promise was about the cars only. We can say more. The sign and the cars together must always make 3.
+
+@bench truth garage run=check code=Night,SignTrue
+bad: The sign says 3 and three cars are inside. Together that is 6.
+The same machine with a sharper promise. Now the last step is the guilty one.
+
+This is worth remembering. If a failed run ends far from the mistake, look for something that should have been true earlier, and promise that too.
+
+@exercise night: Repair the night
+Write `Night` again. At midnight the sign must be set to the number of places that are really free. It can happen at any time, because a sign that is right stays right.
+@draw garage
+@given
+Night == /\ free = 0
+         /\ free' = 3
+         /\ inside' = inside
+@start
+Night == 
+@answer
+Night == /\ free' = 3 - inside
+         /\ inside' = inside
+@hint How many places are free when `inside` cars are there?
+@hint There are 3 places. Take away the cars that are inside.
+@hint The cars don’t move at midnight, so inside stays the same.
+@in fixed holds: Look at the last state. The sign and the cars together must make 3.
+@same It must be possible at any time.
+@wrong Still sets it to 3
+Night == /\ free' = 3
+         /\ inside' = inside
+@wrong Throws the cars out
+Night == /\ free' = 3
+         /\ inside' = 0
+@wrong Only when the sign says 0
+Night == /\ free = 0
+         /\ free' = 3 - inside
+         /\ inside' = inside
+@end

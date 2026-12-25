@@ -1,0 +1,218 @@
+For all, for some
+chapter 3
+needs 3
+can say “everyone” and “at least one” exactly
+draws Three people and two lockers
+breaks A bus that leaves when somebody is on it
+write The rule that every locker has a key
+longer sets
+problems ps-l5-rollout
+
+@spec keys
+@set INIT Init
+@set NEXT Next
+@expect holds 64
+@label Swap $1, locker $2
+EXTENDS Integers
+VARIABLE keys
+
+People == {"Ada", "Ben", "Cem"}
+Lockers == {1, 2}
+
+Everyone == \A p \in People : \E l \in Lockers : <<p, l>> \in keys   \* For every person there is a locker they can open.
+Shared == \E l \in Lockers : \A p \in People : <<p, l>> \in keys     \* There is one locker that every person can open.
+
+Init == keys = {}                       \* Nobody has a key.
+
+Swap(p, l) == keys' = IF <<p, l>> \in keys       \* If p has a key for l,
+                      THEN keys \ {<<p, l>>}     \* take it back.
+                      ELSE keys \cup {<<p, l>>}  \* If not, hand one out.
+
+Next == \E p \in People, l \in Lockers : Swap(p, l)
+@end
+
+@spec somebody
+@set INIT Init
+@set NEXT Next
+@set INVARIANT NobodyLeft
+@expect breaks invariant 3
+@label GetOn $1 gets on
+@label Drive The bus drives off
+VARIABLES bus, gone
+
+People == {"Ada", "Ben", "Cem"}
+
+Init == bus = {} /\ gone = FALSE
+
+GetOn(p) == ~gone /\ p \notin bus /\ bus' = bus \cup {p} /\ gone' = gone
+Drive == /\ ~gone
+         /\ \E p \in People : p \in bus
+         /\ gone' = TRUE
+         /\ bus' = bus
+Stay == gone /\ bus' = bus /\ gone' = gone
+
+Next == (\E p \in People : GetOn(p)) \/ Drive \/ Stay
+
+NobodyLeft == gone => bus = People
+@end
+
+@spec everybody
+@set INIT Init
+@set NEXT Next
+@set INVARIANT NobodyLeft
+@expect holds 9
+@label GetOn $1 gets on
+@label Drive The bus drives off
+@label Stay Look out of the window
+VARIABLES bus, gone
+
+People == {"Ada", "Ben", "Cem"}
+
+Init == bus = {} /\ gone = FALSE
+
+GetOn(p) == ~gone /\ p \notin bus /\ bus' = bus \cup {p} /\ gone' = gone
+Drive == /\ ~gone
+         /\ \A p \in People : p \in bus
+         /\ gone' = TRUE
+         /\ bus' = bus
+Stay == gone /\ bus' = bus /\ gone' = gone
+
+Next == (\E p \in People : GetOn(p)) \/ Drive \/ Stay
+
+NobodyLeft == gone => bus = People
+@end
+
+@spec sums
+EXTENDS Integers
+Boxes == {<<1, 1>>, <<2, 2>>, <<3, 1>>}
+@end
+
+@spec opened
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+@label Swap $1, locker $2
+EXTENDS Integers
+VARIABLE keys
+People == {"Ada", "Ben", "Cem"}
+Lockers == {1, 2}
+%%
+Init == keys = {}
+Swap(p, l) == keys' = IF <<p, l>> \in keys THEN keys \ {<<p, l>>} ELSE keys \cup {<<p, l>>}
+Next == \E p \in People, l \in Lockers : Swap(p, l)
+Right == Covered = ({k[2] : k \in keys} = Lockers)
+@end
+
+@spec private
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+@label Swap $1, locker $2
+EXTENDS Integers, FiniteSets
+VARIABLE keys
+People == {"Ada", "Ben", "Cem"}
+Lockers == {1, 2}
+%%
+Init == keys = {}
+Swap(p, l) == keys' = IF <<p, l>> \in keys THEN keys \ {<<p, l>>} ELSE keys \cup {<<p, l>>}
+Next == \E p \in People, l \in Lockers : Swap(p, l)
+Right == Private = (Cardinality(keys) = Cardinality({k[2] : k \in keys}))
+@end
+
+“Everyone has a key.” “There is a key for everyone.” In daily talk these two can mean the same. In a spec they don’t, and a lot of mistakes hide in the difference.
+
+Here are three people and two lockers. Hand out some keys and watch the two sentences on the right.
+
+@bench keys lockers code=Everyone,Shared
+Three people and two lockers. A line means that this person has a key for this locker.
+
+= Two signs
+
+`\A p \in People : …` is true when the part after the colon is true for every p in the set. Say “for all p in People”. The sign is an A turned upside down, from “all”.
+
+`\E p \in People : …` is true when it is true for at least one of them. Say “there is a p in People where”. The sign is an E turned round, from “exists”.
+
+@calc sums
+\A n \in {1, 2, 3} : n < 4 | Every one of them is less than 4.
+\A n \in {1, 2, 3} : n > 1 | 1 is not more than 1. One miss is enough.
+\E n \in {1, 2, 3} : n > 2 | 3 is.
+\E n \in {1, 2, 3} : n > 3 | None of them is.
+\A n \in {} : n > 3 | Is there one that breaks the rule? No, there is none at all. So it is true.
+\E n \in {} : n > 3 | Nothing exists here, so nothing with a rule exists either.
+
+= Pairs
+
+A key belongs to a person and a locker. We write such a pair between pointed brackets: `<<"Ada", 1>>` is Ada’s key for locker 1. In a pair the order counts. `keys` is a set of pairs. `k[2]` is the second part of a pair k.
+
+@calc sums
+<<1, 2>> = <<2, 1>> | The order counts.
+{b[2] : b \in Boxes} | Boxes has the pairs ⟨1, 1⟩, ⟨2, 2⟩ and ⟨3, 1⟩. Take the second part of each.
+
+= Which one comes first
+
+Now read the two sentences beside the drawing again.
+
+`Everyone` starts with “for all people, there is a locker”. You first name a person, and then choose a locker for that person. Ada can have locker 1 and Ben locker 2.
+
+`Shared` starts with “there is a locker, for all people”. You choose the locker first, and it must do for everybody.
+
+So whenever Shared is true, Everyone is true as well. The other way round it doesn’t work.
+
+@ask order: Ada has a key for locker 1. Ben and Cem each have a key for locker 2. What is true?
+- Both | For Shared you must name one locker that all three can open. Ada can’t open 2, and Ben can’t open 1.
++ Only Everyone | Each of them can open some locker, and no locker is open to all three.
+- Only Shared | Shared needs one locker for all three. There is none.
+
+= Some, where you meant all
+
+A bus may leave when the people are on it. Somebody wrote `\E` for “the people”.
+
+@pair somebody everybody bus code=Drive,NobodyLeft
+left: Fails: there is somebody
+right: Works: for all
+bad: The bus has gone and two people are still at the stop.
+A bus with three passengers. One sign decides who gets home.
+
+@exercise covered: Every locker has a key
+A locker without a key is a problem. Write `Covered`: for every locker, somebody has a key.
+@draw lockers
+@given
+Everyone == \A p \in People :
+              \E l \in Lockers : <<p, l>> \in keys
+@start
+Covered == 
+@answer
+Covered == \A l \in Lockers : \E p \in People : <<p, l>> \in keys
+@hint What do you name first, the locker or the person?
+@hint “For all lockers l, there is a person p where…”
+@hint The pair is still <<p, l>>, first the person and then the locker.
+@in opened holds: Look at the keys in the last state. Does every locker have one? Your rule says something else.
+@wrong One person for all lockers
+Covered == \E p \in People : \A l \in Lockers : <<p, l>> \in keys
+@wrong Says something about people
+Covered == \A p \in People : \E l \in Lockers : <<p, l>> \in keys
+@wrong Everybody has every key
+Covered == \A l \in Lockers : \A p \in People : <<p, l>> \in keys
+@wrong Turns the pair round
+Covered == \A l \in Lockers : \E p \in People : <<l, p>> \in keys
+@end
+
+@exercise private: Nobody shares
+This one is harder. Write `Private`: no two different people have a key for the same locker. A good way to say it: if p has a key for l and q has a key for l, then p and q are the same person.
+@draw lockers
+@start
+Private == 
+@answer
+Private == \A l \in Lockers : \A p, q \in People :
+             (<<p, l>> \in keys /\ <<q, l>> \in keys) => p = q
+@hint You need three names: a locker l and two people p and q. `\A p, q \in People :` gives you two at once.
+@hint p and q may be the same person. That is why the rule ends with p = q.
+@hint Write: if both have a key for l, then p = q. The arrow is =>.
+@in private holds: Look at the keys in the last state. Does somebody share a locker? Your rule says something else.
+@wrong Forgets that p and q can be the same
+Private == \A l \in Lockers : \A p, q \in People : ~(<<p, l>> \in keys /\ <<q, l>> \in keys)
+@wrong One locker for each person
+Private == \A p \in People : \A l, m \in Lockers : (<<p, l>> \in keys /\ <<p, m>> \in keys) => l = m
+@wrong Asks for some instead of all
+Private == \E l \in Lockers : \A p, q \in People : (<<p, l>> \in keys /\ <<q, l>> \in keys) => p = q
+@end

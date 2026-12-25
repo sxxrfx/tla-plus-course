@@ -133,7 +133,7 @@ svg .lead{fill:none;stroke:var(--ink-3);stroke-width:1;stroke-dasharray:3 3}svg 
 .draw text{font:13px system-ui,sans-serif;fill:var(--ink-2)}.draw .val{font:600 13px var(--mono);fill:var(--ink)}.draw .name{font-size:14px;fill:var(--ink)}.draw .no{fill:var(--red)}
 .draw svg>*{transition:transform .5s,opacity .25s}
 .leaf>*{transform-origin:0 150px;transition:transform .45s}.leaf.open>*{transform:skewY(13deg) scaleX(.5)}
-svg .glass{fill:var(--solid)}svg .water{fill:var(--water)}
+svg .key{stroke:var(--pen);stroke-width:4;fill:none}svg .glass{fill:var(--solid)}svg .water{fill:var(--water)}
 svg .pipe{fill:none;stroke:var(--metal);stroke-width:9}
 svg .stream{fill:none;stroke:var(--water);stroke-width:7;stroke-linecap:round;opacity:0}svg .stream.flow{animation:flow .6s linear}
 @keyframes flow{0%{opacity:0;stroke-dasharray:0 600}25%{opacity:1}70%{opacity:1;stroke-dasharray:600 0}100%{opacity:0;stroke-dasharray:600 0}}
