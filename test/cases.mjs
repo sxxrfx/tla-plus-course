@@ -5,12 +5,15 @@ import { check } from '../checker/run.js'
 import { judge, tell } from './judge.mjs'
 
 const free = 'CHECK_DEADLOCK FALSE\n', plain = 'INIT Init\nNEXT Next\n'
-// name, verdict, kind, states, length of the failing run, settings, spec
+// name, verdict, kind, states, length of the failing run, settings, spec (without its first lines, or whole), what the message says
 const CASES = [
   ['holds', 'holds', null, 3, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = (x + 1) % 3\nInv == x < 3`],
   ['breaks', 'breaks', 'invariant', 3, 3, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = (x + 1) % 3\nInv == x < 2`],
   ['broken at the start', 'breaks', 'invariant', 1, 1, plain + 'INVARIANT Inv\n', `Init == x = 5\nNext == x' = x\nInv == x < 5`],
   ['stuck', 'breaks', 'stuck', 3, 3, plain, `Init == x = 0\nNext == x < 2 /\\ x' = x + 1`],
+  ['nothing to check', 'empty', null, 0, 0, '', `---- MODULE G ----\nTwo == 2\n====\n`],
+  ['only an ASSUME to check', 'holds', null, 0, 0, '', `---- MODULE G ----\nASSUME 1 # 2\n====\n`],
+  ['settings that never say where to begin', 'unreadable', null, 0, 0, '', `Init == x = 0\nNext == x' = x`, /^\.cfg line 1: .*INIT and NEXT/],
   ['no first state', 'empty', null, 0, 0, plain, `Init == x = 0 /\\ x = 1\nNext == x' = x`],
   ['a promise broken before a senseless step', 'breaks', 'invariant', 2, 2, plain + 'INVARIANT Inv\n' + free, `Init == x = 0\nNext == \\E i \\in {x, x + 1} : x' = IF i = 0 THEN 5 ELSE CHOOSE q \\in {} : TRUE\nInv == x # 5`],
   ['a senseless step before a broken promise', 'senseless', null, 1, 1, plain + 'INVARIANT Inv\n' + free, `Init == x = 0\nNext == \\E i \\in {x, x + 1} : x' = IF i = 1 THEN 5 ELSE CHOOSE q \\in {} : TRUE\nInv == x # 5`],
@@ -48,7 +51,7 @@ const real = process.argv[2] === '--tlc' ? await import('./tlc.mjs') : null
 real?.warm()
 let bad = 0, same = 0
 for (const [name, verdict, kind, states, long, settings, body, says] of CASES) {
-  const files = { G: `---- MODULE G ----\nEXTENDS Integers, FiniteSets\nVARIABLE x\n${body}\n====\n` }, r = check(files, 'G', settings)
+  const files = { G: body.startsWith('----') ? body : `---- MODULE G ----\nEXTENDS Integers, FiniteSets\nVARIABLE x\n${body}\n====\n` }, r = check(files, 'G', settings)
   const got = [r.verdict, r.kind ?? null, r.states, r.trace.length], want = [verdict, kind, states, long]
   if (String(got) !== String(want)) { bad++; console.log(`WRONG  ${name}: expected ${want}, got ${got} ${r.message ?? ''}`) }
   if (says && !says.test(`${r.module ?? 'G'} line ${r.at?.[0]}: ${r.message}`)) { bad++; console.log(`WRONG  ${name}: it said, on line ${r.at?.[0]}, “${r.message}”`) }

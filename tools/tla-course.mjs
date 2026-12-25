@@ -94,7 +94,7 @@ const DOES = {
   mark: (C, n, p) => C.does.mark(+n, +p), longer: (C, id, off) => C.does.longer(id, off !== 'off'),
   look: (C, k, v) => C.does.look(k, { true: true, false: false }[v] ?? (Number(v) || v)),
   search: (C, ...q) => C.does.search(q.join(' ')),
-  check: (C, f, cfg) => C.does.check(text(f), cfg ? text(cfg) : fs.existsSync(f.replace(/\.tla$/, '.cfg')) ? text(f.replace(/\.tla$/, '.cfg')) : 'INIT Init\nNEXT Next', beside(f)),
+  check: (C, f, cfg) => C.does.check(text(f), cfg ? text(cfg) : f.endsWith('.tla') && fs.existsSync(f.slice(0, -3) + 'cfg') ? text(f.slice(0, -3) + 'cfg') : 'INIT Init\nNEXT Next', beside(f)),
   specs: C => C.now.specs,
   new: (C, name, f, cfg) => C.does.newSpec({ name, ...f && { text: text(f) }, ...cfg && { set: text(cfg) } }),
   write: (C, id, f, cfg) => { C.does.write(id, { text: text(f), ...cfg && { set: text(cfg) } }); return { id } },

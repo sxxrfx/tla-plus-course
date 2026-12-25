@@ -149,7 +149,7 @@ export function* explore(model, { most = Infinity, every = 200 } = {}) {
   for (const a of model.world.assumes) {
     if (!yes(a)) return { verdict: 'breaks', kind: 'assume', name: a.name, at: a.at, states: 0, trace: [] }
   }
-  if (model.still) return { verdict: 'holds', states: 0, trace: [] }
+  if (model.still) return { verdict: model.world.assumes.length || model.invariants.length ? 'holds' : 'empty', states: 0, trace: [] }
   const states = [], parents = [], vias = [], depth = [], seen = new Map()
   const watch = model.runs.length ? new Watch(model.runs.map(p => p.formula), model.fair) : null
   if (watch) watch.states = states

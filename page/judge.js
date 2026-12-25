@@ -17,7 +17,7 @@ export function tell(r) {
     if (!r.trace.length) return `${r.name} is false, whatever the state.`
     return `${r.name} is broken in state ${r.trace.length}.`
   }
-  if (r.verdict === 'empty') return 'There is no first state, so there is nothing to check.'
+  if (r.verdict === 'empty') return r.names?.length ? 'There is no first state, so there is nothing to check.' : 'This spec has no variables and no ASSUME, so there is nothing to check.'
   if (r.verdict === 'senseless') return r.message
   if (r.verdict === 'unfinished') return `Too many states. I stopped after ${plural(r.states, 'state')}, and nobody knows what comes later.`
   return r.message
