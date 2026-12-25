@@ -12,6 +12,7 @@ const load = () => coming ??= new Promise((yes, no) => {
 
 // id: [title] for a text, [title, text it is in, level, field] for a problem
 const NAMES = TEXTS.longer
+export const longerName = id => NAMES[id]?.[0] ?? id
 export function longerLinks(C, l) {
   const item = id => `<li><a href="#longer/${id}">${NAMES[id][0]}${C.now.read.includes(id) ? ' <small>Read</small>' : ''}</a></li>`
   return (l.longer.length ? `<section class="more"><h2>The longer text</h2><p class="hint">The older course says this again at more length, and with more to try.</p><ul>${l.longer.map(item).join('')}</ul></section>` : '')

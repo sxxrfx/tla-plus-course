@@ -93,6 +93,12 @@ const at = (C, n) => C.lesson(n).blocks.find(b => b.k === 'ex' && !b.pick)
   C.does.mark(1, 1)
   is('and the old data stays as it was', box.kept.get('tla-course-v1'), raw)
   is('damaged old data does no harm', open(shelf({ 'tla-course-v1': '{{' })).now.read, [])
+  const file = JSON.stringify({ done: { sets: true, abp: true }, notes: { sets: 'older', abp: 'mine' }, answers: {}, reading: {}, current: 'sets', theme: 'light', updatedAt: 5 }), seen = C.does.look_at(file)
+  is('the file of the old app says what it holds', [seen.old, seen.read, seen.notes], [true, 2, 2])
+  C.does.restore(file)
+  is('and is added to the work that is there', [C.now.read, C.now.notes, C.now.marks, C.now.look.theme], [['sets', 'logic', 'abp'], { sets: 'my note', abp: 'mine' }, ['1.1'], 'dark'])
+  C.does.undo()
+  is('and can be undone', [C.now.read, C.now.notes], [['sets', 'logic'], { sets: 'my note' }])
 }
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tla-course-test-')), data = path.join(dir, 'work.json'), CLI = path.resolve(import.meta.dirname, '../tools/tla-course.mjs')

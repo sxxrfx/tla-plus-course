@@ -33,7 +33,7 @@ export function words(C, view, kind, want) {
     : `<h1>${cap(cur.word)}</h1><p class="mean">${prose(cur.means)}</p><dl>${cur.say ? `<dt>For example</dt><dd>${/[=\\([{<>]/.test(cur.say) ? `<code>${code(cur.say)}</code>` : esc(cur.say)}</dd>` : ''}${cur.not ? `<dt>It isn’t</dt><dd>${prose(cur.not)}</dd>` : ''}${cur.also ? `<dt>Others call it</dt><dd>${cur.also}</dd>` : ''}${first}</dl>`
 }
 
-export function placePage(C) {
+export function placePage(C, longerName) {
   const at = place(C), para = m => { const [n, p] = m.split('.').map(Number), b = C.lesson(n)?.blocks.filter(b => b.k === 'p')[p - 1]; return b && { n, p, text: plainProse(b.text) } }
   const marks = C.now.marks.map(para).filter(Boolean).sort((a, b) => a.n - b.n || a.p - b.p), missed = C.missed(), notes = Object.entries(C.now.notes)
   const item = (to, text, more) => `<li><a href="#${to}"><span>${esc(text)}</span><small>${more}</small></a></li>`, short = t => t.length > 130 ? t.slice(0, t.lastIndexOf(' ', 130)) + ' …' : t
@@ -41,7 +41,7 @@ export function placePage(C) {
     <section><h2>Paragraphs you marked</h2>${marks.length ? `<ul>${marks.map(m => item(`lesson/${m.n}/${m.p}`, short(m.text), `${m.n}.${m.p}`)).join('')}</ul>` : '<p class="empty">Choose the number next to a paragraph, and you will find it again here.</p>'}</section>
     <section><h2>Questions to try again</h2>${missed.length ? `<ul>${missed.map(q => item(`lesson/${q.lesson}/q-${q.id}`, q.ask, `lesson ${q.lesson}`)).join('')}</ul>` : '<p class="empty">Nothing here. A question you got wrong waits here until you get it right.</p>'}</section>
     <section><h2>Solved</h2><p class="empty">${C.solved().length ? `${count(C.solved().length, 'lesson')} of ${C.heads.length}.` : 'No lesson yet.'}</p></section>
-    ${notes.length ? `<section><h2>Notes from the old course</h2>${notes.map(([k, t]) => `<p class="empty"><a href="#longer/${esc(k)}">${esc(k)}</a></p><pre>${esc(t)}</pre>`).join('')}</section>` : ''}</div></div>`
+    ${notes.length ? `<section><h2>Notes from the old course</h2>${notes.map(([k, t]) => `<p class="empty"><a href="#longer/${esc(k)}">${esc(longerName(k))}</a></p><pre>${esc(t)}</pre>`).join('')}</section>` : ''}</div></div>`
 }
 
 const seg = (C, k, all) => `<div class="seg" role="group">${all.map(([v, t]) => `<button data-look="${k}" data-v="${v}" aria-pressed="${String(C.now.look[k]) === String(v)}">${t}</button>`).join('')}</div>`

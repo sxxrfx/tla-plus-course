@@ -59,8 +59,8 @@ export function clean(x = {}) {
 function fromOld(raw) {
   try {
     const x = JSON.parse(raw)
-    return { read: Object.keys(x.done ?? {}).filter(k => x.done[k]), notes: x.notes, look: { theme: x.theme } }
-  } catch { return {} }
+    return { read: Object.keys(x.done).filter(k => x.done[k]), notes: x.notes, look: { theme: x.theme } }
+  } catch { return null }
 }
 
 function store(box, say) {
@@ -68,7 +68,7 @@ function store(box, say) {
   const read = () => {
     let raw = null
     try { raw = box.getItem(KEY); held = null } catch { say(held = 'off'); return now ?? clean() }
-    if (raw === null) return now && last ? now : clean(fromOld(box.getItem('tla-course-v1')))
+    if (raw === null) return now && last ? now : clean(fromOld(box.getItem('tla-course-v1')) ?? {})
     if (raw === last) return now
     try {
       const x = JSON.parse(raw)
@@ -160,8 +160,13 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
       }
     },
     backup: () => JSON.stringify({ course: 'tla-course', saved: new Date().toISOString(), state: S.now }, null, 1),
-    /** Says what is in a copy, and changes nothing. */
+    /** Says what is in a copy, and changes nothing. The file that the old app kept is added to the work that is here. */
     look_at(raw) {
+      const old = fromOld(raw)
+      if (old) {
+        const { read, notes } = clean(old)
+        return { old: true, read: read.length, notes: Object.keys(notes).length, state: { ...S.now, read: [...new Set([...S.now.read, ...read])], notes: { ...notes, ...S.now.notes } } }
+      }
       let x = null
       try { x = JSON.parse(raw) } catch { }
       if (x?.course !== 'tla-course' || x.state?.v !== 2) throw new Error('This file is not a copy of this course.')

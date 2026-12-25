@@ -12,6 +12,8 @@ await go('lesson/25'); await press('Mark paragraph 25.1', '.body'); ok('no marks
 await press('Bring it back', '.told'); await see('Your copy is back.'); ok('the mark is back', course.state().marks[0] === '25.1'); await press('Undo', '.told'); await sleep(100); ok('undone', course.state().marks.length === 0)
 //// a file that isn't a copy is refused and changes nothing
 const was = JSON.stringify(course.state()); await give('not-a-copy.json'); await press('Choose a file'); await see('Nothing has changed.', '.told'); ok('nothing changed', JSON.stringify(course.state()) === was); await shot('copies-3'); return text('.told')
+//// the file of the old Mac app adds its notes, and can be undone
+await give('old-app.json'); await press('Choose a file'); await see('You read 2 lessons and wrote 1 note.', '.told'); await press('Add them', '.told'); await go('place'); await see('a note from the old app'); await see('Sets', 'main'); await shot('copies-5'); ok('the specs are still there', course.state().specs.some(s => s.name === 'Mine')); await go('settings'); return course.state().read
 //// saved work that is damaged is put aside and offered as a file
 localStorage.setItem('tla-course-2', '{"v":2,"solved":{"1/dr')
 //// and the course opens and says so [reload]

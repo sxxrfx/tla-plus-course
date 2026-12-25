@@ -6,7 +6,7 @@ import { fit, lessonClick, lessonPage, nextRows, wireLesson } from './lesson.js'
 import { mapPage, pick, spotOf } from './map.js'
 import { practice, practiceClick, practicePage, run, stopPractice } from './practice.js'
 import { homePage, place, placePage, settingsPage, words, wordsPage } from './screens.js'
-import { longerLinks, longerPage, longerClick, wireLonger } from './longer.js'
+import { longerLinks, longerName, longerPage, longerClick, wireLonger } from './longer.js'
 import { filesOf } from './text.js'
 import { graph } from '../checker/graph.js'
 import TEXTS from 'texts'
@@ -32,7 +32,7 @@ const SCREENS = {
   practice: { page: practicePage, title: 'Practice', wire: id => practice(C, view, id) },
   words: { page: () => wordsPage('words'), title: 'Words', wire: w => words(C, view, 'words', w) },
   symbols: { page: () => wordsPage('symbols'), title: 'Signs', wire: w => words(C, view, 'symbols', w) },
-  place: { page: () => placePage(C), title: 'My place', wire: minis },
+  place: { page: () => placePage(C, longerName), title: 'My place', wire: minis },
   settings: { page: () => settingsPage(C), title: 'Settings', wire() { } },
 }
 function minis() {
@@ -159,6 +159,7 @@ function choose() {
     try {
       copy = await f.files[0].text()
       const x = C.does.look_at(copy)
+      if (x.old) return tell(`<p>This file is from the old course. You read ${count(x.read, 'lesson')} and wrote ${count(x.notes, 'note')}. They are added to what you have now.</p><div class="btns"><button class="btn main" data-do="restore">Add them</button><button class="btn" data-do="settings">Leave it</button></div>`)
       tell(`<p>This copy holds ${count(x.exercises, 'solved exercise')}, ${count(x.specs, 'spec')} and ${count(x.marks, 'marked paragraph')}${x.saved ? `, saved on ${new Date(x.saved).toLocaleDateString('en-GB', { dateStyle: 'long' })}` : ''}. It takes the place of what you have now.</p><div class="btns"><button class="btn main" data-do="restore">Bring it back</button><button class="btn" data-do="settings">Leave it</button></div>`)
     } catch (x) { copy = null; tell(`<p>${esc(x.message)} Nothing has changed.</p>`, true) }
   }
@@ -172,7 +173,7 @@ const DOES = {
   again() { C.does.look('motion', C.now.look.motion); bar() },
   calm() { C.calm(); bar() },
   settings: () => render(),
-  restore() { C.does.restore(copy); copy = null; render(); tell(`<p>Your copy is back.</p>${undo}`) },
+  restore() { const x = C.does.restore(copy); copy = null; render(); tell(`<p>${x.old ? 'Your notes are in My place, and the texts you have read are ticked.' : 'Your copy is back.'}</p>${undo}`) },
   forget() { C.does.forget(); render(); tell(`<p>The course starts again from lesson 1.</p>${undo}`) },
   undo() { C.does.undo(); render(); tell(`<p>Everything is as it was before.</p>${undo}`) },
 }

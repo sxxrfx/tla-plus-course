@@ -11,6 +11,7 @@ The reader can save a copy, bring it back and start again, and can undo each of 
 - `copy-again` starts again and keeps the specs, with `Undo`.
 - `copy-damaged` offers the damaged text as a file.
 - `copy-old` takes over lessons read and notes from the first version.
+- `copy-old-app` adds them from the file that the old Mac app kept.
 
 ## How to get to it (user POV)
 
@@ -20,13 +21,14 @@ The reader can save a copy, bring it back and start again, and can undo each of 
 
 ## Driving it with drive
 
-Preconditions: Empty data, and `not-a-copy.json` in the folder for proof. `run.sh` puts it there.
+Preconditions: Empty data, and `not-a-copy.json` and `old-app.json` in the folder for proof. `run.sh` puts them there.
 
 - **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF copies`. Every line starts with `ok`, and the command ends with 0.
 - **Save.** Press `Save a copy`. A file with today’s date is in the folder.
 - **Bring back.** Press `Choose a file`. The page says what is in the copy, and only `Bring it back` changes anything.
+- **Old app.** Choose `old-app.json`. The page says how many lessons and notes it holds, and `Add them` puts the notes in `My place`.
 - **Damage.** Write half a file into the storage and open the course again. It says so, keeps the text and offers it as a file.
-- **Proof.** copies-1.png to copies-4.png, the copy and tla-course-damaged.txt in the folder you gave.
+- **Proof.** copies-1.png to copies-5.png, the copy and tla-course-damaged.txt in the folder you gave.
 
 ## Gotchas
 

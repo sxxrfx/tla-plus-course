@@ -15,7 +15,7 @@ out=${1:?run.sh OUT_FOLDER [JOURNEY…]}; shift
 [ -f "$page" ] || { echo "There is no course at $page. Build it first: node tools/build.mjs"; exit 2; }
 mkdir -p "$out" "$root/work"; out=$(cd "$out" && pwd); drive=$root/work/drive
 [ "$drive" -nt "$here/drive.swift" ] || swiftc -O -parse-as-library -enable-bare-slash-regex "$here/drive.swift" -o "$drive" || exit 2
-cp "$here/journeys/not-a-copy.json" "$out/"
+cp "$here/journeys/not-a-copy.json" "$here/journeys/old-app.json" "$out/"
 [ $# -gt 0 ] || set -- $(cd "$here/journeys" && ls *.js *.sh | sed 's/\.[a-z]*$//')
 one() {
   if [ "$1" = command-line ]; then "$here/journeys/command-line.sh" "$out" > "$out/$1.txt" 2>&1 || echo "$1" >> "$out/failed"; return; fi
