@@ -43,7 +43,7 @@ function linesOf(spec, only) {
  */
 export function bench(host, lesson, o) {
   const spec = lesson.specs[o.spec], files = o.trace ? null : filesOf(lesson, o.spec), where = places(spec.text), wanted = !!o.found
-  const g = o.trace ? null : graph(...files), names = o.names ?? g.names
+  const wants = DRAWINGS[o.draw]?.wants, g = o.trace ? null : graph(...files, { wants }), names = o.names ?? g.names
   const lines = o.trace || o.code === 'none' ? [] : linesOf(spec, o.code), promise = g?.promises[0]
   let hist, i = 0, loop = null, kind = null, lit = null, note = null, timer = 0
 
@@ -60,7 +60,7 @@ export function bench(host, lesson, o) {
     i = 0; loop = kind = lit = note = null
     if (o.trace) { hist = o.trace; loop = o.loop ?? null; kind = o.kind; return }
     hist = [start()]
-    if (o.run === 'check') found(answer(...files))
+    if (o.run === 'check') found(answer(...files, { wants }))
     else if (o.run) for (const label of o.run.split(';')) { const now = hist.at(-1), step = g.steps[now.g].find(s => s.label === label); if (!step) throw new Error(`${o.spec} can't do ${label}`); hist.push(move(now, step)) }
   }
   function found(r) {
@@ -130,7 +130,7 @@ export function bench(host, lesson, o) {
     else if (d.c === 'back' || d.c === 'next') { pause(); to(i + (d.c === 'next' ? 1 : -1)) } else if (d.c === 'play') play()
     else if (d.c === 'again') { pause(); reset(); if (!o.run && !o.trace) hist = [start()]; to(0) }
     else if (d.c === 'open') host.dispatchEvent(new CustomEvent('practice', { bubbles: true, detail: { spec, draw: o.draw } }))
-    else if (d.c === 'check') { pause(); const r = found(answer(...files)); if (r.trace.length) i = 0; lit = null; note = [tell(r) + (r.trace.length ? ' Follow the run below.' : ''), r.verdict === 'holds' ? 'good' : wanted ? 'good' : 'bad']; draw() }
+    else if (d.c === 'check') { pause(); const r = found(answer(...files, { wants })); if (r.trace.length) i = 0; lit = null; note = [tell(r) + (r.trace.length ? ' Follow the run below.' : ''), r.verdict === 'holds' ? 'good' : wanted ? 'good' : 'bad']; draw() }
   })
   host.addEventListener('keydown', e => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!by || e.metaKey || e.ctrlKey || e.altKey) return

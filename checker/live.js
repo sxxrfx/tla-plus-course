@@ -18,6 +18,11 @@ function spell(f) {
   return f.strong ? { k: 'or', fs: [{ k: 'not', f: often(on) }, often(took)] } : often({ k: 'or', fs: [{ k: 'not', f: on }, took] })
 }
 
+const under = f => f.f ? [f.f] : f.fs ?? []
+// "again and again" and "from some point on" ask nothing of the first state alone
+const patient = f => (f.k === 'always' || f.k === 'finally') && ['always', 'finally'].includes(f.f.k) && f.f.k !== f.k && f.f.f.k === 'atom'
+const atStart = f => f.k === 'atom' ? f.step ? [] : [f] : patient(f) ? [] : under(f).flatMap(atStart)
+
 const atomsOf = (f, out = []) => { if (f.k === 'atom') out.push(f); f.fs?.forEach(g => atomsOf(g, out)); if (f.f) atomsOf(f.f, out); return out }
 
 // Works out every small part of the promises while the states are being found, so a part without a value is
@@ -31,6 +36,8 @@ export class Watch {
     this.atoms = [...this.asks.flatMap(f => [f.on, f.took]), ...this.promises.flatMap(p => atomsOf(p.top))]
     for (const a of this.atoms) a.seen = []
   }
+  // a start must give every part of the promises a value before anything moves
+  look(s) { for (const p of this.promises) for (const a of p.first ??= atStart(p.top)) a.test(s) }
   see(i, next) {
     const s = this.states[i], steps = this.steps[i] = [...new Set([i, ...next])]
     for (const a of this.atoms) a.seen[i] = a.step ? steps.map(j => a.test(s, this.states[j])) : a.test(s)

@@ -154,9 +154,11 @@ export function* explore(model, { most = Infinity, every = 200 } = {}) {
       const k = stateKey(s)
       if (seen.has(k)) return
       where = [{ state: s, via: null }]
-      if (inside(s)) add(s, k, -1, null)
+      const kept = inside(s)
+      if (kept) add(s, k, -1, null)
       for (const p of model.invariants) if (!yes(p, s)) return fail('invariant', p, where)
       for (const p of model.starts) if (!yes(p, s)) return fail('start', p, where)
+      if (kept) watch?.look(s)
       where = []
     })
     if (early) return early

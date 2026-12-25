@@ -1,8 +1,9 @@
 // Decides whether an answer is right by running it. The page, the command line and the tests all ask here.
 import { filesOf } from './text.js'
 import { answer, graph } from '../checker/graph.js'
+import { DRAWINGS } from './drawings.js'
 
-const LIMIT = { most: 40000 }
+const limits = x => ({ most: 40000, wants: DRAWINGS[x.draw]?.wants })
 const plural = (n, one, many = one + 's') => `${n.toLocaleString('en')} ${n === 1 ? one : many}`
 
 /** One plain sentence about how a check ended. */
@@ -37,7 +38,7 @@ export function judge(lesson, x, text) {
   if (!text.trim() || text.replace(/\s/g, '') === x.start.replace(/\s/g, '')) return { ok: false, head: 'Nothing is written yet', say: 'Write your answer after the two equals signs.' }
   let states = 0
   for (const c of x.cases) {
-    const files = filesOf(lesson, c.spec, text), r = answer(...files, LIMIT), rows = text.split('\n').length
+    const files = filesOf(lesson, c.spec, text), r = answer(...files, limits(x)), rows = text.split('\n').length
     let line = ownLine(lesson, c.spec, r)
     if (!(line >= 1 && line <= rows)) line = null
     if (r.verdict === c.verdict && (!c.kind || r.kind === c.kind || r.name === c.kind)) { if (r.verdict === 'holds') states ||= r.states; continue }
@@ -56,7 +57,7 @@ export function judge(lesson, x, text) {
 
 // Walks through our answer's machine and stops at the first state where the reader's machine moves in another way.
 function difference(lesson, x, text) {
-  const spec = x.cases[0].spec, get = put => graph(...filesOf(lesson, spec, put)), ours = get(x.answer), theirs = get(text)
+  const spec = x.cases[0].spec, get = put => graph(...filesOf(lesson, spec, put), limits(x)), ours = get(x.answer), theirs = get(text)
   const name = s => JSON.stringify(s.say), at = new Map(theirs.states.map((s, i) => [name(s), i])), from = new Map(ours.starts.map(i => [i, null]))
   const path = i => { const out = []; for (; i !== undefined && i !== null; i = from.get(i)?.i) out.unshift({ ...ours.states[i], step: from.get(i)?.step ?? null }); return out }
   const known = i => new Map(ours.steps[i].map(t => [name(ours.states[t.to]), t]))

@@ -149,7 +149,7 @@ const lazily = (test, all, finite) => {
   s.finite = finite
   return s
 }
-const countable = s => s.finite()
+export const countable = s => s.finite()
 
 export class Pow extends SetV {
   constructor(base) { super(); this.base = base }
@@ -257,17 +257,20 @@ export class Fn {
     return this.form ??= this.keys.every(k => typeof k === 'string') ? 'record' : 'function'
   }
   domain() { return this.keys ? this.dom ??= new Few(this.keys, true) : new Range(1, this.vals.length) }
+  // -1 when nothing has this name. A name of another kind, like text for a row, has no meaning at all.
   find(k) {
-    if (!this.keys) return typeof k === 'number' && k >= 1 && k <= this.vals.length ? k - 1 : -1
-    if (typeof k === 'string' || typeof k === 'number') return this.keys.indexOf(k)
-    const want = key(k)
-    return this.keys.findIndex(x => key(x) === want)
+    const want = typeof k === 'object' ? key(k) : k
+    const i = !this.keys ? typeof k === 'number' && k >= 1 && k <= this.vals.length ? k - 1 : -1
+      : typeof k === 'object' ? this.keys.findIndex(x => key(x) === want) : this.keys.indexOf(k)
+    if (i < 0 && this.vals.length) equal(this.name(0), k)
+    return i
   }
   get(k) {
     const i = this.find(k)
     if (i < 0) throw new Broken(this.shape() === 'record' && typeof k === 'string' ? `${show(this, 80)} has no field called ${k}.` : `${show(this, 80)} has nothing at ${show(k, 40)}.`)
     return this.vals[i]
   }
+  swap(k, change) { const i = this.find(k); return i < 0 ? this : this.put(i, change(this.vals[i])) }
   put(i, v) { const vals = this.vals.slice(); vals[i] = v; const f = new Fn(this.keys, vals); f.dom = this.dom; f.form = this.form; return f }
   makeKey() {
     const v = this.vals.map(key).join()
@@ -293,8 +296,13 @@ export class LazyFn {
     if (!this.done) { const keys = this.set.list(); this.done = Fn.of(keys, keys.map(k => this.get(k))) }
     return this.done
   }
-  find(k) { return this.whole().find(k) }
-  put(i, v) { return this.whole().put(i, v) }
+  /** The same function with one place changed. The other places are still worked out only when somebody asks. */
+  swap(k, change) {
+    if (this.done) return this.done.swap(k, change)
+    if (!this.set.has(k)) return this
+    const v = change(this.get(k)), want = key(k)
+    return new LazyFn(this.set, x => key(x) === want ? v : this.get(x))
+  }
   get keys() { return this.whole().keys }
   get vals() { return this.whole().vals }
   name(i) { return this.whole().name(i) }

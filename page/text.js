@@ -1,14 +1,19 @@
 // Reads a lesson file into data. docs/WRITING.md says how such a file looks.
 const words = s => s.trim().split(/\s+/).filter(Boolean)
 
-export function readLesson(text, id) {
-  const lines = text.replace(/\r/g, '').split('\n'), l = { id, title: lines[0], needs: [], longer: [], problems: [], specs: {}, blocks: [] }
-  let i = 1
-  for (; lines[i]?.trim(); i++) {
-    const [, k, v] = /^(\w+) (.*)$/.exec(lines[i])
-    l[k] = ['needs', 'longer', 'problems'].includes(k) ? words(v) : v
+/** The lines above the first blank one, and the names of the exercises. Enough for a list of lessons. */
+export function readHead(text) {
+  const lines = text.slice(0, text.indexOf('\n\n')).split('\n'), l = { title: lines[0], needs: [], longer: [], problems: [] }
+  for (const line of lines.slice(1)) {
+    const [, k, v] = /^(\w+) (.*)$/.exec(line)
+    l[k] = ['needs', 'longer', 'problems', 'film'].includes(k) ? words(v) : v
   }
-  l.needs = l.needs.map(Number); l.chapter = Number(l.chapter) - 1
+  return { ...l, needs: l.needs.map(Number), chapter: Number(l.chapter) - 1, exercises: [...text.matchAll(/^@exercise (\w+):/gm)].map(m => m[1]) }
+}
+
+export function readLesson(text, id) {
+  const lines = text.split('\n'), l = { id, ...readHead(text), specs: {}, blocks: [] }
+  let i = lines.indexOf('')
   const until = end => { const out = []; while (i < lines.length && !end(lines[i])) out.push(lines[i++]); i++; return out }
   const blank = s => !s.trim(), closed = s => s === '@end'
   while (i < lines.length) {

@@ -1,0 +1,14 @@
+talk | -4Yp3j_jk8Q | Thinking above the code | a talk at Microsoft Research
+l1 | p54W-XOIEF8 | Lecture 1, Introduction to TLA+ | 20:19
+l2 | 4snwZl726c4 | Lecture 2, State machines in TLA+ | 15:41
+l3 | 4NtHUfXlf4g | Lecture 3, Resources and tools | 11:14
+l4 | IW0oA3Pxe-Q | Lecture 4, Die Hard | 19:40
+l5 | JwO4yPSEp-0 | Lecture 5, Transaction commit | 24:40
+l6 | U4mlGqXjtoA | Lecture 6, Two-phase commit | 21:23
+l7 | u7fTLyiSnZw | Lecture 7, Paxos commit | 19:47
+l8a | 1cp-Bv2ILT4 | Lecture 8, Implementation, part 1 | 15:54
+l8b | zGmR2qdyxss | Lecture 8, Implementation, part 2 | 12:14
+l9a | G2QkMpiVFDo | Lecture 9, The alternating bit protocol, part 1 | 20:52
+l9b | ata84UpVJkU | Lecture 9, The alternating bit protocol, part 2 | 18:46
+l10a | QS_A7Nu02lA | Lecture 10, Implementation with refinement, part 1 | 19:53
+l10b | iS9voO5CGBg | Lecture 10, Implementation with refinement, part 2 | 21:27

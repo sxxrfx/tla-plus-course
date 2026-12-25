@@ -13,7 +13,7 @@ export const DRAWINGS = {
         ['leaf', 'g', { class: 'leaf' + (open ? ' open' : '') }, [['rect', { x: 0, y: 40, width: 140, height: 220, class: 'solid' }], ['rect', { x: 18, y: 58, width: 104, height: 62, class: 'thin' }], ['rect', { x: 18, y: 176, width: 104, height: 66, class: 'thin' }]], 150, 0],
         box('bolt', (open ? 134 : 262) + (bolt === 'out' ? 22 : 0), 142, 28, 12, 'metal'), box('case', open ? 116 : 244, 134, 40, 28), dot('knob', open ? 130 : 258, 148, 6, 'metal'),
         ring('ring', open ? 140 : 256, 150, 60, 34, bad),
-        !small && [line('lead', 'M80 90H150M340 148H304', 'lead'), say('n1', 76, 86, 'door', '', 'end'), say('door', 76, 104, door, 'val', 'end'), say('n2', 346, 144, 'bolt', '', 'start'), say('bolt', 346, 162, bolt, 'val', 'start')]]
+        !small && [line('lead', 'M80 90H150M340 148H304', 'lead'), say('n1', 76, 86, 'door', '', 'end'), say('vd', 76, 104, door, 'val', 'end'), say('n2', 346, 144, 'bolt', '', 'start'), say('vb', 346, 162, bolt, 'val', 'start')]]
     },
   },
   lift: {
@@ -25,13 +25,13 @@ export const DRAWINGS = {
     },
   },
   lamp: {
-    name: 'Three switches and one lamp',
+    name: 'Three switches and one lamp', wants: ['Lamp'],
     draw: ({ a, b, c, Lamp }, step, bad) => [floor, line('wire', 'M110 200V160H350V200M230 200V96'),
       [['a', a, 110], ['b', b, 230], ['c', c, 350]].map(([k, on, x]) => [box('p' + k, x - 24, 190, 48, 60), box('s' + k, x - 12, on ? 196 : 222, 24, 22, on ? 'lit' : 'metal'), say('t' + k, x, 284, k, 'name'), say('v' + k, x + 34, 224, on ? 'on' : 'off', '', 'start')]),
       dot('glow', 230, 62, 46, 'glow', Lamp), dot('bulb', 230, 62, 26, Lamp ? 'lit' : 'solid'), shape('neck', 'M218 88h24v12h-24z', 0, 0, 'metal'), ring('ring', 230, 62, 62, 48, bad)],
   },
   cutter: {
-    name: 'A paper cutter with two buttons',
+    name: 'A paper cutter with two buttons', wants: ['Down'],
     draw: ({ left, right, Down }, step, bad) => [box('table', 90, 200, 280, 20), shape('legs', 'M110 220V260M350 220V260', 0, 0, 'line'), floor, box('sheet', 170, 192, 120, 8, 'water'),
       box('blade', 180, Down ? 128 : 56, 100, 64, 'metal'), shape('rail', 'M170 30V200M290 30V200', 0, 0, 'line'),
       box('bl', 104, 184, 40, 16, left ? 'lit' : 'solid'), box('br', 316, 184, 40, 16, right ? 'lit' : 'solid'),
@@ -45,7 +45,7 @@ export const DRAWINGS = {
       count !== undefined && [card('paper', 410, 30, `paper: ${count}`, bad ? 'bad' : ''), ring('ring', 410, 30, 50, 24, bad)]],
   },
   party: {
-    name: 'A party, seen from above',
+    name: 'A party, seen from above', wants: ['Here'],
     draw: ({ came, left, Here }, step, bad) => [box('room', 140, 40, 200, 200, 'deep'), shape('gap', 'M140 120v40M340 120v40', 0, 0, 'open'), say('r', 240, 32, 'the party', 'name'), say('o', 66, 32, 'not yet here', 'name'), say('g', 402, 32, 'went home', 'name'),
       PEOPLE.map((p, i) => { const gone = left.includes(p), inn = came.includes(p); return card(p, gone ? 402 : inn ? 240 : 66, 84 + i * 56, p, Array.isArray(Here) && Here.includes(p) ? 'on' : '') }),
       say('h', 230, 284, Array.isArray(Here) ? `Here = {${Here.join(', ')}}` : '')],
@@ -59,7 +59,7 @@ export const DRAWINGS = {
   },
   jugs: {
     name: 'Two jugs under a tap',
-    draw: ({ small, big }, step, bad, { found }) => [line('ground', 'M20 260H440'), [0, 1, 2, 3, 4, 5].map(n => [say('m' + n, 52, 264 - n * 40, n, '', 'end'), line('k' + n, `M58 ${260 - n * 40}h8`, 'thin')]), line('pipe', 'M20 14H290V28M150 14V28', 'pipe'),
+    draw: ({ small, big }, step, bad, { found }) => [line('ground', 'M20 260H440'), [1, 2, 3, 4, 5].map(n => [say('m' + n, 52, 264 - n * 40, n, '', 'end'), line('k' + n, `M58 ${260 - n * 40}h8`, 'thin')]), line('pipe', 'M20 14H290V28M150 14V28', 'pipe'),
       [['FillSmall', 'M150 30V256'], ['FillBig', 'M290 30V256'], ['EmptySmall', 'M150 262V300'], ['EmptyBig', 'M290 262V300'], ['SmallToBig', 'M190 134C220 20 270 20 290 70V256'], ['BigToSmall', 'M250 56C230 20 170 20 150 80V256']].map(([k, d]) => line(k, d, 'stream' + (step === k ? ' flow' : ''))),
       [['small', small, 110, 3], ['big', big, 250, 5]].map(([k, n, x, full]) => { const h = full * 40, top = 260 - h; return [box('g' + k, x, top, 80, h, 'glass'), water('w' + k, x + 2, 260, 76, h, (n ?? 0) / full), line('o' + k, `M${x - 6} ${top - 8}L${x} ${top}V260H${x + 80}V${top}L${x + 86} ${top - 8}`), say('v' + k, x + 40, 252 - (n ?? 0) * 40, n ?? '?', 'val on'), say('t' + k, x + 40, 284, k, 'name')] }),
       line('goal', 'M340 100H400', 'goal'), say('four', 404, 104, 4, '', 'start'), ring('ring', 290, 98, 58, 26, bad || found)],

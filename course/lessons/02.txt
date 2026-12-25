@@ -97,7 +97,7 @@ A fact is a sentence that is true or false. “Switch a is on” is a fact. “H
 
 This lesson joins small facts into bigger ones. You need only three words: and, or, not.
 
-@bench lamp lamp code=Lamp show=Lamp
+@bench lamp lamp code=Lamp
 Three switches and one lamp. Find every way to make it shine.
 
 = The three words
@@ -139,7 +139,7 @@ What if a is false? Then the sentence promised nothing, so nobody broke it, and 
 
 A paper cutter has two buttons, one for each hand. The knife may come down only when both hands are on the buttons, because then no hand is under it. Somebody wrote “or”.
 
-@pair cutter cutterok cutter show=Down code=Down,Safe
+@pair cutter cutterok cutter code=Down,Safe
 left: Fails: or
 right: Works: and
 One word decides if a hand can be under the knife.

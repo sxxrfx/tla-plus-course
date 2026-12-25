@@ -288,8 +288,7 @@ const COMPILE = {
     const kids = [f, ...changes.flatMap(c => [...c.path.flatMap(p => p.args ?? []), inner(c.a, cx)])]
     const change = (g, c, i, e, s, t) => {
       if (i === c.path.length) return c.a.ev(push(g, e), s, t)
-      const at = needFunction(g).find(c.path[i](e, s, t))
-      return at < 0 ? g : g.put(at, change(g.whole().vals[at], c, i + 1, e, s, t))
+      return needFunction(g).swap(c.path[i](e, s, t), old => change(old, c, i + 1, e, s, t))
     }
     return code(n, kids, 0, { ev: tag(n.at, (e, s, t) => changes.reduce((g, c) => change(g, c, 0, e, s, t), needFunction(f.ev(e, s, t)))) })
   },
@@ -336,7 +335,7 @@ const COMPILE = {
     if (op === '-') return use(n, '-.', n.at, [a], cx)
     if (op === 'SUBSET') return code(n, [a], 0, { ev: tag(n.at, (e, s, t) => new V.Pow(needSet(a.ev(e, s, t)))) })
     if (op === 'UNION') return code(n, [a], 0, { ev: tag(n.at, (e, s, t) => new V.Few(needSet(a.ev(e, s, t)).list().flatMap(x => needSet(x).list()))) })
-    if (op === 'DOMAIN') return code(n, [a], 0, { ev: tag(n.at, (e, s, t) => needFunction(a.ev(e, s, t)).domain()) })
+    if (op === 'DOMAIN') return code(n, [a], 0, { ev: tag(n.at, (e, s, t) => { const f = needFunction(a.ev(e, s, t)), d = f.domain(); if (V.countable(d)) f.whole(); return d }) })
     if (op === 'UNCHANGED') {
       if (a.level > 1) stop('UNCHANGED already speaks about the next state, so nothing in it can be primed.', n.at)
       return primes(code(n, [a], 2, {

@@ -1,6 +1,7 @@
 // Runs everything the lessons claim. Each spec goes through the page's checker and TLC, and both must say what the lesson says.
 // In each exercise the empty start and every wrong answer must be refused, and our own answer accepted.
 //   node test/lessons.mjs [number]
+//   node test/lessons.mjs --quick    only the page's checker, a second or two
 import fs from 'node:fs'
 import path from 'node:path'
 import { filesOf, readLesson, bare, places } from '../page/text.js'
@@ -8,15 +9,27 @@ import { judge as mark } from '../page/judge.js'
 import { answer, graph, worth } from '../checker/graph.js'
 import { tlc, warm, pool } from './tlc.mjs'
 import { judge, tell } from './judge.mjs'
+import { readWords, readFilms } from '../page/core.js'
+import { DRAWINGS } from '../page/drawings.js'
 
-const dir = path.resolve(import.meta.dirname, '../course/lessons'), only = process.argv[2]
+const dir = path.resolve(import.meta.dirname, '../course/lessons'), quick = process.argv[2] === '--quick', only = quick ? null : process.argv[2]
 const lessons = fs.readdirSync(dir).filter(f => f.endsWith('.txt') && (!only || Number(only) === parseInt(f))).sort().map(f => readLesson(fs.readFileSync(path.join(dir, f), 'utf8'), parseInt(f)))
 const faults = [], jobs = []
 const wrong = (l, text) => faults.push(`lesson ${l.id}: ${text}`)
 const limit = { most: 100000 }
 let endless = 0
+const course = path.dirname(dir), text = f => fs.readFileSync(path.join(course, f), 'utf8')
+const words = new Set(readWords(text('words.txt')).map(w => w.word)), films = readFilms(text('films.txt')), many = fs.readdirSync(dir).length
 
 for (const l of lessons) {
+  const all = JSON.stringify(l.blocks)
+  for (const [, w] of all.matchAll(/\{(?!line |lesson )([a-z][^}|"\\]*)(?:\|[^}]*)?\}/g)) if (!words.has(w)) wrong(l, `there is no word “${w}” in words.txt`)
+  for (const [, n] of all.matchAll(/\{lesson (\d+)\}/g)) if (n > 36) wrong(l, `there is no lesson ${n}`)
+  for (const f of l.film ?? []) if (!films[f]) wrong(l, `there is no film ${f}`)
+  for (const n of l.needs) if (n >= l.id) wrong(l, `it needs lesson ${n}, which comes later`)
+  for (const id of l.longer) if (!fs.existsSync(path.join(course, 'words', id + '.html'))) wrong(l, `there is no longer text ${id}`)
+  for (const b of l.blocks) if (b.draw && !DRAWINGS[b.draw]) wrong(l, `there is no drawing ${b.draw}`)
+  for (const s of l.blocks.flatMap(b => b.specs ?? (b.spec ? [b.spec, b.swap ?? b.spec] : []))) if (!l.specs[s]) wrong(l, `there is no spec ${s}`)
   for (const s of Object.values(l.specs)) {
     if (s.text.includes('%%') || s.set.includes('%%') || !s.set.trim()) continue
     const files = filesOf(l, s.name), r = answer(...files, limit)
@@ -55,6 +68,11 @@ for (const l of lessons) {
       else jobs.push({ id: `${l.id} ${b.id} ${c.spec} (${why})`, files, r })
     }
   }
+}
+if (quick) {
+  console.log(`${lessons.length} lessons, ${faults.length} things are wrong`)
+  faults.forEach(f => console.log(f))
+  process.exit(faults.length ? 1 : 0)
 }
 warm()
 let same = 0

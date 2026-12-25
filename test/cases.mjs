@@ -22,6 +22,12 @@ const CASES = [
   ['a step that is not allowed', 'breaks', 'step', 2, 3, 'SPECIFICATION Spec\nPROPERTY Up\n', `Init == x = 0\nNext == x' = (x + 1) % 2\nSpec == Init /\\ [][Next]_x\nUp == [][x' > x]_x`],
   ['a limit keeps the outside states out', 'holds', null, 4, 0, plain + 'CONSTRAINT Small\n', `Init == x = 0\nNext == x' = x + 1\nSmall == x < 4`],
   ['a promise broken just outside the limit', 'breaks', 'invariant', 4, 5, plain + 'CONSTRAINT Small\nINVARIANT Inv\n', `Init == x = 0\nNext == x' = x + 1\nSmall == x < 4\nInv == x < 4`],
+  ['a list has no place called n', 'senseless', null, 1, 1, plain + 'INVARIANT Inv\n', `Init == x = <<1, 0>>\nNext == x' = x\nInv == [x EXCEPT !["n"] = 2] = x`],
+  ['the names of a function with a senseless value', 'senseless', null, 1, 1, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == DOMAIN [i \\in {1, 2} |-> 1 % x] = {1, 2}`],
+  ['one place changed, the others never asked for', 'holds', null, 1, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == [[i \\in {1, 2} |-> 1 % (i - 1)] EXCEPT ![2] = 2][2] = 2`],
+  ['a senseless promise in a state that is also stuck', 'senseless', null, 1, 1, 'SPECIFICATION Spec\nPROPERTY Live\n', `Init == x = 0\nNext == x > 0 /\\ x' = x\nSpec == Init /\\ [][Next]_x\nLive == <>((CHOOSE q \\in {} : TRUE) = x)`],
+  ['a broken promise and a senseless promise in the same start', 'breaks', 'invariant', 1, 1, 'SPECIFICATION Spec\nPROPERTY Live\nINVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nSpec == Init /\\ [][Next]_x\nLive == [](x = (CHOOSE q \\in {} : TRUE) => [](x = 0))\nInv == x # 0`],
+  ['a senseless "again and again" waits until the steps are tested', 'breaks', 'step', 2, 2, 'SPECIFICATION Spec\nPROPERTY Again\nPROPERTY Down\n', `Init == x = 0\nNext == x' = 1\nSpec == Init /\\ [][Next]_x\nAgain == []<>((CHOOSE q \\in {} : TRUE) = x)\nDown == [][x' < x]_x`],
   ['symmetry is refused', 'unreadable', null, 0, 0, plain + 'SYMMETRY Perms\n', `Init == x = 0\nNext == x' = x\nPerms == {}`],
   ['a set with no end is refused', 'unreadable', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == \\A n : n = n`],
 ]

@@ -51,6 +51,15 @@ nav a[aria-current]{color:var(--ink);background:var(--pen-soft)}
 .row .m{color:var(--ok);font-size:13px}.row .m.here{color:var(--pen)}
 .row.head{min-height:28px;border:0;color:var(--ink-3);font-size:13px;background:none}
 
+@media(max-width:1000px){.enter{grid-template-columns:minmax(0,1fr) 400px;gap:32px}}
+@media(max-width:760px){
+  header{padding:0 16px}header nav{display:none}.find{width:auto;border:0;padding:8px}.find span+span{display:none}.menu{display:inline-flex}
+  .page{padding:24px 16px 56px}h1,.enter h1{font-size:33px}.enter{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:24px minmax(0,1fr) 60px;gap:0 10px}.row .ids,.row.head{display:none}
+}
+.boot.wait main{visibility:hidden}
+
+/* later */
 .map{display:grid;grid-template-columns:minmax(0,1fr) 300px}
 .map .sheet{overflow:auto;background:var(--sheet)}.map svg{display:block}
 .map aside{border-left:1px solid var(--line);padding:28px 24px;position:sticky;top:52px;align-self:start}
@@ -222,7 +231,7 @@ th{font-weight:400;color:var(--ink-3);text-align:left;font-size:13.5px}th,td{pad
 .carry{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center;border:1px solid var(--line-2);border-radius:6px;padding-left:28px;overflow:hidden;margin-bottom:44px;min-height:196px}.place .carry{margin:0}
 .carry h2{font-size:28px;margin-bottom:8px}.carry p{font:400 18px/1.45 var(--read);color:var(--ink-2);margin-bottom:16px}
 .set{max-width:680px}.line1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-.set h2{margin:32px 0 10px;font-size:22px}.set small{display:block;color:var(--ink-2);font-size:13px;margin-top:2px}
+.set h2{margin:32px 0 10px;font-size:22px}.set h2+p{margin-bottom:12px}.set small{display:block;color:var(--ink-2);font-size:13px;margin-top:2px}
 .msg{padding:10px 14px;border-radius:6px;background:var(--ok-soft);margin:8px 0}.msg.bad{background:var(--red-soft)}.msg .btns{margin-top:8px}
 
 .over{position:fixed;inset:0;background:#0006;display:grid;justify-items:center;align-items:start;padding:64px 16px 16px;z-index:20}
@@ -246,16 +255,14 @@ th{font-weight:400;color:var(--ink-3);text-align:left;font-size:13.5px}th,td{pad
 @media(max-width:1000px){
   .lesson{grid-template-columns:48px minmax(0,1fr);gap:0 20px}.lesson::before{left:58px}.pn{left:-62px;width:40px}.big{left:-64px}
   .side{grid-column:2;grid-row:auto;position:static;display:flex;flex-wrap:wrap;gap:8px 40px;padding-top:28px}.side section{margin:0}.side .secs{display:none}.body{padding-top:20px}
-  .enter{grid-template-columns:minmax(0,1fr) 400px;gap:32px}.practice{grid-template-columns:180px minmax(0,1fr) 330px}
+  .practice{grid-template-columns:180px minmax(0,1fr) 330px}
 }
 @media(max-width:760px){
-  header{padding:0 16px}header nav{display:none}.find{width:auto;border:0;padding:8px}.find span+span{display:none}.menu{display:inline-flex}
-  .page{padding:24px 16px 56px}h1,.enter h1{font-size:33px}
-  .enter,.place,.carry,.two,.orders,.map,.words,.practice,.states{grid-template-columns:minmax(0,1fr)}
+  .place,.carry,.two,.orders,.map,.words,.practice,.states{grid-template-columns:minmax(0,1fr)}
   .carry{padding:20px 0 0}.carry>div:first-child{padding:0 20px}
   .practice,.words .list{height:auto}.words .list{position:static;max-height:240px}.map aside,.answer,.files,.words .list{border:0;border-bottom:1px solid var(--line)}
   .map aside{order:-1;padding:16px;position:static}.map .facts{display:none}.map .sheet{height:62vh}.words .one{padding:20px 16px}.words dl{grid-template-columns:minmax(0,1fr);gap:2px}.words dd{margin-bottom:12px}
-  .row{grid-template-columns:24px minmax(0,1fr) 60px;gap:0 10px}.row .ids,.row.head{display:none}
+  .next .row{grid-template-columns:24px minmax(0,1fr) 60px}
   .lesson{grid-template-columns:22px minmax(0,1fr);gap:0 14px;padding-right:14px}.lesson::before{left:29px}.pn{left:-34px;width:24px;font-size:11.5px;padding:0}.big{left:-36px;width:24px;font-size:18px;line-height:2.1}
   .top2{grid-template-columns:minmax(0,1fr)}.codebox{border-left:0;border-top:1px solid var(--line)}
   .read>div{grid-template-columns:24px minmax(0,1fr)}.read p{grid-column:2}.read code{white-space:pre-wrap}

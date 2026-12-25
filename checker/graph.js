@@ -1,7 +1,7 @@
 // Everything a small spec can do, as plain data for the drawings: its states, its steps, and why a step can't happen.
 import * as V from './value.js'
 import { phrase } from './mean.js'
-import { check, firstStates, nextStates, prepare, stateKey, trouble } from './run.js'
+import { explore, firstStates, nextStates, prepare, stateKey, trouble, whatever } from './run.js'
 
 // a value the way a drawing wants it: sets and rows as lists, functions as objects
 export function easy(v) {
@@ -16,6 +16,15 @@ export const picture = (model, s) => ({
   see: Object.fromEntries(model.names.map((n, i) => [n, easy(s[i])])),
   say: Object.fromEntries(model.names.map((n, i) => [n, V.show(s[i])])),
 })
+// definitions a drawing asks for by name, worked out in one state
+function extra(model, s, wants) {
+  const out = {}
+  for (const n of wants) {
+    const d = model.scope.names.get(n)
+    if (d?.kind === 'define' && !d.params.length && d.level < 2) try { out[n] = easy(d.code.ev(null, s, null)) } catch { }
+  }
+  return out
+}
 export const label = via => !via?.name ? 'Step' : via.args.length ? `${via.name}(${via.args.map(a => a.replace(/^"(.*)"$/, '$1')).join(', ')})` : via.name
 
 // the first line of an action that says no in this state
@@ -27,8 +36,8 @@ function refusal(code, e, s) {
   return code.ev(e, s, null) === false ? code.at : null
 }
 
-/** Gives { names, states: [{ see, say, bad }], starts, steps: [[{ label, name, at, to }]], actions, whole }. */
-export function graph(files, root, settings, { most = 3000 } = {}) {
+/** Gives { names, states: [{ see, say, bad }], starts, steps: [[{ label, name, at, to }]], actions, whole }. wants: definitions to work out in each state. */
+export function graph(files, root, settings, { most = 3000, wants = [] } = {}) {
   const model = prepare(files, root, settings), found = new Map(), raw = [], states = [], steps = [], actions = new Map()
   const inside = s => model.constraints.every(c => c.code.ev(c.e, s, null) === true)
   const add = s => {
@@ -36,7 +45,8 @@ export function graph(files, root, settings, { most = 3000 } = {}) {
     if (!found.has(k)) {
       found.set(k, raw.length); raw.push(s)
       const broken = model.invariants.find(p => p.code.ev(p.e, s, null) !== true)
-      states.push({ ...picture(model, s), bad: broken?.name ?? null })
+      const p = picture(model, s)
+      states.push({ see: { ...p.see, ...extra(model, s, wants) }, say: p.say, bad: broken?.name ?? null })
     }
     return found.get(k)
   }
@@ -64,7 +74,7 @@ export function graph(files, root, settings, { most = 3000 } = {}) {
   })
   return {
     names: model.names, states, starts, steps, refused, whole: raw.length <= most,
-    actions: [...actions.values()].map(({ values, ...a }) => a),
+    actions: [...actions.values()].sort((a, b) => (a.at?.[0] ?? 0) - (b.at?.[0] ?? 0)).map(({ values, ...a }) => a),
     promises: [...model.invariants, ...model.starts, ...model.steps, ...model.runs].map(p => ({ name: p.name, at: p.at })),
   }
 }
@@ -81,8 +91,12 @@ export function worth(files, root, settings, text, at = null) {
 }
 
 /** The whole answer to a check, with every state of the failing run as plain data. */
-export const answer = (files, root, settings, options) => tidy(check(files, root, settings, options))
-export const tidy = r => ({ ...r, trace: r.trace.map(({ state, via }) => {
-  const known = state.map(v => v !== undefined), only = (_, i) => known[i]
-  return { ...picture({ names: r.names.filter(only) }, state.filter(only)), step: via ? via.still ? 'Nothing changes' : label(via) : null, name: via?.name ?? null, at: via?.at ?? null }
+export const answer = (files, root, settings, { wants, ...limits } = {}) => {
+  let model
+  const r = whatever(() => { model = prepare(files, root, settings); const work = explore(model, limits); for (;;) { const step = work.next(); if (step.done) return step.value } })
+  return tidy(r, model, wants)
+}
+export const tidy = (r, model, wants = []) => ({ ...r, trace: r.trace.map(({ state, via }) => {
+  const known = state.map(v => v !== undefined), only = (_, i) => known[i], p = picture({ names: r.names.filter(only) }, state.filter(only))
+  return { see: { ...p.see, ...known.every(Boolean) && extra(model, state, wants) }, say: p.say, step: via ? via.still ? 'Nothing changes' : label(via) : null, name: via?.name ?? null, at: via?.at ?? null }
 }) })

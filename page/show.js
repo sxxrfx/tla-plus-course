@@ -1,6 +1,7 @@
 // How spec text and prose look on the page.
 import { bare } from './text.js'
-export const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)]
+export const $ = (s, r = document) => r.querySelector(s)
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)]
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 export const cap = s => s[0].toUpperCase() + s.slice(1)
 export const count = (n, one, many = one + 's') => `${n.toLocaleString('en')} ${n === 1 ? one : many}`
