@@ -129,7 +129,12 @@ export const nextStates = (model, s) => { const out = []; eachNext(model, s, (st
 // A generator, so the page can draw between slices of work. It gives back the finished result.
 export function* explore(model, { most = Infinity, every = 200 } = {}) {
   // a promise with no variable in it is settled before anything moves
-  for (const p of model.invariants) if (!p.code.level && known(p) === false) return { verdict: 'breaks', kind: 'invariant', name: p.name, at: p.at, module: p.module, states: 0, trace: [] }
+  for (const p of model.invariants) if (!p.code.level) {
+    let v = true
+    try { v = p.code.ev(p.e, null, null) } catch (x) { if (!(x instanceof Broken)) throw x }
+    if (v === false) return { verdict: 'breaks', kind: 'invariant', name: p.name, at: p.at, module: p.module, states: 0, trace: [] }
+    if (v !== true) return { verdict: 'senseless', message: `${p.name} is ${V.show(v, 60)}. A promise must be TRUE or FALSE.`, at: p.at, module: p.module, states: 0, trace: [] }
+  }
   for (const c of model.constraints) if (!c.code.level && known(c) === false) return { verdict: 'senseless', message: `${c.name} is never true, so this limit shuts out every state.`, at: c.at, states: 0, trace: [] }
   for (const a of model.world.assumes) {
     if (!yes(a)) return { verdict: 'breaks', kind: 'assume', name: a.name, at: a.at, states: 0, trace: [] }

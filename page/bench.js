@@ -14,7 +14,7 @@ const calm = () => document.documentElement.classList.contains('still')
 export function named(spec, step) {
   if (!step) return 'Start'
   const [, name, args = ''] = /^(\w+)(?:\((.*)\))?$/s.exec(step) ?? [, step], t = spec.labels[name]
-  return t ? t.replace(/\$(\d)/g, (_, n) => args.split(', ')[n - 1] ?? '') : step
+  return t ? t.replace(/\$(\d)/g, (_, n) => args.split(', ')[n - 1] ?? '').replace(/\$([a-z]+)/g, (_, part) => new RegExp(part + ' \\|-> "?([^",\\]]*)').exec(args)?.[1] ?? '') : step
 }
 
 export function drawing(host, name) {

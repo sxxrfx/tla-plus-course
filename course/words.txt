@@ -18,7 +18,7 @@ not: A test. A test tries some runs. A checker tries all of them.
 commit
 means: Everyone agrees to do the change, and nobody can go back.
 lesson: 18
-say: rmState[r] = "committed"
+say: at[p] = "married"
 
 consensus
 also: agreement
@@ -120,7 +120,7 @@ not: Exactly half.
 message
 means: A letter from one machine to another. It can be late, lost or doubled.
 lesson: 17
-say: [from |-> "Ada", ask |-> "seat"]
+say: [kind |-> "yes", from |-> "Ada"]
 
 model
 means: A spec with real sizes filled in, so that it can be checked: two buyers, one seat.
@@ -148,6 +148,11 @@ not: A check of ten sizes.
 reachable
 means: A state is reachable when some run from the start arrives at it.
 lesson: 8
+
+record
+means: A value with named parts, like a form that somebody has filled in.
+lesson: 17
+say: [from |-> "Ada", wants |-> "seat"]
 
 refinement
 also: refinement mapping
@@ -208,6 +213,10 @@ stuttering step
 means: A step that changes nothing.
 lesson: 23
 say: UNCHANGED vars
+
+transaction
+means: A group of changes that must all happen, or all not happen.
+lesson: 18
 
 variable
 means: A name for something that can change as time passes.

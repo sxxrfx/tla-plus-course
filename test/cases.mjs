@@ -28,6 +28,9 @@ const CASES = [
   ['a senseless promise in a state that is also stuck', 'senseless', null, 1, 1, 'SPECIFICATION Spec\nPROPERTY Live\n', `Init == x = 0\nNext == x > 0 /\\ x' = x\nSpec == Init /\\ [][Next]_x\nLive == <>((CHOOSE q \\in {} : TRUE) = x)`],
   ['a broken promise and a senseless promise in the same start', 'breaks', 'invariant', 1, 1, 'SPECIFICATION Spec\nPROPERTY Live\nINVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nSpec == Init /\\ [][Next]_x\nLive == [](x = (CHOOSE q \\in {} : TRUE) => [](x = 0))\nInv == x # 0`],
   ['a senseless "again and again" waits until the steps are tested', 'breaks', 'step', 2, 2, 'SPECIFICATION Spec\nPROPERTY Again\nPROPERTY Down\n', `Init == x = 0\nNext == x' = 1\nSpec == Init /\\ [][Next]_x\nAgain == []<>((CHOOSE q \\in {} : TRUE) = x)\nDown == [][x' < x]_x`],
+  ['fairness as a promise asks nothing at the start', 'breaks', 'step', 2, 2, 'SPECIFICATION Spec\nPROPERTY Fair\nPROPERTY Down\n', `Init == x = 0\nNext == x' = 1\nSpec == Init /\\ [][Next]_x\nFair == WF_x(x' = 1 /\\ (CHOOSE q \\in {} : TRUE) = x)\nDown == [][x' < x]_x`],
+  ['nothing is a part of anything', 'holds', null, 1, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == {} \\subseteq <<x>>`],
+  ['a promise that is a number', 'senseless', null, 0, 0, plain + 'INVARIANT Wrong\nINVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nWrong == x = 1\nInv == 1 + 1`],
   ['symmetry is refused', 'unreadable', null, 0, 0, plain + 'SYMMETRY Perms\n', `Init == x = 0\nNext == x' = x\nPerms == {}`],
   ['a set with no end is refused', 'unreadable', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nInv == \\A n : n = n`],
 ]

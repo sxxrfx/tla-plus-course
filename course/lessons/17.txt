@@ -1,0 +1,246 @@
+Letters in the air
+chapter 4
+needs 11 12 13
+can write a network where letters are late, lost or doubled
+draws A sky full of letters
+breaks The same letter arrives twice
+write The step that loses a letter
+longer messages
+problems ps-l6-receipts ps-l6-stock
+
+@spec trusts
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 4
+@label Order $1 writes a letter
+@label Sell The letter from $from arrives
+EXTENDS Integers, FiniteSets
+VARIABLES sky, asked, sold
+
+People == {"Ada", "Ben"}
+
+Init == /\ sky = {}                    \* At the start, no letter is in the air,
+        /\ asked = {}                  \* nobody has asked for a seat,
+        /\ sold = 0                    \* and no seat is sold.
+
+Order(p) == /\ p \notin asked          \* Each person writes once.
+            /\ asked' = asked \cup {p}
+            /\ sky' = sky \cup {[from |-> p, wants |-> "seat"]}  \* The letter goes up into the sky.
+            /\ UNCHANGED sold
+
+Sell(m) == /\ m \in sky                \* A letter m arrives at the shop.
+           /\ sold' = sold + 1         \* The shop sells a seat.
+           /\ UNCHANGED <<sky, asked>> \* The letter stays in the sky, so it can arrive again.
+
+Next == (\E p \in People : Order(p)) \/ (\E m \in sky : Sell(m))
+
+Promise == sold <= Cardinality(asked)  \* The promise: no more seats are sold than people have asked for.
+@end
+
+@spec notes
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@expect holds 9
+@label Order $1 writes a letter
+@label Sell The letter from $from arrives
+EXTENDS Integers, FiniteSets
+VARIABLES sky, asked, sold, done
+
+People == {"Ada", "Ben"}
+Init == sky = {} /\ asked = {} /\ sold = 0 /\ done = {}
+
+Order(p) == /\ p \notin asked
+            /\ asked' = asked \cup {p}
+            /\ sky' = sky \cup {[from |-> p, wants |-> "seat"]}
+            /\ UNCHANGED <<sold, done>>
+
+Sell(m) == /\ m \in sky
+           /\ m \notin done            \* The shop hasn’t answered this letter before.
+           /\ done' = done \cup {m}    \* It writes the letter into its book, in the same step.
+           /\ sold' = sold + 1
+           /\ UNCHANGED <<sky, asked>>
+
+Next == (\E p \in People : Order(p)) \/ (\E m \in sky : Sell(m))
+Promise == sold <= Cardinality(asked)
+@end
+
+@spec sums
+EXTENDS Integers
+Letter == [from |-> "Ada", wants |-> "seat"]
+@end
+
+@spec losing
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@label Order $1 writes a letter
+@label Sell The letter from $from arrives
+@label Lose The letter from $from is lost
+EXTENDS Integers, FiniteSets
+VARIABLES sky, asked, sold, done
+
+People == {"Ada", "Ben"}
+Init == sky = {} /\ asked = {} /\ sold = 0 /\ done = {}
+Order(p) == /\ p \notin asked /\ asked' = asked \cup {p}
+            /\ sky' = sky \cup {[from |-> p, wants |-> "seat"]} /\ UNCHANGED <<sold, done>>
+Sell(m) == /\ m \in sky \ done /\ done' = done \cup {m}
+           /\ sold' = sold + 1 /\ UNCHANGED <<sky, asked>>
+
+%%
+
+Next == (\E p \in People : Order(p)) \/ (\E m \in sky : Sell(m) \/ Lose(m))
+Promise == sold <= Cardinality(asked)
+@end
+
+@spec shop
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@label Order $1 writes a letter
+@label Sell The letter from $from arrives
+EXTENDS Integers, FiniteSets
+VARIABLES sky, asked, sold, done
+
+People == {"Ada", "Ben"}
+Init == sky = {} /\ asked = {} /\ sold = 0 /\ done = {}
+Order(p) == /\ p \notin asked /\ asked' = asked \cup {p}
+            /\ sky' = sky \cup {[from |-> p, wants |-> "seat"]} /\ UNCHANGED <<sold, done>>
+
+%%
+
+Next == (\E p \in People : Order(p)) \/ (\E m \in sky : Sell(m))
+Promise == sold <= Cardinality(asked)
+@end
+
+Until now Ada and Ben stood in the shop and could see the hook. Now they live far away and write letters. Machines do the same: one sends a {message}, and later the other one gets it. Or gets it twice. Or never.
+
+Let a letter arrive two times.
+
+@bench trusts sky
+bad: One person asked, and two seats are sold.
+Each person writes one letter. You decide when it arrives, and how often.
+
+= The sky is a set
+
+We need no model of cables and radio waves. One variable is enough: `sky`, the set of all letters in the air. Writing a letter puts it into the set. A letter can arrive when it is in the set.
+
+@def message
+A letter from one machine to another. It can be late, lost or doubled.
+not: A call on the phone. When you send a letter you don’t know if anyone is listening, and you don’t get an answer at once.
+
+Look at what this small idea gives us for nothing.
+
+@table What letters do | How the spec allows it
+A letter is late | Nobody says when `Sell` must happen. Other steps can come first.
+Letters overtake each other | A set has no order. Any letter in it can be the next one.
+A letter comes twice | `Sell` doesn’t take the letter out of the set.
+A letter is lost | `Sell` may never happen for it.
+
+The last line is worth a second look. If a letter is lost, or if it only takes for ever, nobody at the shop can tell the difference. For a promise that nothing bad happens, a lost letter needs no step of its own.
+
+= What is in a letter
+
+A letter has several parts, and each part has a name. TLA+ calls such a value a {record}.
+
+@def record
+A value with named parts, like a form that somebody has filled in.
+not: Several variables. A record is one value, and you can put it in a set as a whole.
+
+@calc sums
+Letter | A form with two parts.
+Letter.from | A dot and the name give you one part.
+Letter.wants | The other part.
+Letter = [wants |-> "seat", from |-> "Ada"] | The order of the parts doesn’t matter.
+Letter \in {Letter} | It can be in a set, like any other value.
+
+You have seen the arrow `|->` in {lesson 12}. A record is a wall of boxes too. The names on its boxes are the names of the parts.
+
+= Remember what you have answered
+
+The shop can’t stop the post from bringing a letter twice. But it can remember.
+
+@pair trusts notes sky code=Sell
+left: Fails: trusts the post
+right: Works: keeps a book
+bad: One person asked, and two seats are sold.
+Let the same letter arrive two times on the right as well.
+
+The shop writes each letter into its book in the same step as it sells the seat. If those were two steps, there would be a gap between them, and you know what happens in a gap.
+
+@ask twice: Ada’s letter arrives, and Ada waits for an answer that never comes. So Ada writes a second letter: one seat, please. What should the shop do?
+- Sell a second seat, since it is a second letter | Ada wanted one seat. But the shop can’t know that, if both letters look new.
++ It depends on whether the letter says that it is the same wish | Somebody must put a number on the wish, and Ada must use the same number again. Then the book works. More about this in lesson 32.
+- Never answer second letters from anybody | Then Ada can never order again, not even next year.
+
+@exercise lose: The step that loses a letter
+We said that a lost letter needs no step of its own. But sometimes you want to see it in a run. Write `Lose(m)`: the letter m falls out of the sky and never arrives. The shop notices nothing.
+@draw sky
+@given
+Order(p) == /\ p \notin asked
+            /\ asked' = asked \cup {p}
+            /\ sky' = sky \cup {[from |-> p, wants |-> "seat"]}
+            /\ UNCHANGED <<sold, done>>
+@start
+Lose(m) == 
+@answer
+Lose(m) == /\ m \in sky
+           /\ sky' = sky \ {m}
+           /\ UNCHANGED <<asked, sold, done>>
+@hint Only the sky changes. The other three variables stay the same.
+@hint “The set without m” is written `sky \ {m}`.
+@in losing holds
+@same
+@wrong Loses all letters at once
+Lose(m) == /\ sky' = {}
+           /\ UNCHANGED <<asked, sold, done>>
+@wrong Tells the shop about it
+Lose(m) == /\ sky' = sky \ {m}
+           /\ done' = done \cup {m}
+           /\ UNCHANGED <<asked, sold>>
+@wrong Forgets that the person asked
+Lose(m) == /\ sky' = sky \ {m}
+           /\ asked' = asked \ {m.from}
+           /\ UNCHANGED <<sold, done>>
+@wrong Loses nothing
+Lose(m) == UNCHANGED <<sky, asked, sold, done>>
+@end
+
+@exercise sell: The careful shop
+Write `Sell(m)` for a shop that keeps a book. The book is `done`, the set of all letters it has answered. A letter in the book is not answered again. The letter stays in the sky, because the post may bring it again.
+@draw sky
+@start
+Sell(m) == 
+@answer
+Sell(m) == /\ m \notin done
+           /\ done' = done \cup {m}
+           /\ sold' = sold + 1
+           /\ UNCHANGED <<sky, asked>>
+@hint The guard looks into the book: `m \notin done`.
+@hint Two things change in this step: the book and the number of seats sold.
+@in shop holds
+@same
+@wrong Never looks into the book
+Sell(m) == /\ done' = done \cup {m}
+           /\ sold' = sold + 1
+           /\ UNCHANGED <<sky, asked>>
+@wrong Forgets to write it down
+Sell(m) == /\ m \notin done
+           /\ sold' = sold + 1
+           /\ UNCHANGED <<sky, asked, done>>
+@wrong Trusts the post to bring it once
+Sell(m) == /\ done' = done \cup {m}
+           /\ sold' = sold + 1
+           /\ sky' = sky \ {m}
+           /\ UNCHANGED asked
+@wrong Answers only one letter in all
+Sell(m) == /\ done = {}
+           /\ done' = done \cup {m}
+           /\ sold' = sold + 1
+           /\ UNCHANGED <<sky, asked>>
+@end

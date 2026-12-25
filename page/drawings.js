@@ -1,5 +1,5 @@
 // One drawing for each machine. draw(state, step, bad, more) gives the things on the paper; see draw.js.
-import { box, card, dot, line, person, ring, say, shape, water } from './draw.js'
+import { box, card, dot, letter, line, person, ring, say, shape, water } from './draw.js'
 
 const floor = line('floor', 'M0 260H460')
 const PEOPLE = ['Ada', 'Ben', 'Cem']
@@ -115,15 +115,15 @@ export const DRAWINGS = {
   },
   tank: {
     name: 'A tank room with one key',
-    draw: ({ key, inside }, step, bad) => [floor, box('room', 152, 84, 156, 176, 'deep'), water('w', 164, 124, 132, 32, 1), box('tank', 164, 88, 132, 36, 'solid'), say('t', 230, 74, 'tank room', ''), box('door', 152, 176, 8, 84, 'metal'), dot('hook', 118, 112, 4, 'metal'), say('h', 118, 96, 'hook', ''),
+    draw: ({ key, inside }, step, bad) => [floor, box('room', 152, 84, 156, 176, 'solid'), box('tank', 176, 94, 108, 44, 'deep'), water('w', 178, 137, 104, 30, 1), say('t', 230, 74, 'tank room', ''), box('door', 152, 176, 8, 84, 'metal'), dot('hook', 118, 112, 4, 'metal'), say('h', 118, 96, 'hook', ''),
       [['Ada', 62, 196], ['Ben', 398, 264]].map(([p, out, at]) => [person(p, inside.includes(p) ? at : out, 260, p)]),
-      ['key', 'path', { d: 'M-18 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M-2 0H20V9M12 0V7', class: 'key' }, null, key === 'hook' ? 118 : (key === 'Ada' ? inside.includes('Ada') ? 196 : 62 : inside.includes('Ben') ? 264 : 398), key === 'hook' ? 130 : 174], ring('ring', 230, 214, 78, 66, bad)],
+      ['key', 'path', { d: 'M-18 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M-2 0H20V9M12 0V7', class: 'key' }, null, key === 'hook' ? 118 : (key === 'Ada' ? inside.includes('Ada') ? 196 : 62 : inside.includes('Ben') ? 264 : 398), key === 'hook' ? 130 : 222], ring('ring', 230, 214, 78, 66, bad)],
   },
   chute: {
     name: 'A chute that holds three parcels',
     draw: ({ n, chute, out }, step, bad) => {
       const parcel = (i, x, y, lost) => ['p' + i, 'g', { class: 'card' + (lost ? ' bad' : '') }, [['rect', { x: -21, y: -17, width: 42, height: 34 }], ['path', { d: 'M-21 -7H21', class: 'line' }], ['text', { y: 11, 'text-anchor': 'middle' }, i]], x, y]
-      return [line('chute', 'M110 66V96L330 206H352', 'solid'), line('side', 'M110 30L330 140H352V150', 'line'), box('bin', 344, 224, 110, 52, 'deep'), say('a', 50, 24, 'to send', ''), say('b', 399, 294, 'out', ''), say('c', 226, 252, `chute has ${chute.length}`),
+      return [line('chute', 'M110 66V96L330 206H352', 'line'), line('side', 'M110 30L330 140H352V150', 'line'), box('bin', 344, 224, 110, 52, 'deep'), say('a', 50, 24, 'to send', ''), say('b', 399, 294, 'out', ''), say('c', 226, 252, `chute has ${chute.length}`),
         [1, 2, 3, 4, 5].map(i => { const at = chute.indexOf(i), gone = out.indexOf(i)
           if (at >= 0) return parcel(i, 306 - at * 62, 170 - at * 31)
           if (gone >= 0) return parcel(i, 364 + gone * 20, 246)
@@ -136,5 +136,21 @@ export const DRAWINGS = {
       const at = pc[p], row = at === 'Done' ? 2 : at === 'Take' || at === 'GiveBack' ? 1 : 0
       return [person(p, x, 260, p), box('c' + p, x - 56, 24, 112, 112, 'solid'), [0, 1, 2].map(i => line('l' + p + i, `M${x - 40} ${52 + i * 34}H${x + 40}`, 'line')), card('m' + p, x, 46 + row * 34, at, 'on')]
     }), ['Ben', 'Ada'].map(p => { const has = owners.includes(p); return ['seat' + p, 'g', { class: 'card on' }, [['path', { d: 'M-30 -18H30V-6a6 6 0 0 0 0 12V18H-30V6a6 6 0 0 0 0-12z' }], ['text', { y: 5, 'text-anchor': 'middle' }, '12A']], has ? p === 'Ada' ? 76 : 384 : 230, has ? 232 : 70, has || tickets > 0] }), ring('r1', 76, 232, 46, 30, bad), ring('r2', 384, 232, 46, 30, bad && owners.length > 1)],
+  },
+  sky: {
+    name: 'Letters in the air between two people and a shop',
+    draw: ({ sky, asked, sold }, step, bad) => [floor, person('Ada', 60, 260, 'Ada'), person('Ben', 150, 260, 'Ben'), box('shop', 330, 150, 110, 110, 'deep'), shape('roof', 'M-66 0H66L48-30H-48z', 385, 150, 'solid'), say('s', 385, 282, 'shop', ''), say('n', 385, 214, `sold = ${sold}`),
+      ['Ada', 'Ben'].map((p, i) => letter('l' + p, sky.some(m => m.from === p) ? 200 + i * 70 : 60 + i * 90, sky.some(m => m.from === p) ? 60 + i * 26 : 214, `from ${p}`, 'on', sky.some(m => m.from === p))),
+      say('a', 105, 24, `asked: ${asked.length}`, ''), ring('ring', 385, 208, 60, 34, bad)],
+  },
+  wedding: {
+    name: 'Two people at a wedding',
+    draw: ({ at }, step, bad) => [floor, shape('arch', 'M-70 0V-120a70 70 0 0 1 140 0V0', 230, 260, 'line'), ['Ada', 'Ben'].map((p, i) => { const s = at[p], x = s === 'home' ? i ? 420 : 40 : s === 'thinks' ? i ? 350 : 110 : i ? 262 : 198; return [person(p, x, 260, p), card('c' + p, x + (i ? 1 : -1) * (s === 'yes' || s === 'married' ? 22 : 0), 160, s === 'home' ? 'at home' : s, s === 'married' ? 'on' : '')] }), ring('ring', 230, 200, 214, 84, bad)],
+  },
+  registrar: {
+    name: 'Two people, a registrar, and letters between them',
+    draw: ({ at, book, heard, sky }, step, bad) => [floor, box('desk', 180, 214, 100, 46), book !== 'gone' && person('reg', 230, 214, ''), say('rn', 230, 280, 'registrar', 'name'), card('book', 230, 238, `book: ${book}`, book === 'married' ? 'on' : book === 'gone' ? 'bad' : ''), say('h', 230, 128, heard.length ? `heard ${heard.join(', ')}` : 'heard nobody', ''),
+      ['Ada', 'Ben'].map((p, i) => { const s = at[p], x = i ? 400 : 60, up = sky.some(m => m.kind === 'yes' && m.from === p), far = heard.includes(p); return [person(p, x, 260, p), card('c' + p, x, 160, s === 'home' ? 'at home' : s, s === 'married' ? 'on' : ''), letter('y' + p, up ? i ? far ? 268 : 330 : far ? 192 : 130 : x, up ? far ? 88 : 60 : 130, 'yes', '', up && book !== 'married' && book !== 'home')] }),
+      letter('answer', 230, sky.some(m => m.kind !== 'yes') ? 40 : 150, book, 'on', sky.some(m => m.kind !== 'yes')), ring('ring', 230, 166, 214, 60, bad)],
   },
 }

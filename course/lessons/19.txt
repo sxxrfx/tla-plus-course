@@ -1,0 +1,308 @@
+Two rounds
+chapter 4
+needs 18
+can write a leader who asks first and decides second
+draws The same wedding, with a registrar
+breaks The registrar leaves after the vote
+write The leader’s second round
+film l6
+longer implementation
+problems ps-l6-prepared ps-final-saga ps-l10-sharded
+
+@spec leaves
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Same
+@expect breaks stuck 4
+@label SayYes $1 says yes
+@label No $1 goes home
+@label Hear The yes of $1 arrives
+@label Announce The registrar marries them
+@label CallOff The registrar calls it off
+@label Learn $1 reads the answer
+@label Leave The registrar leaves
+EXTENDS Integers
+VARIABLES at, book, heard, sky
+
+People == {"Ada", "Ben"}
+vars == <<at, book, heard, sky>>
+
+Init == /\ at = [p \in People |-> "thinks"]
+        /\ book = "open"                   \* The registrar has decided nothing yet,
+        /\ heard = {}                      \* and has heard from nobody.
+        /\ sky = {}
+
+SayYes(p) == /\ at[p] = "thinks"           \* First round: a person says yes, by letter.
+             /\ at' = [at EXCEPT ![p] = "yes"]
+             /\ sky' = sky \cup {[kind |-> "yes", from |-> p]}
+             /\ UNCHANGED <<book, heard>>
+
+No(p) == /\ at[p] = "thinks"               \* Whoever hasn’t said yes can still go home.
+         /\ at' = [at EXCEPT ![p] = "home"]
+         /\ UNCHANGED <<book, heard, sky>>
+
+Hear(p) == /\ book = "open"
+           /\ [kind |-> "yes", from |-> p] \in sky
+           /\ heard' = heard \cup {p}      \* The registrar notes who has said yes.
+           /\ UNCHANGED <<at, book, sky>>
+
+Announce == /\ book = "open"               \* Second round: the registrar decides,
+            /\ heard = People              \* but only after hearing from everybody.
+            /\ book' = "married"
+            /\ sky' = sky \cup {[kind |-> "married"]}  \* One letter tells everybody.
+            /\ UNCHANGED <<at, heard>>
+
+CallOff == /\ book = "open"                \* The registrar can lose patience at any time.
+           /\ book' = "home"
+           /\ sky' = sky \cup {[kind |-> "home"]}
+           /\ UNCHANGED <<at, heard>>
+
+Learn(p) == /\ at[p] = "yes"               \* A person who has said yes waits for the answer.
+            /\ book \in {"married", "home"}
+            /\ [kind |-> book] \in sky
+            /\ at' = [at EXCEPT ![p] = book]
+            /\ UNCHANGED <<book, heard, sky>>
+
+Leave == /\ book = "open"                  \* The registrar falls ill and never comes back.
+         /\ book' = "gone"
+         /\ UNCHANGED <<at, heard, sky>>
+
+End == /\ \A p \in People : at[p] \in {"married", "home"}  \* Everybody knows. This is a good end.
+       /\ UNCHANGED vars
+
+Next == \/ \E p \in People : SayYes(p) \/ No(p) \/ Hear(p) \/ Learn(p)
+        \/ Announce \/ CallOff \/ Leave \/ End
+
+Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
+@end
+
+@spec stays
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Same
+@expect holds 56
+@label SayYes $1 says yes
+@label No $1 goes home
+@label Hear The yes of $1 arrives
+@label Announce The registrar marries them
+@label CallOff The registrar calls it off
+@label Learn $1 reads the answer
+EXTENDS Integers
+VARIABLES at, book, heard, sky
+
+People == {"Ada", "Ben"}
+vars == <<at, book, heard, sky>>
+Init == at = [p \in People |-> "thinks"] /\ book = "open" /\ heard = {} /\ sky = {}
+
+SayYes(p) == /\ at[p] = "thinks"           \* A person says yes, by letter, and is now bound.
+             /\ at' = [at EXCEPT ![p] = "yes"]
+             /\ sky' = sky \cup {[kind |-> "yes", from |-> p]}
+             /\ UNCHANGED <<book, heard>>
+
+No(p) == /\ at[p] = "thinks"               \* Whoever hasn’t said yes can still go home.
+         /\ at' = [at EXCEPT ![p] = "home"]
+         /\ UNCHANGED <<book, heard, sky>>
+
+Hear(p) == /\ book = "open"
+           /\ [kind |-> "yes", from |-> p] \in sky
+           /\ heard' = heard \cup {p}      \* The registrar notes who has said yes.
+           /\ UNCHANGED <<at, book, sky>>
+
+Announce == /\ book = "open"
+            /\ heard = People              \* The registrar has heard from everybody,
+            /\ book' = "married"           \* decides,
+            /\ sky' = sky \cup {[kind |-> "married"]}  \* and tells everybody in one letter.
+            /\ UNCHANGED <<at, heard>>
+
+CallOff == /\ book = "open"                \* The registrar can call it off at any time before that.
+           /\ book' = "home"
+           /\ sky' = sky \cup {[kind |-> "home"]}
+           /\ UNCHANGED <<at, heard>>
+
+Learn(p) == /\ at[p] = "yes"
+            /\ book \in {"married", "home"}
+            /\ [kind |-> book] \in sky
+            /\ at' = [at EXCEPT ![p] = book]  \* A person does what the letter says.
+            /\ UNCHANGED <<book, heard, sky>>
+
+End == (\A p \in People : at[p] \in {"married", "home"}) /\ UNCHANGED vars
+Next == Announce \/ CallOff \/ End \/ \E p \in People : SayYes(p) \/ No(p) \/ Hear(p) \/ Learn(p)
+
+Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
+@end
+
+@spec second
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Same
+@label SayYes $1 says yes
+@label No $1 goes home
+@label Hear The yes of $1 arrives
+@label Announce The registrar marries them
+@label CallOff The registrar calls it off
+@label Learn $1 reads the answer
+EXTENDS Integers
+VARIABLES at, book, heard, sky
+
+People == {"Ada", "Ben"}
+vars == <<at, book, heard, sky>>
+Init == at = [p \in People |-> "thinks"] /\ book = "open" /\ heard = {} /\ sky = {}
+SayYes(p) == /\ at[p] = "thinks" /\ at' = [at EXCEPT ![p] = "yes"]
+             /\ sky' = sky \cup {[kind |-> "yes", from |-> p]} /\ UNCHANGED <<book, heard>>
+No(p) == at[p] = "thinks" /\ at' = [at EXCEPT ![p] = "home"] /\ UNCHANGED <<book, heard, sky>>
+Hear(p) == /\ book = "open" /\ [kind |-> "yes", from |-> p] \in sky
+           /\ heard' = heard \cup {p} /\ UNCHANGED <<at, book, sky>>
+CallOff == /\ book = "open" /\ book' = "home"
+           /\ sky' = sky \cup {[kind |-> "home"]} /\ UNCHANGED <<at, heard>>
+Learn(p) == /\ at[p] = "yes" /\ [kind |-> book] \in sky
+            /\ at' = [at EXCEPT ![p] = book] /\ UNCHANGED <<book, heard, sky>>
+
+%%
+
+End == (\A p \in People : at[p] \in {"married", "home"}) /\ UNCHANGED vars
+Next == Announce \/ CallOff \/ End \/ \E p \in People : SayYes(p) \/ No(p) \/ Hear(p) \/ Learn(p)
+Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
+@end
+
+@spec first
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Same
+@label SayYes $1 says yes
+@label No $1 goes home
+@label Hear The yes of $1 arrives
+@label Announce The registrar marries them
+@label CallOff The registrar calls it off
+@label Learn $1 reads the answer
+EXTENDS Integers
+VARIABLES at, book, heard, sky
+
+People == {"Ada", "Ben"}
+vars == <<at, book, heard, sky>>
+Init == at = [p \in People |-> "thinks"] /\ book = "open" /\ heard = {} /\ sky = {}
+SayYes(p) == /\ at[p] = "thinks" /\ at' = [at EXCEPT ![p] = "yes"]
+             /\ sky' = sky \cup {[kind |-> "yes", from |-> p]} /\ UNCHANGED <<book, heard>>
+Hear(p) == /\ book = "open" /\ [kind |-> "yes", from |-> p] \in sky
+           /\ heard' = heard \cup {p} /\ UNCHANGED <<at, book, sky>>
+Announce == /\ book = "open" /\ heard = People /\ book' = "married"
+            /\ sky' = sky \cup {[kind |-> "married"]} /\ UNCHANGED <<at, heard>>
+CallOff == /\ book = "open" /\ book' = "home"
+           /\ sky' = sky \cup {[kind |-> "home"]} /\ UNCHANGED <<at, heard>>
+Learn(p) == /\ at[p] = "yes" /\ [kind |-> book] \in sky
+            /\ at' = [at EXCEPT ![p] = book] /\ UNCHANGED <<book, heard, sky>>
+
+%%
+
+End == (\A p \in People : at[p] \in {"married", "home"}) /\ UNCHANGED vars
+Next == Announce \/ CallOff \/ End \/ \E p \in People : SayYes(p) \/ No(p) \/ Hear(p) \/ Learn(p)
+Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
+@end
+
+{lesson 18} said what a wedding must be. But there Ada could see into Ben’s head. Now nobody can. Ada and Ben are far apart, and there are only letters.
+
+So we add a third person, the registrar. The registrar asks first and decides second. Marry them, and then do it again and call it off.
+
+@bench stays registrar code=SayYes,Hear,Announce,Learn
+end: Everybody knows how it ended.
+Ada, Ben and a registrar, with letters between them.
+
+= Ask first, decide second
+
+In the first round everybody who can do it says yes by letter. In the second round the registrar looks at the list. If everybody has said yes, the answer is “married”. If not, or if it takes too long, the answer is “home”. This is called *two-phase commit*, and most databases that work together use some form of it.
+
+Two lines carry the whole thing.
+
+@read stays No Announce
+
+`No` works only while you are thinking. Once your yes is in the air you can’t go home by yourself any more, because the registrar may have read it. And `Announce` waits until *everybody* is on the list. Leave either line out, and somebody ends up married alone.
+
+The promise is the one from the last lesson, word for word. We only changed how it is done.
+
+= The registrar leaves
+
+Now let Ada and Ben both say yes, and then let the registrar leave.
+
+@bench leaves registrar none run=check
+found: Both have said yes, and nobody can tell them the answer.
+Check it. The promise is never broken, and still something is wrong.
+
+They can’t marry, because nobody has told them to. They can’t go home, because perhaps the registrar has already told the other one “married”. The promise `Same` holds. Nothing wrong happens, because nothing happens at all.
+
+This is the famous weakness of two rounds with one leader: when the leader is gone at the wrong moment, everybody is {stuck}. In real life it means rows in a database that stay locked until somebody finds the lost leader. The next lessons get rid of that weakness.
+
+@ask alone: Ada has said yes and hears nothing for a week. Could Ada just ask Ben?
+- Yes, that always helps | Only sometimes. If Ben has said yes too and is also waiting, they both know nothing.
++ It helps if Ben already knows the answer, or hasn’t said yes yet | If Ben has read the letter, Ada can copy it. If Ben hasn’t said yes, they can both go home. If both have said yes and are waiting, they stay stuck.
+- No, Ben never knows more than Ada | Ben may have read the registrar’s letter already.
+
+@exercise second: The second round
+Write `Announce`. The registrar’s book is still open, and everybody is on the list `heard`. Now the book says "married", and a letter `[kind |-> "married"]` goes up into the sky.
+@draw registrar
+@given
+CallOff == /\ book = "open"
+           /\ book' = "home"
+           /\ sky' = sky \cup {[kind |-> "home"]}
+           /\ UNCHANGED <<at, heard>>
+@start
+Announce == 
+@answer
+Announce == /\ book = "open"
+            /\ heard = People
+            /\ book' = "married"
+            /\ sky' = sky \cup {[kind |-> "married"]}
+            /\ UNCHANGED <<at, heard>>
+@hint It looks a lot like CallOff. It has one more guard.
+@hint “Everybody is on the list” is `heard = People`.
+@in second holds
+@same
+@wrong Doesn’t wait for everybody
+Announce == /\ book = "open"
+            /\ heard /= {}
+            /\ book' = "married"
+            /\ sky' = sky \cup {[kind |-> "married"]}
+            /\ UNCHANGED <<at, heard>>
+@wrong Decides twice
+Announce == /\ heard = People
+            /\ book' = "married"
+            /\ sky' = sky \cup {[kind |-> "married"]}
+            /\ UNCHANGED <<at, heard>>
+@wrong Tells nobody
+Announce == /\ book = "open"
+            /\ heard = People
+            /\ book' = "married"
+            /\ UNCHANGED <<at, heard, sky>>
+@wrong Reads the guests’ minds
+Announce == /\ book = "open"
+            /\ \A p \in People : at[p] = "yes"
+            /\ book' = "married"
+            /\ sky' = sky \cup {[kind |-> "married"]}
+            /\ UNCHANGED <<at, heard>>
+@end
+
+@exercise no: Until when may you go home?
+Write `No(p)`: a person goes home without asking the registrar. When is that safe? Allow it whenever it is safe, and never when it isn’t.
+@draw registrar
+@start
+No(p) == 
+@answer
+No(p) == /\ at[p] = "thinks"
+         /\ at' = [at EXCEPT ![p] = "home"]
+         /\ UNCHANGED <<book, heard, sky>>
+@hint Ada has said yes and goes home. Meanwhile the registrar reads the yes. What happens next?
+@in first holds
+@same
+@wrong Even after a yes
+No(p) == /\ at[p] \in {"thinks", "yes"}
+         /\ at' = [at EXCEPT ![p] = "home"]
+         /\ UNCHANGED <<book, heard, sky>>
+@wrong Only after the registrar has called it off
+No(p) == /\ at[p] = "thinks"
+         /\ book = "home"
+         /\ at' = [at EXCEPT ![p] = "home"]
+         /\ UNCHANGED <<book, heard, sky>>
+@wrong After a yes, as long as the book is open
+No(p) == /\ \/ at[p] = "thinks"
+            \/ at[p] = "yes" /\ book = "open"
+         /\ at' = [at EXCEPT ![p] = "home"]
+         /\ UNCHANGED <<book, heard, sky>>
+@end

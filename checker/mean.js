@@ -132,7 +132,7 @@ const LIBRARY = { Naturals: NATURALS, Integers: INTEGERS, Sequences: SEQUENCES, 
 
 const SIGNS = {
   '\\in': (a, b) => needSet(b).has(a), '\\notin': (a, b) => !needSet(b).has(a),
-  '\\subseteq': (a, b) => V.subset(needSet(a), needSet(b)),
+  '\\subseteq': (a, b) => needSet(a).list().every(x => needSet(b).has(x)),  // nothing is asked of b when a is empty
   '\\cup': (a, b) => V.cup(needSet(a), needSet(b)), '\\cap': (a, b) => V.cap(needSet(a), needSet(b)), '\\': (a, b) => V.minus(needSet(a), needSet(b)),
 }
 
