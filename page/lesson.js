@@ -83,11 +83,24 @@ export function wireLesson(C, view, n) {
   for (const el of $$('.ex', view)) {
     const x = l.blocks.find(b => b.k === 'ex' && b.id === el.dataset.ex)
     if (x.pick) $$('[data-pick]', el).forEach((b, i) => { const see = /^\{"[^}]*\}/.exec(x.pick[i].text), host = $('.draw', b); if (see && x.draw) { const see1 = JSON.parse(see[0]); drawing(host, x.draw)?.draw(see1, '', false, {}) } else host.remove() })
-    else fit($('textarea', el))
+    else { const t = $('textarea', el); t.kept = t.value; fit(t) }
   }
   return { light: k => first[0]?.(k) }
 }
-export const fit = t => { t.rows = Math.max(t.value.split('\n').length + 1, 4) }
+let late = 0
+const typed = new Set()
+/** Keeps every answer that is being written: a moment after the last key, and when the reader leaves. */
+export function keepAnswers(C, n) { clearTimeout(late); for (const t of typed) C.does.draft(n, t.closest('.ex').dataset.ex, t.kept = t.value); typed.clear() }
+export function writing(C, n, t) { fit(t); typed.add(t); clearTimeout(late); late = setTimeout(() => keepAnswers(C, n), 300) }
+/** Another tab has saved something. An answer that is being written here stays. */
+export function lessonAgain(C, n, view) {
+  keepAnswers(C, n)
+  $('.next', view).innerHTML = nextRows(C, n)
+  for (const b of $$('.pn', view)) b.setAttribute('aria-pressed', C.now.marks.includes(`${n}.${b.dataset.p}`))
+  for (const a of $$('.side a[href^="#lesson/"]', view)) a.classList.toggle('ok', C.solvedOne(+a.hash.slice(8)))
+  for (const t of $$('.ex textarea', view)) { const now = C.now.answers[`${n}/${t.closest('.ex').dataset.ex}`]; if (now !== undefined && t.value === t.kept) { t.value = t.kept = now; fit(t) } }
+}
+const fit = t =>{ t.rows = Math.max(t.value.split('\n').length + 1, 4) }
 
 /** One click inside a lesson. Gives back true when it was for the lesson. */
 export function lessonClick(C, n, view, b) {
@@ -101,6 +114,7 @@ export function lessonClick(C, n, view, b) {
     return true
   }
   const el = b.closest('.ex'); if (!el) return false
+  keepAnswers(C, n)
   const x = l.blocks.find(k => k.k === 'ex' && k.id === el.dataset.ex), area = $('textarea', el), done = () => { $('.next', view).innerHTML = nextRows(C, n) }
   if (d.pick) {
     const r = C.does.answer(n, x.id, d.pick)
@@ -109,12 +123,12 @@ export function lessonClick(C, n, view, b) {
   } else if (d.key) { area.focus(); document.execCommand('insertText', false, /^[A-Z]/.test(d.key) || d.key.startsWith('\\') || d.key.startsWith('/') ? d.key + ' ' : d.key) }
   else if (d.do === 'hint') { const k = $$('.hints p', el).length; if (x.hints[k]) $('.hints', el).insertAdjacentHTML('beforeend', `<p class="hint">${prose(x.hints[k])}</p>`); if (k + 1 >= x.hints.length) b.disabled = true }
   else if (d.do === 'show') { area.value = C.does.show(n, x.id); fit(area) }
-  else if (d.do === 'over') { area.value = x.start; fit(area); $('.result', el).innerHTML = ''; area.focus() }
+  else if (d.do === 'over') { area.value = area.kept = x.start; C.does.draft(n, x.id, x.start); fit(area); $('.result', el).innerHTML = ''; area.focus() }
   else if (d.do === 'check') {
     const out = $('.result', el); out.innerHTML = '<p class="hint">Checking</p>'
     setTimeout(() => {
       if (!out.isConnected) return
-      const r = C.does.answer(n, x.id, area.value)
+      const r = C.does.answer(n, x.id, area.kept = area.value)
       out.innerHTML = r.ok ? `<div class="res ok"><div class="head"><h3>${r.ours ? 'That is our answer' : r.head}</h3><p>${r.ours ? 'It works, but it doesn’t count as solved. Clear it and write it yourself.' : `${esc(r.say)} ${r.solved ? `You can now ${l.can}.` : ''}`}</p></div></div>`
         : `<div class="res no"><div class="head"><h3>${esc(r.head)}</h3><p>${r.line ? `Line ${r.line}. ` : ''}${prose(r.say ?? '')}</p></div>${r.run ? '<div class="bench"></div>' : ''}</div>`
       if (r.run) { const b = bench($('.bench', out), l, { ...r.run, draw: x.draw }); b.to(b.length - 1) }

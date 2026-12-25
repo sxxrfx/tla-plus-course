@@ -19,3 +19,7 @@ for (let i = 0; i < n; i++) { const b = document.querySelectorAll('[data-pick]')
 ok('one is right', good === 1); await shot('exercises-4')
 //// solved lessons are still solved after closing and opening the course [reload]
 ok('1 and 25', JSON.stringify(course.state().solved) === '[1,25]'); await go('home'); await shot('exercises-5'); return course.state().solved
+//// half an answer is still there after a look at another page
+await go('lesson/7'); await see('Your answer', 'main').catch(() => 0); await type('Your answer', 'Safe == my half answer', '.ex'); await go('words/invariant'); await go('lesson/7'); await until('the lesson', () => document.querySelector('.ex textarea')); ok('it is there', document.querySelector('.ex textarea').value === 'Safe == my half answer'); await type('Your answer', 'Safe == my other half', '.ex')
+//// and after closing and opening the course [reload]
+await go('lesson/7'); await until('the lesson', () => document.querySelector('.ex textarea')); ok('it is there', document.querySelector('.ex textarea').value === 'Safe == my other half'); ok('it is not solved', !course.state().solved.includes(7)); return document.querySelector('.ex textarea').value

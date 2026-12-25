@@ -65,21 +65,25 @@ function fromOld(raw) {
 
 function store(box, say) {
   let now, last, held = null // why nothing may be written just now
+  let unsaved = [] // changes that found no room; they are made again on top of whatever another tab saves
+  const aside = raw => { const had = box.getItem(KEY + '.broken'); box.setItem(KEY + '.broken', had ? `${had}\n${raw}` : raw); box.removeItem(KEY) }
   const read = () => {
     let raw = null
     try { raw = box.getItem(KEY); held = null } catch { say(held = 'off'); return now ?? clean() }
-    if (raw === null) return now && last ? now : clean(fromOld(box.getItem('tla-course-v1')) ?? {})
+    if (raw === null) return now ?? clean(fromOld(box.getItem('tla-course-v1')) ?? {})
     if (raw === last) return now
     try {
       const x = JSON.parse(raw)
       if (x?.v !== 2) throw 0
       last = raw
-      return clean(x)
+      const next = clean(x)
+      for (const f of unsaved) f(next)
+      return next
     } catch {
       // until the damaged text is safe under another name, nothing is written over it
-      try { box.setItem(KEY + '.broken', raw); box.removeItem(KEY) } catch { held = 'full' }
+      try { aside(raw) } catch { held = 'full' }
       say('broken')
-      return held && now ? now : clean()
+      return now ?? clean()
     }
   }
   now = read()
@@ -91,7 +95,7 @@ function store(box, say) {
       f(next)
       now = next
       const raw = JSON.stringify(next)
-      try { if (held) throw 0; box.setItem(KEY, raw); last = raw; say(null) } catch { say(held ?? 'full') }
+      try { if (held) throw 0; box.setItem(KEY, raw); last = raw; unsaved = []; say(null) } catch { unsaved.push(f); say(held ?? 'full') }
     },
     again() { now = read() },
   }
@@ -134,6 +138,8 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
       change(s => { if (!x.pick) s.answers[k] = t; if (r.ok && !ours) s.solved[k] ??= Date.now() })
       return { ...r, ours, solved: solvedOne(+n) }
     },
+    /** Keeps what stands in the box, checked or not. */
+    draft(n, id, t) { const { start } = exercise(+n, id), k = `${n}/${id}`; change(s => { if (t === start) delete s.answers[k]; else s.answers[k] = String(t) }) },
     show(n, id) { shown.add(`${n}/${id}`); return exercise(+n, id).answer },
     ask(n, id, i) {
       const q = (head(n), lesson(+n)).blocks.find(b => b.k === 'ask' && b.id === id), o = q?.options[i]
@@ -176,7 +182,7 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
     restore(raw) { const { state, ...found } = does.look_at(raw); before = structuredClone(S.now); change(s => { Object.assign(s, state) }); return found },
     /** Changes places with what was there before, so taking it back twice loses nothing either. */
     undo() { if (!before) return false; const b = before; before = structuredClone(S.now); change(s => { Object.assign(s, b) }); return true },
-    forget() { before = structuredClone(S.now); change(s => { Object.assign(s, clean({ look: s.look, specs: s.specs })) }) },
+    forget() { before = structuredClone(S.now); change(s => { Object.assign(s, clean({ look: s.look, specs: s.specs, notes: s.notes })) }) },
   }
 
   return {

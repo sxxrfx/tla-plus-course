@@ -16,6 +16,8 @@ await type('What to check', 'INIT Init\nNEXT Next\nINVARIANT Dim\nSYMMETRY Perms
 await type('Spec', '---- MODULE Lamp ----\nEXTENDS Naturals\nVARIABLES a, b\nInit == a = 0 /\\ b = 0\nNext == (a\' = a + 1 /\\ b\' = b) \\/ (b\' = b + 1 /\\ a\' = a)\n====', '.write'); await type('What to check', 'INIT Init\nNEXT Next', '.write'); await press('Check', '.write'); await see(/states so far/, '.answer'); await press('Stop', '.answer'); await see('Stopped', '.answer'); return text('.answer')
 //// a deleted spec can be put back
 await press('Delete Lamp', '.files'); await gone('Lamp', '.files ul'); await see('Deleted “Lamp”', '.files'); await press('Undo', '.files'); await see('Lamp', '.files ul')
+//// two deleted specs can both be put back
+await press('New spec'); await type('Name', 'Door', '.write'); await sleep(400); await press('Delete Door', '.files'); await press('Delete Lamp', '.files'); await see('Deleted “Lamp”', '.files'); await press('Undo', '.files'); await see('Deleted “Door”', '.files'); await press('Undo', '.files'); await see('Door', '.files ul'); await see('Lamp', '.files ul'); return text('.files')
 //// the specs are still there after closing and opening the course [reload]
 await go('practice'); await see('Lamp', '.files ul'); await see('My first spec', '.files ul'); return text('.files')
 //// Open in Practice brings a spec from a lesson

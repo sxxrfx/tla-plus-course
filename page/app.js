@@ -2,9 +2,9 @@
 import { $, $$, cap, code, count, esc, look, prose, SYMBOLS } from './show.js'
 import { openCourse, readFilms, readWords, KEY } from './core.js'
 import { bench, drawing, stopAll } from './bench.js'
-import { fit, lessonClick, lessonPage, nextRows, wireLesson } from './lesson.js'
+import { keepAnswers, lessonAgain, lessonClick, lessonPage, wireLesson, writing } from './lesson.js'
 import { mapPage, pick, spotOf } from './map.js'
-import { practice, practiceClick, practicePage, run, stopPractice } from './practice.js'
+import { practice, practiceAgain, practiceClick, practicePage, run, stopPractice } from './practice.js'
 import { homePage, place, placePage, settingsPage, words, wordsPage } from './screens.js'
 import { longerLinks, longerName, longerPage, longerClick, wireLonger } from './longer.js'
 import { filesOf } from './text.js'
@@ -55,7 +55,7 @@ function go() {
   if (!(route[0] === 'lesson' && route[2])) scrollTo(0, 0)
   if (before.length) view.focus({ preventScroll: true })
 }
-function leave() { stopAll(); if (route[0] === 'practice') stopPractice(C); if (route[0] === 'lesson') keepPlace(); open = null }
+function leave() { stopAll(); if (route[0] === 'practice') stopPractice(C); if (route[0] === 'lesson') { keepAnswers(C, +route[1]); keepPlace() } open = null }
 function render() {
   stopAll()
   const [name, ...rest] = route, s = SCREENS[name], l = C.now.look, title = typeof s.title === 'function' ? s.title(...rest) : s.title
@@ -97,11 +97,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) keepP
 addEventListener('storage', e => {
   if (e.key !== KEY && e.key !== null) return
   C.again(); bar()
-  if (view.contains(document.activeElement) && document.activeElement.matches('textarea, input')) return
-  if (route[0] !== 'lesson') return render()
-  $('.next', view).innerHTML = nextRows(C, +route[1])
-  for (const b of $$('.pn', view)) b.setAttribute('aria-pressed', C.now.marks.includes(`${route[1]}.${b.dataset.p}`))
-  for (const a of $$('.side a[href^="#lesson/"]', view)) a.classList.toggle('ok', C.solvedOne(+a.hash.slice(8)))
+  if (route[0] === 'lesson') lessonAgain(C, +route[1], view)
+  else if (route[0] === 'practice') practiceAgain(C, view)
+  else if (!(view.contains(document.activeElement) && document.activeElement.matches('textarea, input'))) render()
 })
 
 /* The small window for a word or a sign */
@@ -205,7 +203,7 @@ document.addEventListener('keydown', e => {
 })
 view.addEventListener('input', e => {
   if (e.target.matches('.field input')) words(C, view, route[0], route[1])
-  else if (e.target.matches('.ex textarea')) fit(e.target)
+  else if (e.target.matches('.ex textarea')) writing(C, +route[1], e.target)
 })
 view.addEventListener('practice', e => {
   const s = e.detail.spec, extra = s.with?.length ? s.with.map(w => C.lesson(+route[1]).specs[w]) : [], add = x => C.does.newSpec({ name: x.module, text: `---- MODULE ${x.module} ----\n${x.text.trim()}\n====`, set: x.set.trim() }).id

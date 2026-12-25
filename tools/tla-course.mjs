@@ -28,7 +28,7 @@ const HELP = `The TLA+ course from the command line. Every answer is JSON.
   backup [FILE]                  a copy of your work, the same as the page makes
   look-at FILE                   says what is in a copy and changes nothing
   restore FILE                   puts a copy in place of your work
-  forget                         starts again from lesson 1; your specs stay
+  forget                         starts again from lesson 1; your specs and old notes stay
   undo                           takes back the last restore, forget or remove
   screenshot SCREEN OUT.png [WxH] [SCRIPT.js]
                                  a picture of the page with your work in it, such as lesson/3 or map
@@ -78,7 +78,7 @@ const keep = () => { const now = box.getItem('tla-course-2'); if (now !== null) 
 
 function beside(f) {
   const files = {}, dir = path.dirname(path.resolve(f)), take = t => {
-    for (const m of t.matchAll(/\b(?:EXTENDS\s+([\w\s,]+?)(?=\n|$)|INSTANCE\s+(\w+))/g)) for (const n of (m[1] ?? m[2]).split(/[\s,]+/)) {
+    for (const m of t.replace(/\\\*.*/g, '').matchAll(/\b(?:EXTENDS\s+(\w+(?:\s*,\s*\w+)*)|INSTANCE\s+(\w+))/g)) for (const n of (m[1] ?? m[2]).split(/[\s,]+/)) {
       const g = path.join(dir, n + '.tla')
       if (n && !files[n] && fs.existsSync(g)) take(files[n] = fs.readFileSync(g, 'utf8'))
     }

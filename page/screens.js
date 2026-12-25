@@ -54,7 +54,7 @@ export const settingsPage = C => `<div class="page"><div class="set"><h1>Setting
   <h2>Your work</h2>
   <div class="line1"><span>Save a copy<small>One file with your answers, your specs and your place.</small></span>${btn('Save a copy', 'backup')}</div>
   <div class="line1"><span>Bring back a copy<small>You see what is in it before anything changes.</small></span>${btn('Choose a file', 'choose')}</div>
-  <div class="line1"><span>Start again<small>Forgets your answers, marks and place. Your own specs stay.</small></span>${btn('Start again', 'forget')}</div>
+  <div class="line1"><span>Start again<small>Forgets your answers, marks, place and the texts you have ticked. Your own specs and your old notes stay.</small></span>${btn('Start again', 'forget')}</div>
   <div class="told" role="status"></div>
   <h2>Lamport’s films</h2><p>Leslie Lamport made TLA+, and explains it in a course of films. They open on YouTube, so they need the internet.</p>
   <ul>${Object.values(C.films).map(f => `<li class="line1"><span>${film(f)}</span></li>`).join('')}</ul></div></div>`

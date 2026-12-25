@@ -2,7 +2,7 @@
 import { $, count, esc, SYMBOLS } from './show.js'
 import { bench } from './bench.js'
 
-let id = null, gone = null, work = null, late = 0
+let id = null, gone = [], work = null, late = 0, seen = null, parted = '' // seen is the spec as this tab last read or wrote it
 const now = C => C.now.specs.find(s => s.id === id)
 export const stopPractice = C => { save(C); work?.stop(); work = null }
 const btn = (label, doing, more = '') => `<button class="btn ${more}" data-do="${doing}">${label}</button>`
@@ -12,14 +12,32 @@ export const practicePage = () => '<div class="practice"><div class="files"></di
 function save(C) {
   if (!late) return
   clearTimeout(late); late = 0
-  const t = $('.text textarea'), s = now(C); if (!t || !s) return
-  C.does.write(id, { text: t.value, set: $('.sets textarea').value })
+  const t = $('.text textarea'); if (!t) return
+  C.again()
+  const s = now(C), mine = { text: t.value, set: $('.sets textarea').value }
+  if (s && same(s)) C.does.write(id, mine)
+  else { // another tab changed or deleted it meanwhile, so both texts are kept
+    id = C.does.newSpec({ name: seen.name, ...mine }).id; parted = seen.name
+    $('.write .head input').value = now(C).name; history.replaceState(null, '', `#practice/${id}`)
+  }
+  seen = now(C)
+}
+const same = s => s.text === seen.text && s.set === seen.set
+/** Another tab has saved something. What is being typed here stays. */
+export function practiceAgain(C, view) {
+  save(C)
+  const s = now(C), name = $('.write .head input', view)
+  if (!s || !name) return practice(C, view)
+  if (!same(s)) { work?.stop(); work = null; $('.text textarea', view).value = s.text; $('.sets textarea', view).value = s.set; numbers(null); idle(view) }
+  if (name !== document.activeElement) name.value = s.name
+  seen = s; files(C, view)
 }
 export function practice(C, view, want) {
   if (want && C.now.specs.some(s => s.id === want)) id = want
   if (!now(C)) id = C.now.specs[0]?.id ?? null
+  parted = ''
   files(C, view)
-  const s = now(C), box = $('.write', view)
+  const s = seen = now(C), box = $('.write', view)
   if (!s) { box.innerHTML = '<p class="none">You have no specs. Start a new one, and it will open here.</p>'; $('.answer', view).innerHTML = ''; return }
   box.innerHTML = `<div class="head"><input value="${esc(s.name)}" aria-label="Name" maxlength="80">${btn('Check', 'run', 'main')}</div>
     <div class="text"><div class="nos" aria-hidden="true"></div><textarea spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" wrap="off" aria-label="Spec"></textarea></div>
@@ -38,7 +56,7 @@ export function practice(C, view, want) {
 }
 const idle = view => { $('.answer', view).innerHTML = '<p class="hint">Press Check. The checker goes to every state that can be reached and tests every promise in each one.</p>' }
 function files(C, view) {
-  $('.files', view).innerHTML = `<div class="btns">${btn('New spec', 'new')}</div>${gone ? `<div class="undo"><span>Deleted “${esc(gone.spec.name)}”</span><button class="link" data-do="putback">Undo</button></div>` : ''}<ul>${C.now.specs.map(x => `<li><a href="#practice/${x.id}"${x.id === id ? ' aria-current="true"' : ''}>${esc(x.name)}<small class="${x.result && !x.result.ok ? 'bad' : ''}">${x.result ? esc(x.result.head) : 'Not checked yet'}</small></a><button class="del" data-del="${x.id}" aria-label="Delete ${esc(x.name)}" title="Delete">×</button></li>`).join('')}</ul>`
+  $('.files', view).innerHTML = `<div class="btns">${btn('New spec', 'new')}</div>${parted ? `<div class="undo"><span>Another tab changed “${esc(parted)}” too. What you write here is kept as “${esc(now(C)?.name ?? '')}”.</span></div>` : ''}${gone.length ? `<div class="undo"><span>Deleted “${esc(gone.at(-1).spec.name)}”</span><button class="link" data-do="putback">Undo</button></div>` : ''}<ul>${C.now.specs.map(x => `<li><a href="#practice/${x.id}"${x.id === id ? ' aria-current="true"' : ''}>${esc(x.name)}<small class="${x.result && !x.result.ok ? 'bad' : ''}">${x.result ? esc(x.result.head) : 'Not checked yet'}</small></a><button class="del" data-del="${x.id}" aria-label="Delete ${esc(x.name)}" title="Delete">×</button></li>`).join('')}</ul>`
 }
 function numbers(bad) {
   const t = $('.text textarea'), n = t.value.split('\n').length
@@ -65,8 +83,8 @@ export function practiceClick(C, view, b) {
   if (d.do === 'run') run(C, view)
   else if (d.do === 'halt') { work?.stop(); work = null; $('.answer', view).innerHTML = '<div class="res"><div class="head"><h3>Stopped</h3><p>Nothing is known about the states I had not seen.</p></div></div>' }
   else if (d.do === 'new') { save(C); id = C.does.newSpec().id; location.hash = `practice/${id}` }
-  else if (d.do === 'putback') { C.does.putBack(gone); id = gone.spec.id; gone = null; practice(C, view); location.hash = `practice/${id}` }
-  else if (d.del) { save(C); gone = C.does.remove(d.del); work?.stop(); work = null; practice(C, view) }
+  else if (d.do === 'putback') { const last = gone.pop(); C.does.putBack(last); id = last.spec.id; practice(C, view); location.hash = `practice/${id}` }
+  else if (d.del) { save(C); gone.push(C.does.remove(d.del)); work?.stop(); work = null; practice(C, view) }
   else if (d.key) { $('.text textarea', view).focus(); document.execCommand('insertText', false, d.key) }
   else if (d.line) {
     const t = $('set' in d ? '.sets textarea' : '.text textarea', view), rows = t.value.split('\n'), from = rows.slice(0, d.line - 1).join('\n').length + (d.line > 1 ? 1 : 0)

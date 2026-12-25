@@ -48,6 +48,28 @@ const at = (C, n) => C.lesson(n).blocks.find(b => b.k === 'ex' && !b.pick)
   const { id } = A.does.newSpec({ name: 'Mine' }); B.again(); B.does.remove(id)
   throws('a spec that another tab took away', () => { A.again(); A.does.write(id, { text: 'x' }) }, /no spec/)
 }
+{ // two tabs, and no room for the first one's work
+  const box = shelf(), A = open(box), B = open(box)
+  A.does.mark(1, 1); B.again(); box.room = box.kept.get(KEY).length + 20
+  const { id } = A.does.newSpec({ name: 'Mine', text: 'y'.repeat(500) }); A.does.mark(1, 2)
+  B.does.mark(1, 1); A.again()
+  is('work that could not be saved stays in its tab when another tab saves', [A.trouble, A.now.specs.some(s => s.id === id), A.now.marks], ['full', true, ['1.2']])
+  box.room = Infinity; A.does.look('motion', true); B.again()
+  is('and reaches the other tab once there is room', [A.trouble, B.now.specs.some(s => s.id === id), B.now.marks], [null, true, ['1.2']])
+}
+{ // a new reader without any room
+  const box = shelf({}, 10), C = open(box)
+  for (const n of [4, 5]) C.does.answer(n, at(C, n).id, at(C, n).answer)
+  C.does.mark(1, 1); C.does.newSpec({ name: 'Mine' })
+  is('everything stays in the page, and in a copy', [C.trouble, C.does.state().exercises.length, C.now.marks, C.now.specs.length, Object.keys(JSON.parse(C.does.backup()).state.solved).length], ['full', 2, ['1.1'], 2, 2])
+}
+{ // half an answer
+  const box = shelf(), C = open(box), { id, start } = at(C, 7)
+  C.does.draft(7, id, start + ' half of it')
+  is('an answer that is not checked yet is kept', [open(box).now.answers[`7/${id}`], C.does.state().exercises], [start + ' half of it', []])
+  C.does.draft(7, id, start)
+  is('and forgotten when it is taken away', open(box).now.answers, {})
+}
 { // damaged work
   for (const raw of ['{"v":2,"solved":', 'null', '[]', '7', '""', '{"v":3}', '\0']) {
     const box = shelf({ [KEY]: raw }), C = open(box)
@@ -58,6 +80,9 @@ const at = (C, n) => C.lesson(n).blocks.find(b => b.k === 'ex' && !b.pick)
   const raw = 'x'.repeat(900), box = shelf({ [KEY]: raw }, 1000), C = open(box)
   C.does.mark(1, 1)
   is('damaged work that can’t be put aside is never written over', [box.kept.get(KEY), C.trouble], [raw, 'full'])
+  { const box = shelf({ [KEY]: 'FIRST' }), C = open(box); C.does.mark(1, 1); C.does.newSpec({ name: 'Mine' }); box.kept.set(KEY, 'SECOND'); C.does.mark(1, 2)
+    is('damage while the page is open takes nothing from the page', [C.now.marks, C.now.specs.length, open(box).now.marks], [['1.1', '1.2'], 2, ['1.1', '1.2']])
+    is('and every damaged text is kept', ['FIRST', 'SECOND'].every(t => box.kept.get(KEY + '.broken').includes(t))) }
   const wild = { v: 2, solved: { '1/a': 'yes', '2/b': 5 }, answers: [1], marks: ['1.1', 'x', 4], at: [1], read: 'all', specs: [{ id: 'a', text: 'T' }, { text: 'no id' }, 9], look: { theme: 'pink', size: 21 }, asked: { q: -1 }, notes: { a: 3, b: 'ok' } }
   const W = open(shelf({ [KEY]: JSON.stringify(wild) })).now
   is('only what makes sense is kept', [W.solved, W.answers, W.marks, W.at, W.read, W.specs.length, W.look.theme, W.look.size, W.asked, W.notes], [{ '2/b': 5 }, {}, ['1.1'], null, [], 1, 'auto', 21, {}, { b: 'ok' }])
@@ -86,6 +111,7 @@ const at = (C, n) => C.lesson(n).blocks.find(b => b.k === 'ex' && !b.pick)
   is('a refused copy changes nothing', D.now.marks, ['2.2', '5.5'])
   D.does.forget()
   is('starting again keeps specs and settings', [D.now.marks, D.now.specs.length], [[], 1])
+  { const E = open(shelf({ 'tla-course-v1': JSON.stringify({ done: { sets: 1 }, notes: { sets: 'my note' } }) })); E.does.forget(); is('and the notes', [E.now.notes, E.now.read], [{ sets: 'my note' }, []]) }
 }
 { // the course before this one
   const raw = JSON.stringify({ done: { sets: 1, logic: true, abp: false }, notes: { sets: 'my note' }, theme: 'dark' }), box = shelf({ 'tla-course-v1': raw }), C = open(box)
@@ -129,6 +155,8 @@ try { // the command line
   is('and is still there', say('state').out.marks, ['1.1'])
   fs.writeFileSync(path.join(dir, 'Low.tla'), '---- MODULE Low ----\nTop == 3\n====\n'); fs.writeFileSync(path.join(dir, 'Up.tla'), '---- MODULE Up ----\nEXTENDS Integers, Low\nVARIABLE n\nInit == n = 0\nNext == n < 9 /\\ n\' = n + 1\nOk == n <= Top\n====\n'); fs.writeFileSync(path.join(dir, 'Up.cfg'), 'INIT Init\nNEXT Next\nINVARIANT Ok\n')
   const u = say('check', path.join(dir, 'Up.tla')); is('a spec in a file, with the one it uses', [u.code, u.out.verdict, u.out.name, u.out.trace.length], [1, 'breaks', 'Ok', 5])
+  fs.writeFileSync(path.join(dir, 'Two.tla'), '---- MODULE Two ----\nEXTENDS Integers,\n        Low \\* the other file\nVARIABLE n\nInit == n = 0\nNext == n < 9 /\\ n\' = n + 1\nOk == n <= Top\n====\n'); fs.copyFileSync(path.join(dir, 'Up.cfg'), path.join(dir, 'Two.cfg'))
+  { const u = say('check', path.join(dir, 'Two.tla')); is('and when it is named on the second line', [u.out.verdict, u.out.name], ['breaks', 'Ok']) }
   // closed in the middle of saving: the old work or the new, never half of it
   const child = i => new Promise(done => { const p = execFile(process.execPath, [CLI, 'mark', '2', String(i), '--data', data], () => done()); setTimeout(() => p.kill('SIGKILL'), 60 + i * 9) })
   for (let i = 1; i <= 24; i++) { await child(i); fs.rmSync(data + '.lock', { force: true }); if (JSON.parse(fs.readFileSync(data, 'utf8')).v !== 2) bad.push('a command that was stopped left half a file') }
