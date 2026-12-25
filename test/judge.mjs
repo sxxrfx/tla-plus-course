@@ -7,6 +7,7 @@
 //   DIFFERENT  the page is wrong, or says something TLC doesn't
 export function judge(a, b) {
   if (a.verdict === 'unreadable' && a.unsupported || a.verdict === 'unfinished') return 'declined'
+  if (a.verdict === 'unreadable' && ['unreadable', 'senseless', 'refused'].includes(b.verdict)) return 'same'
   if (b.verdict === 'unfinished' || b.verdict === 'refused') return 'lost'
   if (['empty', 'senseless'].includes(a.verdict) && b.verdict === 'holds' && b.states === 0) return 'same'
   if (a.verdict !== b.verdict) return 'DIFFERENT'

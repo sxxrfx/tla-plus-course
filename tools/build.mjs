@@ -49,7 +49,9 @@ function join(root) {
 }
 
 const lessons = fs.readdirSync(at('course/lessons')).filter(f => /^\d+\.txt$/.test(f)).sort().map(f => read('course/lessons', f))
-const texts = { lessons, words: read('course/words.txt'), films: read('course/films.txt'), chapters: read('course/chapters.txt'), longer: {} }
+// the reader's page doesn't need the wrong answers that only the tests use
+const forReader = t => t.replace(/^@wrong [\s\S]*?(?=^@)/gm, '').replace(/^@expect .*\n/gm, '')
+const texts = { lessons: lessons.map(forReader), words: read('course/words.txt'), films: read('course/films.txt'), chapters: read('course/chapters.txt'), longer: {} }
 
 // the older text: its pages without the twelve experiments that the benches replaced
 const pages = {}
@@ -70,7 +72,15 @@ for (const { id, title } of JSON.parse(read('course/words/order.json'))) {
   for (const [, p, meta, name] of html.matchAll(/<article class="problem" id="([^"]+)">\s*<p class="problem-meta">([\s\S]*?)<\/p>\s*<h2>([\s\S]*?)<\/h2>/g)) texts.longer[p] = [name, id, LEVEL[/[●○]{3}/.exec(meta)[0]], /class="domain">([^<]*)/.exec(meta)[1]]
 }
 
-const pack = (t, o) => deflateRawSync(Buffer.from(t), { level: 9, ...o }).toString('base64')
+// Seven bits in each character, which is a tenth smaller than base64. page/shell.html reads it back.
+const HIGH = new Set([0, 10, 13, 39, 60, 92])
+function pack(t) {
+  let out = '', a = 0, n = 0
+  const put = v => { out += String.fromCharCode(HIGH.has(v) ? v + 128 : v) }
+  for (const byte of deflateRawSync(Buffer.from(t), { level: 9, memLevel: 9 })) { a = (a << 8 | byte) & 0x7fff; n += 8; while (n > 6) put(a >> (n -= 7) & 127) }
+  if (n) put(a << 7 - n & 127)
+  return out
+}
 const font = f => fs.readFileSync(at('page/fonts', f)).toString('base64')
 const face = (f, style) => `@font-face{font-family:Stix;font-style:${style};font-display:swap;src:url(data:font/woff2;base64,${font(f)}) format("woff2")}`
 const [first, later] = read('page/look.css').split('/* later */\n')

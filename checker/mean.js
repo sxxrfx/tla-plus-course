@@ -232,6 +232,7 @@ const COMPILE = {
     if (body.level === 3 && b.sets.some(c => c.level)) stop('Around a promise about whole runs, this set must stay the same all the time.', n.at, true)
     const rows = (e, s, t) => { const out = []; b.each(e, s, t, x => { out.push(x); return false }); return out }
     return code(n, kids, 0, {
+      choice: !n.all,
       ev: tag(n.at, n.all ? (e, s, t) => !b.each(e, s, t, x => !bool(body, x, s, t)) : (e, s, t) => b.each(e, s, t, x => bool(body, x, s, t))),
       go: n.all
         ? (e, s, t, k) => { const all = rows(e, s, t), from = i => i === all.length ? k() : body.go(all[i], s, t, () => from(i + 1)); return from(0) }
@@ -419,6 +420,7 @@ const both = (n, items) => code(n, items, 0, {
 // which definition and which line of the spec the step being built came through
 export const trail = []
 const either = (n, items) => code(n, items, 0, {
+  choice: true,
   ev: (e, s, t) => { for (const c of items) if (bool(c, e, s, t)) return true; return false },
   go: (e, s, t, k) => {
     for (const c of items) {
@@ -605,7 +607,7 @@ function use(n, name, at, args, cx, entry = lookup(cx, name), instance = null) {
       const env = e => { let x = base(e); for (const p of put) x = push(p(e), x); return x }
       const body = () => entry.code
       const free = !entry.refs ? NONE : instance ? new Set([...entry.refs].filter(r => r < instance.entry.depth)) : entry.refs
-      const about = { name, at: entry.at, module: entry.module }
+      const about = { name, at: entry.at, module: entry.module, step: entry.level === 2, choice: () => body().choice }
       const c = code(n, [...args, ...instance ? instance.given : []], entry.level, {
         ev: (e, s, t) => body().ev(env(e), s, t),
         go: (e, s, t, k) => {
@@ -616,7 +618,7 @@ function use(n, name, at, args, cx, entry = lookup(cx, name), instance = null) {
         parts: entry.level === 3 || !args.length ? e => [[body(), env(e)]] : null,
         tem: e => tem(body(), env(e)),
         slot: e => body().slot?.(env(e)) ?? -1, next: e => body().next?.(env(e)) ?? -1, vars: e => body().vars?.(env(e)) ?? null,
-        through: true,
+        through: true, choice: true,
       })
       if (entry.code?.keep) c.keep = (e, s, t, k) => entry.code.keep(env(e), s, t, k)
       if (entry.code?.box) c.box = true

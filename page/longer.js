@@ -4,10 +4,6 @@ import { figure } from './figures.js'
 import TEXTS from 'texts'
 
 let pages = null, coming = null
-export async function unpack(base64) {
-  const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0))
-  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()
-}
 // a script tag, because a page opened from a folder may not fetch its neighbours
 const load = () => coming ??= new Promise((yes, no) => {
   globalThis.longer = async text => { pages = JSON.parse(await unpack(text)); yes() }

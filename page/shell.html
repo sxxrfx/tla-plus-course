@@ -15,6 +15,10 @@
 <main tabindex="-1">%%HOME%%</main>
 <noscript><p class="page lead">This course checks specs inside the page, so it needs JavaScript.</p></noscript>
 <script type="text/plain" id="pack">%%PACK%%</script>
-<script>(async()=>{try{const b=Uint8Array.from(atob(document.getElementById('pack').textContent),c=>c.charCodeAt(0)),t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(),[look,code]=t.split('\0');document.head.append(Object.assign(document.createElement('style'),{textContent:look}));(0,eval)(code)}catch(e){document.documentElement.className='';document.querySelector('.bar').textContent='The course could not start in this browser. '+e;throw e}})()</script>
+<script>
+// Seven bits in each character; the few that a page or a script would swallow are 128 higher. tools/build.mjs writes it.
+const unpack=s=>{const b=new Uint8Array(s.length*7>>3);let a=0,n=0,k=0;for(let i=0;i<s.length;i++){a=a<<7|s.charCodeAt(i)&127;n+=7;if(n>7)b[k++]=a>>(n-=8)}return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
+(async()=>{try{const [look,code]=(await unpack(document.getElementById('pack').textContent)).split('\0');document.head.append(Object.assign(document.createElement('style'),{textContent:look}));(0,eval)(code)}catch(e){document.documentElement.className='';document.querySelector('.bar').textContent='The course could not start in this browser. '+e;throw e}})()
+</script>
 </body>
 </html>

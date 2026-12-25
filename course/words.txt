@@ -88,6 +88,12 @@ lesson: 13
 say: Ada looks, Ben looks, Ada takes
 not: “Ada and Ben at the same time.” We always say who goes first.
 
+label
+means: A name with a colon, in PlusCal. A new step starts there.
+lesson: 16
+say: Take: tickets := tickets - 1;
+not: A line. Ten lines under one label are still one step.
+
 lease
 means: A key that stops working at a fixed time.
 lesson: 33
@@ -157,6 +163,13 @@ safety
 means: A promise that nothing bad ever happens.
 lesson: 24
 say: []Promise
+
+sequence
+also: list, tuple
+means: A list in order. The same thing can be in it twice.
+lesson: 15
+say: <<1, 2, 3>>
+not: A set. A set has no first element.
 
 set
 means: A collection of different things, in no order.

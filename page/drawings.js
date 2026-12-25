@@ -113,4 +113,28 @@ export const DRAWINGS = {
       [['Ada', 76], ['Ben', 384]].map(([p, x]) => [person(p, x, 260, p), ['note' + p, 'g', { class: 'card' }, [['rect', { x: -34, y: -16, width: 68, height: 32 }], ['text', { y: 5, 'text-anchor': 'middle' }, '1 left']], x, 150, saw.includes(p)]]),
       ['Ben', 'Ada'].map(p => { const has = owners.includes(p); return ['seat' + p, 'g', { class: 'card on' }, [['path', { d: 'M-30 -18H30V-6a6 6 0 0 0 0 12V18H-30V6a6 6 0 0 0 0-12z' }], ['text', { y: 5, 'text-anchor': 'middle' }, '12A']], has ? p === 'Ada' ? 76 : 384 : 230, has ? 232 : 88, has || tickets > 0] }), ring('r1', 76, 232, 46, 30, bad), ring('r2', 384, 232, 46, 30, bad && owners.length > 1)],
   },
+  tank: {
+    name: 'A tank room with one key',
+    draw: ({ key, inside }, step, bad) => [floor, box('room', 152, 84, 156, 176, 'deep'), water('w', 164, 124, 132, 32, 1), box('tank', 164, 88, 132, 36, 'solid'), say('t', 230, 74, 'tank room', ''), box('door', 152, 176, 8, 84, 'metal'), dot('hook', 118, 112, 4, 'metal'), say('h', 118, 96, 'hook', ''),
+      [['Ada', 62, 196], ['Ben', 398, 264]].map(([p, out, at]) => [person(p, inside.includes(p) ? at : out, 260, p)]),
+      ['key', 'path', { d: 'M-18 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M-2 0H20V9M12 0V7', class: 'key' }, null, key === 'hook' ? 118 : (key === 'Ada' ? inside.includes('Ada') ? 196 : 62 : inside.includes('Ben') ? 264 : 398), key === 'hook' ? 130 : 174], ring('ring', 230, 214, 78, 66, bad)],
+  },
+  chute: {
+    name: 'A chute that holds three parcels',
+    draw: ({ n, chute, out }, step, bad) => {
+      const parcel = (i, x, y, lost) => ['p' + i, 'g', { class: 'card' + (lost ? ' bad' : '') }, [['rect', { x: -21, y: -17, width: 42, height: 34 }], ['path', { d: 'M-21 -7H21', class: 'line' }], ['text', { y: 11, 'text-anchor': 'middle' }, i]], x, y]
+      return [line('chute', 'M110 66V96L330 206H352', 'solid'), line('side', 'M110 30L330 140H352V150', 'line'), box('bin', 344, 224, 110, 52, 'deep'), say('a', 50, 24, 'to send', ''), say('b', 399, 294, 'out', ''), say('c', 226, 252, `chute has ${chute.length}`),
+        [1, 2, 3, 4, 5].map(i => { const at = chute.indexOf(i), gone = out.indexOf(i)
+          if (at >= 0) return parcel(i, 306 - at * 62, 170 - at * 31)
+          if (gone >= 0) return parcel(i, 364 + gone * 20, 246)
+          return i > n ? parcel(i, 50, 44 + (i - n) * 38) : parcel(i, 60, 252, true) }).slice(0, Math.max(4, n)), ring('ring', 60, 252, 40, 34, bad)]
+    },
+  },
+  recipe: {
+    name: 'Two buyers, each with a recipe card and a bookmark',
+    draw: ({ tickets, owners, pc }, step, bad) => [floor, box('shop', 180, 30, 100, 80), say('t', 230, 134, `tickets = ${tickets}`), [['Ada', 76], ['Ben', 384]].map(([p, x]) => {
+      const at = pc[p], row = at === 'Done' ? 2 : at === 'Take' || at === 'GiveBack' ? 1 : 0
+      return [person(p, x, 260, p), box('c' + p, x - 56, 24, 112, 112, 'solid'), [0, 1, 2].map(i => line('l' + p + i, `M${x - 40} ${52 + i * 34}H${x + 40}`, 'line')), card('m' + p, x, 46 + row * 34, at, 'on')]
+    }), ['Ben', 'Ada'].map(p => { const has = owners.includes(p); return ['seat' + p, 'g', { class: 'card on' }, [['path', { d: 'M-30 -18H30V-6a6 6 0 0 0 0 12V18H-30V6a6 6 0 0 0 0-12z' }], ['text', { y: 5, 'text-anchor': 'middle' }, '12A']], has ? p === 'Ada' ? 76 : 384 : 230, has ? 232 : 70, has || tickets > 0] }), ring('r1', 76, 232, 46, 30, bad), ring('r2', 384, 232, 46, 30, bad && owners.length > 1)],
+  },
 }

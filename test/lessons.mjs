@@ -1,21 +1,33 @@
 // Runs everything the lessons claim. Each spec goes through the page's checker and TLC, and both must say what the lesson says.
 // In each exercise the empty start and every wrong answer must be refused, and our own answer accepted.
-//   node test/lessons.mjs [number]
-//   node test/lessons.mjs --quick    only the page's checker, a second or two
+//   node test/lessons.mjs [numbers]
+//   node test/lessons.mjs --quick [numbers]    only the page's checker, a second or two
 import fs from 'node:fs'
+import os from 'node:os'
+import { execFileSync } from 'node:child_process'
 import path from 'node:path'
 import { filesOf, readLesson, bare, places } from '../page/text.js'
 import { judge as mark } from '../page/judge.js'
 import { answer, graph, worth } from '../checker/graph.js'
-import { tlc, warm, pool } from './tlc.mjs'
+import { tlc, warm, pool, JAR } from './tlc.mjs'
 import { judge, tell } from './judge.mjs'
 import { readWords, readFilms } from '../page/core.js'
 import { DRAWINGS } from '../page/drawings.js'
 
-const dir = path.resolve(import.meta.dirname, '../course/lessons'), quick = process.argv[2] === '--quick', only = quick ? null : process.argv[2]
-const lessons = fs.readdirSync(dir).filter(f => f.endsWith('.txt') && (!only || Number(only) === parseInt(f))).sort().map(f => readLesson(fs.readFileSync(path.join(dir, f), 'utf8'), parseInt(f)))
+const dir = path.resolve(import.meta.dirname, '../course/lessons'), args = process.argv.slice(2), quick = args.includes('--quick'), only = args.map(Number).filter(Boolean)
+const lessons = fs.readdirSync(dir).filter(f => f.endsWith('.txt') && (!only.length || only.includes(parseInt(f)))).sort().map(f => readLesson(fs.readFileSync(path.join(dir, f), 'utf8'), parseInt(f)))
 const faults = [], jobs = []
 const wrong = (l, text) => faults.push(`lesson ${l.id}: ${text}`)
+// What the lesson shows as the translation of a PlusCal program must be what the real translator writes.
+const plain = s => s.replace(/\\\*.*$/gm, '').replace(/\s+/g, ' ')
+function translated(l, s) {
+  const [files, root] = filesOf(l, s.name), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pcal-')), f = path.join(dir, root + '.tla')
+  fs.writeFileSync(f, files[root].replace(/^\\\* BEGIN TRANSLATION[\s\S]*?^\\\* END TRANSLATION.*$/m, ''))
+  execFileSync('java', ['-XX:TieredStopAtLevel=1', '-cp', JAR, 'pcal.trans', '-nocfg', root + '.tla'], { cwd: dir, stdio: 'ignore' })
+  const theirs = fs.readFileSync(f, 'utf8')
+  fs.rmSync(dir, { recursive: true })
+  if (plain(theirs) !== plain(files[root])) wrong(l, `${s.name} doesn’t show what the PlusCal translator writes`)
+}
 const limit = { most: 100000 }
 let endless = 0
 const course = path.dirname(dir), text = f => fs.readFileSync(path.join(course, f), 'utf8')
@@ -32,6 +44,7 @@ for (const l of lessons) {
   for (const s of l.blocks.flatMap(b => b.specs ?? (b.spec ? [b.spec, b.swap ?? b.spec] : []))) if (!l.specs[s]) wrong(l, `there is no spec ${s}`)
   for (const s of Object.values(l.specs)) {
     if (s.text.includes('%%') || s.set.includes('%%') || !s.set.trim()) continue
+    if (!quick && s.text.includes('--algorithm')) translated(l, s)
     const files = filesOf(l, s.name), r = answer(...files, limit)
     if (s.expect) {
       const [verdict, a, b] = s.expect.split(' ')

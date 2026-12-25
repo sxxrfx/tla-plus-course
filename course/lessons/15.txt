@@ -1,0 +1,249 @@
+A queue with an end
+chapter 3
+needs 12 13
+can write a queue that never loses a thing and never overflows
+draws A chute that holds three parcels
+breaks The fourth parcel lands on the third
+write The rule that stops the sender
+longer fifo app-state
+problems ps-b2-pool ps-b4-toast
+
+@spec crush
+@set INIT Init
+@set NEXT Next
+@set INVARIANT NothingLost
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 5
+@label Put Put a parcel in
+@label Take Take a parcel out
+EXTENDS Integers, Sequences
+VARIABLES n, chute, out
+
+Init == /\ n = 0                       \* At the start, no parcel is on its way,
+        /\ chute = <<>>                \* the chute is empty,
+        /\ out = <<>>                  \* and nothing has come out.
+
+Put == /\ n < 4                        \* Four parcels in all are enough to try it.
+       /\ n' = n + 1                   \* The next parcel gets the next number.
+       /\ chute' = IF Len(chute) < 3
+                   THEN Append(chute, n + 1)       \* If there is room, it goes to the end of the chute.
+                   ELSE [chute EXCEPT ![3] = n + 1]  \* If not, it lands on parcel number 3 in the chute.
+       /\ UNCHANGED out
+
+Take == /\ chute /= <<>>               \* If something is in the chute,
+        /\ out' = Append(out, Head(chute))  \* its first parcel comes out,
+        /\ chute' = Tail(chute)        \* and the rest moves up.
+        /\ UNCHANGED n
+
+Next == Put \/ Take
+
+NothingLost == out \o chute = [i \in 1..n |-> i]  \* The promise: what came out, and then what is in the chute, is 1, 2, 3 and so on up to n.
+@end
+
+@spec stops
+@set INIT Init
+@set NEXT Next
+@set INVARIANTS NothingLost Fits
+@set CHECK_DEADLOCK FALSE
+@expect holds 14
+@label Put Put a parcel in
+@label Take Take a parcel out
+EXTENDS Integers, Sequences
+VARIABLES n, chute, out
+
+Init == n = 0 /\ chute = <<>> /\ out = <<>>
+
+Put == /\ n < 4
+       /\ Len(chute) < 3               \* The sender waits until there is room.
+       /\ n' = n + 1
+       /\ chute' = Append(chute, n + 1)
+       /\ UNCHANGED out
+
+Take == chute /= <<>> /\ out' = Append(out, Head(chute)) /\ chute' = Tail(chute) /\ UNCHANGED n
+
+Next == Put \/ Take
+
+NothingLost == out \o chute = [i \in 1..n |-> i]
+Fits == Len(chute) <= 3
+@end
+
+@spec sums
+EXTENDS Integers, Sequences
+chute == <<5, 8, 2>>
+@end
+
+@spec yours
+@set INIT Init
+@set NEXT Next
+@set INVARIANTS NothingLost Fits
+@set CHECK_DEADLOCK FALSE
+@label Put Put a parcel in
+@label Take Take a parcel out
+EXTENDS Integers, Sequences
+VARIABLES n, chute, out
+
+Init == n = 0 /\ chute = <<>> /\ out = <<>>
+
+%%
+
+Take == chute /= <<>> /\ out' = Append(out, Head(chute)) /\ chute' = Tail(chute) /\ UNCHANGED n
+
+Next == (n < 5 /\ Put) \/ Take
+NothingLost == out \o chute = [i \in 1..n |-> i]
+Fits == Len(chute) <= 3
+@end
+
+@spec taking
+@set INIT Init
+@set NEXT Next
+@set INVARIANTS NothingLost Fits
+@set CHECK_DEADLOCK FALSE
+@label Put Put a parcel in
+@label Take Take a parcel out
+EXTENDS Integers, Sequences
+VARIABLES n, chute, out
+
+Init == n = 0 /\ chute = <<>> /\ out = <<>>
+Put == n < 5 /\ Len(chute) < 3 /\ n' = n + 1 /\ chute' = Append(chute, n + 1) /\ UNCHANGED out
+
+%%
+
+Next == Put \/ Take
+NothingLost == out \o chute = [i \in 1..n |-> i]
+Fits == Len(chute) <= 3
+@end
+
+Parcels slide down a chute to the post room. The chute holds three. Someone at the top puts parcels in, someone at the bottom takes them out, and the two never talk to each other.
+
+Put parcels in faster than you take them out.
+
+@bench crush chute
+bad: Parcel 4 has landed on parcel 3. Number 3 is gone.
+A chute that holds three parcels. The numbers show the order they were put in.
+
+= A list in order
+
+A {set} doesn’t know which thing came first. Here the order matters, so the chute is a {sequence}: a list with a first place, a second place and so on. TLA+ writes it with `<<` and `>>`.
+
+@def sequence
+A list in order. The same thing can be in it twice.
+not: A set. `{1, 2}` and `{2, 1}` are the same set, but `<<1, 2>>` and `<<2, 1>>` are two different sequences.
+
+@calc sums
+chute | Three parcels. Number 5 is first in line.
+Head(chute) | The first one.
+Tail(chute) | Everything after the first one.
+Append(chute, 9) | The same list with 9 at the end.
+Len(chute) | How long it is.
+chute[2] | What is in the second place.
+<<1, 2>> \o <<3>> | Two lists, one after the other.
+
+`Head` and `Tail` work only when the list isn’t empty. The first parcel of an empty chute means nothing, so `Take` asks for `chute /= <<>>` first.
+
+= A promise about the whole trip
+
+What should a chute promise? “It never holds more than three” isn’t enough. The chute above never holds more than three, and it still lost a parcel. We want this: nothing is lost, nothing comes twice, and the order stays the same.
+
+One line says all of it. Take what came out. Put behind it what is still in the chute. That must be exactly the parcels 1, 2, 3 and so on, up to the last one sent.
+
+@code
+out \o chute = [i \in 1..n |-> i]
+:The list on the right has n places, and in place i is the number i. You saw it in lesson 12.
+
+This is why the spec has the variable `out`. No real chute remembers what came out of it. We keep that list only to be able to say the promise.
+
+= Stop the sender
+
+@pair crush stops chute code=Put
+left: Fails: always takes one more
+right: Works: the sender waits
+bad: Parcel 4 has landed on parcel 3. Number 3 is gone.
+Put four parcels in on the right as well. When does the button go grey?
+
+A chute has an end, and so has every queue in a computer. When it is full you have three choices. You can throw a parcel away and say so. You can build a longer chute, which only moves the day it is full. Or you can make the sender wait. Programmers call the last one *back pressure*.
+
+There is no fourth choice. A design that doesn’t say what happens when the queue is full has chosen the first one, without the “say so”.
+
+@ask empty: The chute holds `<<2, 3>>` and `out` is `<<1>>`. Now `Take` happens. What is the state after it?
+- chute is <<2>> and out is <<1, 3>> | That takes the last parcel. A chute gives you the first one.
++ chute is <<3>> and out is <<1, 2>> | The head goes to the end of out. The tail stays in the chute.
+- chute is <<3>> and out is <<2, 1>> | Append puts the new thing at the end, not at the front.
+
+@exercise put: Stop the sender
+Write `Put`. The next parcel has the number `n + 1`. It goes to the end of the chute. When there are 3 parcels in the chute, the sender waits. (How many parcels there are in all is written somewhere else. You don’t need to care.)
+@draw chute
+@given
+Take == /\ chute /= <<>>
+        /\ out' = Append(out, Head(chute))
+        /\ chute' = Tail(chute)
+        /\ UNCHANGED n
+@start
+Put == 
+@answer
+Put == /\ Len(chute) < 3
+       /\ n' = n + 1
+       /\ chute' = Append(chute, n + 1)
+       /\ UNCHANGED out
+@hint Start with the guard. `Len(chute)` is the number of parcels in it.
+@hint After this step the last number is n + 1. That is the new n.
+@hint Three variables, three lines: n, chute and out.
+@in yours holds
+@same
+@wrong Has no guard
+Put == /\ n' = n + 1
+       /\ chute' = Append(chute, n + 1)
+       /\ UNCHANGED out
+@wrong Lets one too many in
+Put == /\ Len(chute) <= 3
+       /\ n' = n + 1
+       /\ chute' = Append(chute, n + 1)
+       /\ UNCHANGED out
+@wrong Stops too early
+Put == /\ Len(chute) < 2
+       /\ n' = n + 1
+       /\ chute' = Append(chute, n + 1)
+       /\ UNCHANGED out
+@wrong Puts it at the front
+Put == /\ Len(chute) < 3
+       /\ n' = n + 1
+       /\ chute' = <<n + 1>> \o chute
+       /\ UNCHANGED out
+@wrong Gives it the old number
+Put == /\ Len(chute) < 3
+       /\ n' = n + 1
+       /\ chute' = Append(chute, n)
+       /\ UNCHANGED out
+@end
+
+@exercise take: The first one out
+Now the other end. Write `Take`: the first parcel comes out of the chute and goes to the end of `out`.
+@draw chute
+@start
+Take == 
+@answer
+Take == /\ chute /= <<>>
+        /\ out' = Append(out, Head(chute))
+        /\ chute' = Tail(chute)
+        /\ UNCHANGED n
+@hint Can you take something out of an empty chute?
+@hint The first parcel is `Head(chute)`. What is left is `Tail(chute)`.
+@in taking holds
+@same
+@wrong Takes from an empty chute
+Take == /\ out' = Append(out, Head(chute))
+        /\ chute' = Tail(chute)
+        /\ UNCHANGED n
+@wrong Takes the last one
+Take == /\ chute /= <<>>
+        /\ out' = Append(out, chute[Len(chute)])
+        /\ chute' = SubSeq(chute, 1, Len(chute) - 1)
+        /\ UNCHANGED n
+@wrong Leaves the parcel in the chute
+Take == /\ chute /= <<>>
+        /\ out' = Append(out, Head(chute))
+        /\ UNCHANGED <<n, chute>>
+@wrong Drops it on the floor
+Take == /\ chute /= <<>>
+        /\ chute' = Tail(chute)
+        /\ UNCHANGED <<n, out>>
+@end

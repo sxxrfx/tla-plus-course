@@ -110,11 +110,13 @@ export function filesOf(lesson, name, put = null) {
   return [files, s.module, fill(s.set)]
 }
 
-/** The lines of each definition, so a step or a promise can point at its text: name -> [first, last], from 1. */
+/** The lines of each definition, so a step or a promise can point at its text: name -> [first, last], from 1. A PlusCal program goes by the name “program”. */
 export function places(text) {
   const out = {}, lines = text.split('\n')
-  let now = null
+  let now = null, program = false
   lines.forEach((line, i) => {
+    if (/^\(\* *--/.test(line)) { program = true; out.program = [i + 1, i + 1] }
+    if (program) { out.program[1] = i + 1; program = !line.includes('*)'); return }
     const m = /^([A-Za-z_]\w*)(\([^=]*\)|\[[^=]*\])? *==(?!=)/.exec(line)
     if (m) out[now = m[1]] = [i + 1, i + 1]
     else if (/^\S/.test(line)) now = null

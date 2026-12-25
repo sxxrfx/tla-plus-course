@@ -104,9 +104,10 @@ function whole(s, model, message) {
   if (open.length) throw Object.assign(new Broken(`${message} ${open.join(' and ')}.`, trail.at(-1)?.at ?? model.next[0].code.at), { missing: open })
 }
 
-// what the reader is told about the step just made: the first named action under Next, or the line of the choice
+// what the reader is told about the step just made: its action, or the line of the choice.
+// A definition that only offers a choice of other actions isn't the action itself. TLC names steps the same way.
 function via() {
-  const named = trail.find(x => x.name), last = trail.at(-1)
+  const steps = trail.filter(x => x.step), named = steps.find(x => !x.choice()) ?? steps.at(-1), last = trail.at(-1)
   if (!named) return { name: null, args: [], at: last?.at ?? null }
   let values = []
   try { values = named.slots().map(v => v.get ? v.get(named.s, null) : v).filter(v => !v?.env) } catch { values = [] }

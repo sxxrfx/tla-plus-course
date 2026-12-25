@@ -1,0 +1,482 @@
+Write it like a program
+chapter 3
+needs 13
+can write a spec as steps in order, and read the TLA+ it turns into
+draws A recipe card for each buyer
+breaks A new line in the recipe adds a gap
+write The action that a label turns into
+longer pluscal
+problems ps-b4-combobox ps-b2-gateway
+
+@spec gap
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 5
+@label Look $1 looks
+@label Take $1 takes
+EXTENDS Integers, FiniteSets
+
+(* --algorithm shop
+variables tickets = 1, owners = {};         \* At the start: one ticket, and nobody owns it.
+
+process buyer \in {"Ada", "Ben"}            \* Ada and Ben both follow the same recipe.
+begin
+  Look:                                     \* First step.
+    await tickets > 0;                      \* Wait here until a ticket is left.
+  Take:                                     \* Second step. The other one may move before it.
+    tickets := tickets - 1;                 \* One ticket less.
+    owners := owners \cup {self};           \* `self` is whoever is following the recipe.
+end process;
+
+end algorithm; *)
+\* BEGIN TRANSLATION (chksum(pcal) = "95ddb1d3" /\ chksum(tla) = "7043febd")
+VARIABLES tickets, owners, pc
+
+vars == << tickets, owners, pc >>
+
+ProcSet == ({"Ada", "Ben"})
+
+Init == (* Global variables *)
+        /\ tickets = 1
+        /\ owners = {}
+        /\ pc = [self \in ProcSet |-> "Look"]
+
+Look(self) == /\ pc[self] = "Look"
+              /\ tickets > 0
+              /\ pc' = [pc EXCEPT ![self] = "Take"]
+              /\ UNCHANGED << tickets, owners >>
+
+Take(self) == /\ pc[self] = "Take"
+              /\ tickets' = tickets - 1
+              /\ owners' = (owners \cup {self})
+              /\ pc' = [pc EXCEPT ![self] = "Done"]
+
+buyer(self) == Look(self) \/ Take(self)
+
+(* Allow infinite stuttering to prevent deadlock on termination. *)
+Terminating == /\ \A self \in ProcSet: pc[self] = "Done"
+               /\ UNCHANGED vars
+
+Next == (\E self \in {"Ada", "Ben"}: buyer(self))
+           \/ Terminating
+
+Spec == Init /\ [][Next]_vars
+
+Termination == <>(\A self \in ProcSet: pc[self] = "Done")
+
+\* END TRANSLATION
+
+Promise == Cardinality(owners) <= 1
+@end
+
+@spec tight
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@expect holds 3
+@label Buy $1 buys
+EXTENDS Integers, FiniteSets
+
+(* --algorithm shop
+variables tickets = 1, owners = {};
+
+process buyer \in {"Ada", "Ben"}
+begin
+  Buy:                                      \* One label, so one step.
+    await tickets > 0;
+    tickets := tickets - 1;
+    owners := owners \cup {self};
+end process;
+
+end algorithm; *)
+\* BEGIN TRANSLATION (chksum(pcal) = "bbf99864" /\ chksum(tla) = "b063d0ce")
+VARIABLES tickets, owners, pc
+
+vars == << tickets, owners, pc >>
+
+ProcSet == ({"Ada", "Ben"})
+
+Init == (* Global variables *)
+        /\ tickets = 1
+        /\ owners = {}
+        /\ pc = [self \in ProcSet |-> "Buy"]
+
+Buy(self) == /\ pc[self] = "Buy"
+             /\ tickets > 0
+             /\ tickets' = tickets - 1
+             /\ owners' = (owners \cup {self})
+             /\ pc' = [pc EXCEPT ![self] = "Done"]
+
+buyer(self) == Buy(self)
+
+(* Allow infinite stuttering to prevent deadlock on termination. *)
+Terminating == /\ \A self \in ProcSet: pc[self] = "Done"
+               /\ UNCHANGED vars
+
+Next == (\E self \in {"Ada", "Ben"}: buyer(self))
+           \/ Terminating
+
+Spec == Init /\ [][Next]_vars
+
+Termination == <>(\A self \in ProcSet: pc[self] = "Done")
+
+\* END TRANSLATION
+
+Promise == Cardinality(owners) <= 1
+@end
+
+@spec waits
+@set INIT Init
+@set NEXT Next
+@set INVARIANT HasIt
+@set CHECK_DEADLOCK FALSE
+@label Buy $1 buys
+EXTENDS Integers, FiniteSets
+
+(* --algorithm shop
+variables tickets = 1, owners = {};
+
+process buyer \in {"Ada", "Ben"}
+begin
+  Buy:
+    await tickets > 0;
+    tickets := tickets - 1;
+    owners := owners \cup {self};
+end process;
+
+end algorithm; *)
+\* BEGIN TRANSLATION (chksum(pcal) = "bbf99864" /\ chksum(tla) = "b063d0ce")
+VARIABLES tickets, owners, pc
+
+vars == << tickets, owners, pc >>
+
+ProcSet == ({"Ada", "Ben"})
+
+Init == (* Global variables *)
+        /\ tickets = 1
+        /\ owners = {}
+        /\ pc = [self \in ProcSet |-> "Buy"]
+
+Buy(self) == /\ pc[self] = "Buy"
+             /\ tickets > 0
+             /\ tickets' = tickets - 1
+             /\ owners' = (owners \cup {self})
+             /\ pc' = [pc EXCEPT ![self] = "Done"]
+
+buyer(self) == Buy(self)
+
+(* Allow infinite stuttering to prevent deadlock on termination. *)
+Terminating == /\ \A self \in ProcSet: pc[self] = "Done"
+               /\ UNCHANGED vars
+
+Next == (\E self \in {"Ada", "Ben"}: buyer(self))
+           \/ Terminating
+
+Spec == Init /\ [][Next]_vars
+
+Termination == <>(\A self \in ProcSet: pc[self] = "Done")
+
+\* END TRANSLATION
+
+%%
+@end
+
+@spec leaves
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@set CHECK_DEADLOCK FALSE
+@expect holds 5
+@label Buy $1 buys
+EXTENDS Integers, FiniteSets
+
+(* --algorithm shop
+variables tickets = 1, owners = {};
+
+process buyer \in {"Ada", "Ben"}
+begin
+  Buy:
+    if tickets > 0 then                     \* If a ticket is left, buy it.
+      tickets := tickets - 1;
+      owners := owners \cup {self};
+    end if;                                 \* If not, go home.
+end process;
+
+end algorithm; *)
+\* BEGIN TRANSLATION (chksum(pcal) = "14b25dd2" /\ chksum(tla) = "6e192d9b")
+VARIABLES tickets, owners, pc
+
+vars == << tickets, owners, pc >>
+
+ProcSet == ({"Ada", "Ben"})
+
+Init == (* Global variables *)
+        /\ tickets = 1
+        /\ owners = {}
+        /\ pc = [self \in ProcSet |-> "Buy"]
+
+Buy(self) == /\ pc[self] = "Buy"
+             /\ IF tickets > 0
+                   THEN /\ tickets' = tickets - 1
+                        /\ owners' = (owners \cup {self})
+                   ELSE /\ TRUE
+                        /\ UNCHANGED << tickets, owners >>
+             /\ pc' = [pc EXCEPT ![self] = "Done"]
+
+buyer(self) == Buy(self)
+
+(* Allow infinite stuttering to prevent deadlock on termination. *)
+Terminating == /\ \A self \in ProcSet: pc[self] = "Done"
+               /\ UNCHANGED vars
+
+Next == (\E self \in {"Ada", "Ben"}: buyer(self))
+           \/ Terminating
+
+Spec == Init /\ [][Next]_vars
+
+Termination == <>(\A self \in ProcSet: pc[self] = "Done")
+
+\* END TRANSLATION
+
+Promise == Cardinality(owners) <= 1
+@end
+
+@spec home
+@set INIT Init
+@set NEXT Next
+@set INVARIANT HasIt
+@set CHECK_DEADLOCK FALSE
+@label Buy $1 buys
+EXTENDS Integers, FiniteSets
+
+(* --algorithm shop
+variables tickets = 1, owners = {};
+
+process buyer \in {"Ada", "Ben"}
+begin
+  Buy:
+    if tickets > 0 then
+      tickets := tickets - 1;
+      owners := owners \cup {self};
+    end if;
+end process;
+
+end algorithm; *)
+\* BEGIN TRANSLATION (chksum(pcal) = "14b25dd2" /\ chksum(tla) = "6e192d9b")
+VARIABLES tickets, owners, pc
+
+vars == << tickets, owners, pc >>
+
+ProcSet == ({"Ada", "Ben"})
+
+Init == (* Global variables *)
+        /\ tickets = 1
+        /\ owners = {}
+        /\ pc = [self \in ProcSet |-> "Buy"]
+
+Buy(self) == /\ pc[self] = "Buy"
+             /\ IF tickets > 0
+                   THEN /\ tickets' = tickets - 1
+                        /\ owners' = (owners \cup {self})
+                   ELSE /\ TRUE
+                        /\ UNCHANGED << tickets, owners >>
+             /\ pc' = [pc EXCEPT ![self] = "Done"]
+
+buyer(self) == Buy(self)
+
+(* Allow infinite stuttering to prevent deadlock on termination. *)
+Terminating == /\ \A self \in ProcSet: pc[self] = "Done"
+               /\ UNCHANGED vars
+
+Next == (\E self \in {"Ada", "Ben"}: buyer(self))
+           \/ Terminating
+
+Spec == Init /\ [][Next]_vars
+
+Termination == <>(\A self \in ProcSet: pc[self] = "Done")
+
+\* END TRANSLATION
+
+%%
+@end
+
+@spec giving
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Promise
+@label Buy $1 buys
+@label GiveBack $1 gives it back
+EXTENDS Integers, FiniteSets
+
+(* --algorithm shop
+variables tickets = 1, owners = {};
+
+process buyer \in {"Ada", "Ben"}
+begin
+  Buy:
+    await tickets > 0;
+    tickets := tickets - 1;
+    owners := owners \cup {self};
+  GiveBack:
+    tickets := tickets + 1;
+    owners := owners \ {self};
+end process;
+
+end algorithm; *)
+\* BEGIN TRANSLATION (chksum(pcal) = "f8d4557c" /\ chksum(tla) = "37b1b893")
+VARIABLES tickets, owners, pc
+
+vars == << tickets, owners, pc >>
+
+ProcSet == ({"Ada", "Ben"})
+
+Init == (* Global variables *)
+        /\ tickets = 1
+        /\ owners = {}
+        /\ pc = [self \in ProcSet |-> "Buy"]
+
+Buy(self) == /\ pc[self] = "Buy"
+             /\ tickets > 0
+             /\ tickets' = tickets - 1
+             /\ owners' = (owners \cup {self})
+             /\ pc' = [pc EXCEPT ![self] = "GiveBack"]
+
+%%
+
+buyer(self) == Buy(self) \/ GiveBack(self)
+
+(* Allow infinite stuttering to prevent deadlock on termination. *)
+Terminating == /\ \A self \in ProcSet: pc[self] = "Done"
+               /\ UNCHANGED vars
+
+Next == (\E self \in {"Ada", "Ben"}: buyer(self))
+           \/ Terminating
+
+Spec == Init /\ [][Next]_vars
+
+Termination == <>(\A self \in ProcSet: pc[self] = "Done")
+
+\* END TRANSLATION
+
+Promise == tickets + Cardinality(owners) = 1
+@end
+
+Some machines are easy to describe as actions. Others come to you as a recipe: first do this, then do that. For those, TLA+ has a second way of writing, called *PlusCal*. You write the recipe, and a small tool turns it into the TLA+ you know.
+
+Here is the shop from {lesson 13} once more. Ada and Ben each hold a recipe card, and each has a bookmark in it.
+
+@bench gap recipe code=program
+bad: Ada and Ben both own seat 12A.
+Each buyer follows the recipe at their own speed. You choose who does the next step.
+
+= A label starts a step
+
+`Look:` and `Take:` are {label|labels}. Everything between one label and the next happens in one step. So this recipe has two steps for each buyer, and there is a gap between them.
+
+@def label
+A name with a colon, in PlusCal. A new step starts there.
+not: A line. Ten lines under one label are still one step.
+
+@read gap program
+
+Three things look different from TLA+. `:=` means “becomes”, so there are no names with a small mark. `await` means “wait here until this is true”. And what isn’t mentioned stays the same, so you don’t write `UNCHANGED`.
+
+= What the tool makes of it
+
+The tool is called the *translator*. It writes ordinary TLA+ under your recipe. This is what it wrote for the two labels, letter for letter:
+
+@read gap Look Take Next
+
+There is one action for each label. The recipe’s order has become a variable, `pc`. It is a function: for each buyer it says which label comes next. That is the bookmark.
+
+The line `pc[self] = "Look"` is a guard: this step happens only when the bookmark is at Look. The line with `pc'` moves the bookmark to the next label.
+
+The checker reads only the translated part. If you change the recipe and forget to translate it again, the checker still tests the old one.
+
+= Move a label, change the machine
+
+@pair gap tight recipe code=program
+left: Fails: two labels
+right: Works: one label
+bad: Ada and Ben both own seat 12A.
+The lines are the same. The right side has one label less.
+
+This is the danger of PlusCal. It looks like a program, so you read it like a program, and a label looks like decoration. It isn’t. Each label you add is a place where everybody else may move.
+
+@ask where: Real code reads the number of tickets from a database, and then sends a second command to lower it. Which recipe describes it?
+- The one with one label, because it is shorter | Shorter, but it describes a shop that does both at once. The checker would say “fine” about a shop you don’t have.
++ The one with two labels | Something can happen between the two commands, so there must be a label between them.
+- Both, they do the same | They have the same lines. But the first one can sell the seat twice.
+
+= Wait, or go home
+
+In both shops the second buyer comes to `await tickets > 0` and waits there for ever. Nothing is wrong with that shop, but a real buyer would go home. Then you write `if`.
+
+@bench leaves recipe code=program,Buy
+Now the second buyer finishes too, with empty hands.
+
+@exercise back: From a label to an action
+The buyers may give the ticket back now. You see the recipe. Write the action that the translator makes from the label `GiveBack`.
+@draw recipe
+@given
+  Buy:
+    await tickets > 0;
+    tickets := tickets - 1;
+    owners := owners \cup {self};
+  GiveBack:
+    tickets := tickets + 1;
+    owners := owners \ {self};
+end process;
+@start
+GiveBack(self) == 
+@answer
+GiveBack(self) == /\ pc[self] = "GiveBack"
+                  /\ tickets' = tickets + 1
+                  /\ owners' = owners \ {self}
+                  /\ pc' = [pc EXCEPT ![self] = "Done"]
+@hint The first line asks where the bookmark is: `pc[self] = "GiveBack"`.
+@hint `tickets := tickets + 1` becomes a line with `tickets'`.
+@hint The last line moves the bookmark. After the last label of a recipe it says "Done".
+@in giving holds
+@same
+@wrong Forgets the bookmark
+GiveBack(self) == /\ pc[self] = "GiveBack"
+                  /\ tickets' = tickets + 1
+                  /\ owners' = owners \ {self}
+@wrong Doesn’t ask where the bookmark is
+GiveBack(self) == /\ tickets' = tickets + 1
+                  /\ owners' = owners \ {self}
+                  /\ pc' = [pc EXCEPT ![self] = "Done"]
+@wrong Leaves the bookmark where it was
+GiveBack(self) == /\ pc[self] = "GiveBack"
+                  /\ tickets' = tickets + 1
+                  /\ owners' = owners \ {self}
+                  /\ UNCHANGED pc
+@wrong Goes back to the start
+GiveBack(self) == /\ pc[self] = "GiveBack"
+                  /\ tickets' = tickets + 1
+                  /\ owners' = owners \ {self}
+                  /\ pc' = [pc EXCEPT ![self] = "Buy"]
+@end
+
+@exercise home: Nobody goes home with empty hands
+Write the promise `HasIt`: every buyer whose bookmark is at "Done" owns a ticket. It holds in the shop where people wait. It breaks in the shop where they go home.
+@draw recipe
+@start
+HasIt == 
+@answer
+HasIt == \A b \in ProcSet : pc[b] = "Done" => b \in owners
+@hint `ProcSet` is the set of all buyers. The translator writes it for you.
+@hint For every b in ProcSet: if the bookmark of b is at "Done", then b is in owners. “If … then” is written `=>`.
+@in waits holds: In this shop people wait. Your promise is false in the last state below, and that state is allowed.
+@in home breaks invariant: In this shop the second buyer goes home with empty hands. Your promise doesn’t notice.
+@wrong Turned round
+HasIt == \A b \in ProcSet : b \in owners => pc[b] = "Done"
+@wrong Says that everybody is done
+HasIt == \A b \in ProcSet : pc[b] = "Done" /\ b \in owners
+@wrong Only wants one happy buyer
+HasIt == (\E b \in ProcSet : pc[b] = "Done") => owners /= {}
+@end
