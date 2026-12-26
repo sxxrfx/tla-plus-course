@@ -136,11 +136,15 @@ Small == came <= 6
 @hint How many people must have come before one has to stand?
 @hint The limit must stop the number that grows. If `came` has an end, `seen` has one too.
 @in seats breaks invariant: Five people can come before the doctor sees anyone, and then one has to stand. Your limit hides that.
-@in calm holds: With your limit the numbers can still grow for ever, so the check never ends.
+@in calm holds: With your limit the check doesn’t come to an end, or takes far too long. Does your limit stop `came`, and is it a small number?
+@right A larger limit
+Small == came <= 100
 @wrong Too small to see the mistake
 Small == came <= 3
 @wrong Limits the people who wait, and they can come and go for ever
 Small == came - seen <= 5
+@wrong Far more than the mistake needs
+Small == came <= 5000
 @wrong Limits the wrong number
 Small == seen <= 6
 @wrong Not even the start is inside the limit

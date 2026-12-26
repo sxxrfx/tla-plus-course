@@ -94,6 +94,15 @@ Stay == UNCHANGED <<coin, cans>>
 Says == Safe => (coin = 1 => cans > 0)
 @end
 
+@spec other
+@with map
+@from banks Big
+@set SPECIFICATION Spec
+@set PROPERTY Other
+@set CHECK_DEADLOCK FALSE
+Other == [][(\E n \in 1..3 : Send(n)) => Big!Pay]_vars
+@end
+
 Ada pays Ben. Ada’s money is in one bank, and Ben’s is in another. The two banks can only send each other letters, and letters get lost, come late, and come twice.
 
 You know everything you need for this one. Let us do it in the order in which you would do it at work.
@@ -140,6 +149,9 @@ Big == INSTANCE Map WITH here <- ada, there <- ben + Way
 @hint Now `Send` is the payment on the map, and `Get` changes nothing there.
 @in yours holds: These banks are fine. In your phrase book a coin gets lost, or counts twice.
 @in wrongly breaks step: This bank pays out a coin twice, and your phrase book doesn’t notice.
+@in other holds: Ada’s bank has just sent a coin. In your phrase book it still counts as “here”, as in ours. Write the other one.
+@wrong Ours again
+Big == INSTANCE Map WITH here <- ada + Way, there <- ben
 @wrong Forgets the coins on their way
 Big == INSTANCE Map WITH here <- ada, there <- ben
 @wrong Counts them on both sides
@@ -184,6 +196,24 @@ Safe == coin = 1 => cans > 0
 @in empty holds
 @in meaning holds: Your `Safe` is true in a state in which somebody has paid and no can is left.
 @same
+@stutter
+@right The other variable first
+EXTENDS Integers
+VARIABLES cans, coin
+Init == coin = 0 /\ cans = 3
+Pay == coin = 0 /\ cans > 0 /\ coin' = 1 /\ cans' = cans
+Give == coin = 1 /\ coin' = 0 /\ cans' = cans - 1
+Next == Pay \/ Give
+Safe == coin = 1 => cans > 0
+@right With a good end
+EXTENDS Integers
+VARIABLES coin, cans
+Init == coin = 0 /\ cans = 3
+Pay == coin = 0 /\ cans > 0 /\ coin' = 1 /\ cans' = cans
+Give == coin = 1 /\ coin' = 0 /\ cans' = cans - 1
+Done == coin = 0 /\ cans = 0 /\ UNCHANGED <<coin, cans>>
+Next == Pay \/ Give \/ Done
+Safe == coin = 1 => cans > 0
 @wrong Takes money when it is empty
 EXTENDS Integers
 VARIABLES coin, cans

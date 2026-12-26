@@ -66,6 +66,7 @@ Fits == inside <= 3
 @set NEXT Next
 @set INVARIANT Half
 @set INVARIANT Fits
+@set CHECK_DEADLOCK FALSE
 Anywhere == free \in 0..3 /\ inside \in 0..3 /\ Half
 @end
 
@@ -129,6 +130,8 @@ Half == free + inside = 3
 @hint At the start it is 3 and 0. After one car it is 2 and 1.
 @in real holds: This is false in a state that the car park can really reach.
 @in anywhere holds: The checker started from every state in which your line and the promise are true, and one step broke them.
+@right A little less, and still enough
+Half == free + inside <= 3
 @wrong Says nothing new
 Half == inside <= 3
 @wrong True at the start only

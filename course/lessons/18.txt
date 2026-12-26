@@ -84,6 +84,20 @@ Marry == at["Ada"] = "thinks" /\ at' = [at EXCEPT !["Ada"] = "married"]
 Leave == at["Ben"] = "thinks" /\ at' = [at EXCEPT !["Ben"] = "home"]
 @end
 
+@spec every
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+VARIABLE at
+
+People == {"Ada", "Ben", "Cem"}
+Init == at \in [People -> {"thinks", "yes", "married", "home"}]
+Next == UNCHANGED at
+
+%%
+Right == Same = ~({"married", "home"} \subseteq {at[p] : p \in People})
+@end
+
 Ada and Ben are getting married. Each of them is still thinking, and each may say yes or go home. There are two good ends: both are married, or both went home. There is one end that must never happen.
 
 Bring them there.
@@ -172,6 +186,11 @@ Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
 @in good holds: This wedding is fine. Your promise is false in the last state below, and that state is allowed.
 @in adaleaves breaks invariant: Here Ben is married and Ada goes home. Your promise doesn’t notice.
 @in benleaves breaks invariant: Here Ada is married and Ben goes home. Your promise doesn’t notice.
+@in every holds: Here three people decide together. Look at where they are. Your promise says something else about it.
+@right As a set of places
+Same == ~({"married", "home"} \subseteq {at[p] : p \in People})
+@wrong Works for two people only
+Same == {at[p] : p \in People} /= {"married", "home"}
 @wrong Wants an end at once
 Same == (\A p \in People : at[p] = "married") \/ (\A p \in People : at[p] = "home")
 @wrong Looks only one way

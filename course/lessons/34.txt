@@ -108,6 +108,7 @@ Hang == /\ hand > 0
 @hint Without the photo the wall keeps what it has: `wall`.
 @in yours holds
 @same
+@stutter
 @wrong Hangs any photo
 Hang == /\ hand > 0
         /\ wall' = hand

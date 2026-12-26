@@ -129,6 +129,20 @@ Next == Up \/ Down \/ Open \/ Close
 %%
 @end
 
+@spec every
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+EXTENDS Integers
+VARIABLES at, doors
+
+Init == at \in 0..4 /\ doors \in {"open", "closed"}
+Next == UNCHANGED <<at, doors>>
+
+%%
+Right == Safe = (doors = "closed" \/ at \in {0, 2, 4})
+@end
+
 This lift stops at three floors. Between two floors there is only a wall. If the doors open there, somebody can fall into the shaft.
 
 We count half floors. `at` is 0 at the ground floor, 1 half way up, 2 at the first floor, and so on up to 4.
@@ -180,6 +194,15 @@ Safe == doors = "open" => at % 2 = 0
 @in yours holds: This lift is good. Your promise is false in the last state below, and that state is allowed.
 @in opens breaks invariant: This lift can open its doors between the two upper floors. Your promise doesn’t notice.
 @in moves breaks invariant: This lift can move with open doors. Your promise doesn’t notice.
+@in every holds: Look at this lift. Is somebody in danger? Your promise says something else.
+@right Names the walls
+Safe == ~(doors = "open" /\ at \in {1, 3})
+@wrong Keeps the doors shut at the top too
+Safe == doors = "open" => at /= 3 /\ at /= 1 /\ at /= 4
+@wrong Knows only one bad place
+Safe == doors = "open" => at /= 3
+@wrong Speaks about one place only
+Safe == at = 3 => doors = "closed"
 @wrong Turned round
 Safe == at % 2 = 0 => doors = "open"
 @wrong Always closed

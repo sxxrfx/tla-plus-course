@@ -133,6 +133,21 @@ Next == \E p \in People : TakeKey(p) \/ GoIn(p) \/ Climb(p) \/ GoOut(p) \/ HandB
 %%
 @end
 
+@spec every
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+EXTENDS Integers, FiniteSets
+VARIABLES key, inside
+
+People == {"Ada", "Ben"}
+Init == key \in People \cup {"hook"} /\ inside \in SUBSET People
+Next == UNCHANGED <<key, inside>>
+
+%%
+Right == Holder = (inside \subseteq {key})
+@end
+
 A lab has one tank room. It is so small that two people in it would knock something over. So there is one key, on a hook by the door. You may go in only with the key.
 
 One key, so one person. That sounds safe. Try to get both of them in.
@@ -231,6 +246,11 @@ Holder == \A p \in inside : key = p
 @hint The set is inside.
 @in holder holds: This room is good. Your promise is false in the last state below, and that state is allowed.
 @in window breaks invariant: In this room somebody can climb in through the window, without the key. Your promise doesn’t notice.
+@in every holds: Look at this room. Has everybody who is inside got the key? Your promise says something else.
+@right As a smaller set
+Holder == inside \subseteq {key}
+@wrong Only asks that somebody has it
+Holder == inside /= {} => key /= "hook"
 @wrong The same promise as before
 Holder == Cardinality(inside) <= 1
 @wrong Turned round

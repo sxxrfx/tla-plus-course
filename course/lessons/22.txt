@@ -188,6 +188,14 @@ Vote(c, b) == /\ plan[b] /= "none"
 @hint Then there are two more lines: the new word of c, and what stays the same.
 @in voting holds
 @same
+@stutter
+@right Doesn’t vote twice
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ [by |-> c, nr |-> b, for |-> plan[b]] \notin box
+              /\ word[c] <= b
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+              /\ word' = [word EXCEPT ![c] = b]
+              /\ UNCHANGED plan
 @wrong Breaks its word
 Vote(c, b) == /\ plan[b] /= "none"
               /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}

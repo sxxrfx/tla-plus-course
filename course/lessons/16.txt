@@ -364,6 +364,20 @@ Termination == <>(\A self \in ProcSet: pc[self] = "Done")
 Promise == tickets + Cardinality(owners) = 1
 @end
 
+@spec every
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+VARIABLES tickets, owners, pc
+
+ProcSet == {"Ada", "Ben"}
+Init == tickets = 0 /\ owners \in SUBSET ProcSet /\ pc \in [ProcSet -> {"Buy", "Done"}]
+Next == UNCHANGED <<tickets, owners, pc>>
+
+%%
+Right == HasIt = ({b \in ProcSet : pc[b] = "Done"} \subseteq owners)
+@end
+
 Some machines are easy to describe as actions. Others come to you as a recipe: first do this, then do that. For those, TLA+ has a second way of writing, called *PlusCal*. You write the recipe, and a small tool turns it into the TLA+ you know.
 
 Here is the shop from {lesson 13} once more. Ada and Ben each hold a recipe card, and each has a bookmark in it.
@@ -413,7 +427,7 @@ This is the danger of PlusCal. It looks like a program, so you read it like a pr
 
 = Wait, or go home
 
-In both shops the second buyer comes to `await tickets > 0` and waits there for ever. Nothing is wrong with that shop, but a real buyer would go home. Then you write `if`.
+In the shop with one label the second buyer comes to `await tickets > 0` and waits there for ever. Nothing is wrong with that shop, but a real buyer would go home. Then you write `if`.
 
 @bench leaves recipe code=program,Buy
 Now the second buyer finishes too, with empty hands.
@@ -473,6 +487,13 @@ HasIt == \A b \in ProcSet : pc[b] = "Done" => b \in owners
 @hint For every b in ProcSet: if the bookmark of b is at "Done", then b is in owners. “If … then” is written `=>`.
 @in waits holds: In this shop people wait. Your promise is false in the last state below, and that state is allowed.
 @in home breaks invariant: In this shop the second buyer goes home with empty hands. Your promise doesn’t notice.
+@in every holds: Look at the bookmarks and the tickets. Does everybody who is done own one? Your promise says something else.
+@right As a smaller set
+HasIt == {b \in ProcSet : pc[b] = "Done"} \subseteq owners
+@wrong Forbids everybody to be done
+HasIt == \E b \in ProcSet : pc[b] /= "Done"
+@wrong Only looks when everybody is done
+HasIt == (\A b \in ProcSet : pc[b] = "Done") => owners = ProcSet
 @wrong Turned round
 HasIt == \A b \in ProcSet : b \in owners => pc[b] = "Done"
 @wrong Says that everybody is done

@@ -138,7 +138,7 @@ For the checker the two cases look the same. So we tell it which end is a good e
 - The shortest run | Failed runs stay as short as before.
 
 @exercise back: One of them goes back
-Add the step `AdaBack`. When Ben stands on the tile right in front of her, Ada takes one step back, unless she is in her room already. Then nobody can be stuck.
+Add the step `AdaBack`. When Ben is right in front of her, on a tile or in his room, Ada takes one step back, unless she is in her room already. Then nobody can be stuck.
 @draw corridor
 @given
 AdaWalks == /\ ada < 6
@@ -157,6 +157,12 @@ AdaBack == /\ ada + 1 = ben
 @hint Say where Ben is after the step. He doesn’t move.
 @in polite holds
 @same
+@wrong Forgets Ben’s room
+AdaBack == /\ ben < 6
+           /\ ada + 1 = ben
+           /\ ada > 0
+           /\ ada' = ada - 1
+           /\ ben' = ben
 @wrong Jumps over Ben
 AdaBack == /\ ada + 1 = ben
            /\ ada' = ada + 2

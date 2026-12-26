@@ -96,7 +96,7 @@ const BLOCK = {
 
 // @exercise id: Title, then what is asked, then parts that each start with an @ line
 function readExercise(rest, lines) {
-  const [, id, title] = /^(\w+): (.*)$/.exec(rest), x = { k: 'ex', id, title, ask: [], given: '', start: '', answer: '', hints: [], cases: [], wrong: [], pick: null }
+  const [, id, title] = /^(\w+): (.*)$/.exec(rest), x = { k: 'ex', id, title, ask: [], given: '', start: '', answer: '', hints: [], cases: [], wrong: [], right: [], pick: null }
   const parts = [{ k: 'ask', v: '', lines: [] }]
   for (const line of lines) {
     const m = /^@(\w+) ?(.*)$/.exec(line)
@@ -108,9 +108,10 @@ function readExercise(rest, lines) {
     if (k === 'ask') x.ask = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
     else if (k === 'given' || k === 'start' || k === 'answer') x[k] = text
     else if (k === 'hint') x.hints.push(v)
-    else if (k === 'wrong') x.wrong.push({ why: v, text })
+    else if (k === 'wrong' || k === 'right') x[k].push({ why: v, text })
     else if (k === 'draw' || k === 'keys') x[k] = v
     else if (k === 'same') x.same = { say: v || null }
+    else if (k === 'stutter') x.stutter = true
     else if (k === 'pick') x.pick = choices(lines)
     else if (k === 'in') { const [, spec, want, say] = /^(\w+) ([^:]+?)(?:: (.*))?$/.exec(v); const [verdict, kind] = words(want); x.cases.push({ spec, verdict, kind, say }) }
     else throw new Error(`Exercise ${id} has a part called ${k}.`)

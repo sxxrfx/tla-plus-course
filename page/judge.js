@@ -45,7 +45,7 @@ export function judge(lesson, x, text) {
     const run = r.trace.length ? { spec: c.spec, trace: r.trace, loop: r.loop, kind: r.kind, names: r.names } : null
     if (r.verdict === 'unreadable') return { ok: false, head: 'This can’t be read yet', say: r.message, line }
     if (r.verdict === 'senseless') return { ok: false, head: r.trace.length > 1 ? `The checker stops at state ${r.trace.length}` : 'The checker can’t go on', say: r.message, line, run }
-    if (r.verdict === 'breaks') return { ok: false, head: tell(r), say: c.verdict === 'holds' ? c.say ?? '' : '', run }
+    if (r.verdict === 'breaks') return { ok: false, head: r.name === 'Right' ? 'That isn’t it yet' : tell(r), say: c.verdict === 'holds' ? c.say ?? '' : '', run }
     return { ok: false, head: r.verdict === 'holds' ? 'It misses a mistake' : tell(r), say: c.say ?? (c.verdict === 'breaks' ? 'This spec is broken on purpose, and your line doesn’t notice.' : '') }
   }
   if (x.same) {
@@ -56,16 +56,17 @@ export function judge(lesson, x, text) {
 }
 
 // Walks through our answer's machine and stops at the first state where the reader's machine moves in another way.
+// Where the lesson says so, a step that changes nothing makes no difference.
 function difference(lesson, x, text) {
   const spec = x.cases[0].spec, get = put => graph(...filesOf(lesson, spec, put), limits(x)), ours = get(x.answer), theirs = get(text)
-  const name = s => JSON.stringify(s.say), at = new Map(theirs.states.map((s, i) => [name(s), i])), from = new Map(ours.starts.map(i => [i, null]))
+  const vars = [...ours.names].sort(), name = s => vars.map(v => s.say[v]).join('\n'), at = new Map(theirs.states.map((s, i) => [name(s), i])), from = new Map(ours.starts.map(i => [i, null]))
   const path = i => { const out = []; for (; i !== undefined && i !== null; i = from.get(i)?.i) out.unshift({ ...ours.states[i], step: from.get(i)?.step ?? null }); return out }
-  const known = i => new Map(ours.steps[i].map(t => [name(ours.states[t.to]), t]))
+  const moves = (g, i) => new Map(g.steps[i].filter(t => !x.stutter || t.to !== i).map(t => [name(g.states[t.to]), t]))
   for (const i of theirs.starts) if (!ours.starts.some(j => name(ours.states[j]) === name(theirs.states[i]))) return { head: 'Your machine can start in a wrong state', run: { spec, trace: [{ ...theirs.states[i], step: null }] } }
   for (const [i] of from) {
     const j = at.get(name(ours.states[i]))
     if (j === undefined) return { head: 'Your machine can’t start here', run: { spec, trace: path(i) } }
-    const right = known(i), mine = new Map(theirs.steps[j].map(t => [name(theirs.states[t.to]), t]))
+    const right = moves(ours, i), mine = moves(theirs, j)
     for (const [k, t] of mine) if (!right.has(k)) return { head: `${t.label} does something it should not`, run: { spec, trace: [...path(i), { ...theirs.states[t.to], step: t.label }] } }
     for (const [k, t] of right) if (!mine.has(k)) return { head: theirs.steps[j].some(s => s.label === t.label) ? `${t.label} should give another result here` : `${t.label} should be possible here, and it isn’t`, run: { spec, trace: path(i) } }
     for (const t of ours.steps[i]) if (!from.has(t.to)) from.set(t.to, { i, step: t.label })

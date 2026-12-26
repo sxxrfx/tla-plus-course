@@ -117,7 +117,7 @@ The mistake is between these two states. The step there was `Night`, and the lin
 
 = Make the promise sharper
 
-The checker stopped two steps later than the mistake, because our promise was about the cars only. We can say more. The sign and the cars together must always make 3.
+The checker stopped one step later than the mistake, because our promise was about the cars only. We can say more. The sign and the cars together must always make 3.
 
 @bench truth garage run=check code=Night,SignTrue
 bad: The sign says 3 and three cars are inside. Together that is 6.

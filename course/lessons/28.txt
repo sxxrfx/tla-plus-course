@@ -85,6 +85,12 @@ Send == /\ box = "full"
 @from hasty Big Promise
 @end
 
+@spec early
+@with order
+@from shop Big Promise
+Init == status = "paid" /\ bank = "yes" /\ box = "empty"
+@end
+
 You order a book, and the shop shows you one word: new, paid, or sent. That is all you want to know. Here is the whole machine.
 
 @bench order street code=Pay,Send
@@ -139,6 +145,10 @@ Promise == Big!Spec
 @hint The second line is one name from that module, with `Big!` in front.
 @in tied holds: This shop is fine, and your promise says no.
 @in loose breaks step: This shop sends a book that nobody has paid for, and your promise doesn’t notice.
+@in early breaks start: In this shop the book is paid for before anybody has done anything. Your promise doesn’t notice.
+@wrong Only looks at the steps
+Big == INSTANCE Order
+Promise == [][Big!Pay \/ Big!Send]_status
 @wrong Only looks at the start
 Big == INSTANCE Order
 Promise == Big!Init

@@ -66,6 +66,18 @@ Tick == /\ min' = (min + 15) % 60
         /\ hr' = IF min = 45 /\ hr /= 12 THEN hr + 1 ELSE hr
 @end
 
+@spec leaps
+@from good
+Tick == /\ min' = (min + 15) % 60
+        /\ hr' = IF min /= 45 THEN hr ELSE IF hr = 3 THEN 7 ELSE (hr % 12) + 1
+@end
+
+@spec resets
+@from good
+Tick == /\ min' = (min + 15) % 60
+        /\ hr' = IF min /= 45 THEN hr ELSE IF hr = 5 THEN 1 ELSE (hr % 12) + 1
+@end
+
 On the church tower there is a clock with one hand. It shows only the hour. Inside, the machine turns a second hand that nobody in the street can see.
 
 Let an hour go by, and watch the small hand.
@@ -129,6 +141,9 @@ Spec == Init /\ [][Next]_<<light, count>>
 @hint After the underscore comes the list of all variables: `<<light, count>>`.
 @in yours holds
 @same
+@stutter
+@right Says twice that it may stand still
+Spec == Init /\ [][Next \/ UNCHANGED <<light, count>>]_<<light, count>>
 @wrong Forgets the start
 Spec == [][Next]_<<light, count>>
 @wrong Forgets the box
@@ -150,7 +165,11 @@ Tower == [][hr' = (hr % 12) + 1]_hr
 @hint `(hr % 12) + 1` is 1 after 12. You can also use `HourTick`, which has the same meaning.
 @in good holds: This clock is fine. Look at the last step: your rule forbids it.
 @in jumps breaks step: This clock jumps two hours at once. Your rule doesn’t notice.
+@in leaps breaks step: This clock goes from 3 to 7. Your rule doesn’t notice.
+@in resets breaks step: This clock goes from 5 back to 1. Your rule doesn’t notice.
 @in frozen holds: This clock stops at 12 and never shows 1 again. The rule only speaks about steps that change the hour, so it still holds.
+@wrong Only wants a later hour, or 1
+Tower == [][hr' > hr \/ hr' = 1]_hr
 @wrong Forbids the quarters
 Tower == [][hr' = (hr % 12) + 1]_vars
 @wrong Goes on to 13

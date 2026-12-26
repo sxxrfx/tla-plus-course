@@ -147,6 +147,7 @@ BGet == /\ toBen /= <<>>
 @hint The guard compares `Head(toBen).flag` with `b`.
 @in yours holds
 @same
+@stutter
 @wrong Takes the same parcel twice
 BGet == /\ toBen /= <<>>
         /\ got' = Append(got, Head(toBen).what)

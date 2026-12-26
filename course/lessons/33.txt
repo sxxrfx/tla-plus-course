@@ -117,6 +117,7 @@ Open(g) == /\ inside = "nobody" /\ card[g] > 0
 @hint Compare `card[g]` with `door`.
 @in yours holds
 @same
+@stutter
 @wrong Any card will do
 Open(g) == /\ inside = "nobody" /\ card[g] > 0
            /\ inside' = g

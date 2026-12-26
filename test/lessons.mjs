@@ -43,7 +43,7 @@ const course = path.dirname(dir), text = f => fs.readFileSync(path.join(course, 
 const words = new Set(readWords(text('words.txt')).map(w => w.word)), films = readFilms(text('films.txt')), many = fs.readdirSync(dir).length
 
 for (const l of lessons) {
-  const all = JSON.stringify(l.blocks, (k, v) => ['code', 'given', 'start', 'answer', 'wrong'].includes(k) ? undefined : typeof v === 'string' ? v.replace(/`[^`]*`/g, '') : v)
+  const all = JSON.stringify(l.blocks, (k, v) => ['code', 'given', 'start', 'answer', 'right', 'wrong'].includes(k) ? undefined : typeof v === 'string' ? v.replace(/`[^`]*`/g, '') : v)
   for (const [, w] of all.matchAll(/\{(?!line |lesson )([a-z][^}|"\\]*)(?:\|[^}]*)?\}/g)) if (!words.has(w)) wrong(l, `there is no word “${w}” in words.txt`)
   for (const [, n] of all.matchAll(/\{lesson (\d+)\}/g)) if (n > 36) wrong(l, `there is no lesson ${n}`)
   for (const f of l.film ?? []) if (!films[f]) wrong(l, `there is no film ${f}`)
@@ -81,10 +81,11 @@ for (const l of lessons) {
     if (b.pick) { if (b.pick.filter(o => o.right).length !== 1) wrong(l, `${b.id} needs one right choice`); continue }
     const say = r => `${r.head} ${r.say ?? ''} ${r.line ?? ''}`
     const a = mark(l, b, b.answer); if (!a.ok) wrong(l, `our own answer to ${b.id} is refused: ${say(a)}`)
+    for (const w of b.right) { const r = mark(l, b, w.text); if (!r.ok) wrong(l, `${b.id} refuses a right answer: ${w.why}: ${say(r)}`) }
     if (mark(l, b, b.start).ok) wrong(l, `${b.id} accepts an empty answer`)
     if (!b.wrong.length) wrong(l, `${b.id} has no wrong answer to test`)
     for (const w of b.wrong) { const r = mark(l, b, w.text); if (r.ok) wrong(l, `${b.id} accepts a wrong answer: ${w.why}`); else if (process.env.SAY) console.log(`  ${l.id} ${b.id}, ${w.why}: ${say(r)}`) }
-    for (const [why, text] of [['answer', b.answer], ...b.wrong.map(w => [w.why, w.text])]) for (const c of b.cases) {
+    for (const [why, text] of [['answer', b.answer], ...[...b.right, ...b.wrong].map(w => [w.why, w.text])]) for (const c of b.cases) {
       const files = filesOf(l, c.spec, text), r = answer(...files, limit)
       if (r.verdict === 'unfinished' && why !== 'answer') endless++
       else jobs.push({ id: `${l.id} ${b.id} ${c.spec} (${why})`, files, r })

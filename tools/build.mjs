@@ -49,8 +49,8 @@ function join(root) {
   return out.join('\n')
 }
 
-// the reader's page doesn't need the wrong answers that only the tests use
-const forReader = t => t.replace(/^@wrong [\s\S]*?(?=^@)/gm, '').replace(/^@expect .*\n/gm, '')
+// the reader's page doesn't need the answers that only the tests use
+const forReader = t => t.replace(/^@(?:wrong|right) [\s\S]*?(?=^@)/gm, '').replace(/^@expect .*\n/gm, '')
 const raw = readTexts(), texts = { ...raw, lessons: raw.lessons.map(forReader), longer: {} }
 
 // the older text: its pages without the twelve experiments that the benches replaced

@@ -46,6 +46,6 @@ VARIABLES left, …
 | `@ask id: question` | a question. `+` is the right answer, `-` a wrong one, and after the bar stands why |
 | `@exercise id: Title` | something to write, checked in the page |
 
-An exercise has `@draw`, `@given`, `@start`, `@answer`, `@hint`, then `@in SPEC verdict: message` for each spec the answer is tried in. It must have at least one `@wrong`, a plausible wrong answer that the tests expect to fail. The tests also check that our own answer passes.
+An exercise has `@draw`, `@given`, `@start`, `@answer`, `@hint`, then `@in SPEC verdict: message` for each spec the answer is tried in. `@same` compares every step of the answer with ours, and `@stutter` beside it leaves out the steps that change nothing. It must have at least one `@wrong`, a plausible wrong answer that the tests expect to fail. The tests also check that our own answer passes, and so does each `@right`, an answer that says the same in another way.
 
 Drawings are in `page/drawings.js`. Each gets the values of the spec's variables and returns shapes from `page/draw.js`.

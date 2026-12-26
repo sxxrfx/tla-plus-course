@@ -120,7 +120,7 @@ With a queue the weak kind is enough. When Ben is first in line, nobody can jump
 - `SF` is only for swings | It fits any step that is possible again and again, with breaks.
 
 @exercise fair: The fairness line
-Write `Fair` for the swing without a queue, so that each child gets a turn again and again. Ask for no more than you need. The list after the underscore is just `swing`.
+Write `Fair` for the swing without a queue, so that each child gets a turn again and again. For one of the two steps the weak kind is enough. The list after the underscore is just `swing`.
 @draw swing
 @given
 GetOn(p) == /\ swing = "empty"
@@ -135,6 +135,8 @@ Fair == \A p \in Kids : SF_swing(GetOn(p)) /\ WF_swing(GetOff(p))
 @hint When is GetOff(p) possible? From the moment p gets on until p gets off, without a break.
 @hint When is GetOn(p) possible? Whenever the swing is empty, with breaks in between.
 @in yours holds
+@right Strong for both, which asks for more
+Fair == \A p \in Kids : SF_swing(GetOn(p)) /\ SF_swing(GetOff(p))
 @wrong Weak for both
 Fair == \A p \in Kids : WF_swing(GetOn(p)) /\ WF_swing(GetOff(p))
 @wrong Nobody has to get off

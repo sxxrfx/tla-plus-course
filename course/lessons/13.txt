@@ -109,7 +109,7 @@ Two buyers and one seat. You choose who moves.
 
 Looking is one step and taking is another. There is a gap between them, and anyone may move in the gap. Ada’s note says “1 left”. That was true when Ada looked. It may not be true now.
 
-Read {line 14}. It asks one thing: has this person looked? It never asks how many tickets are left now. It trusts an old note.
+Read {line 13}. It asks one thing: has this person looked? It never asks how many tickets are left now. It trusts an old note.
 
 @def interleaving
 One order in which the steps of several people can happen, mixed together.

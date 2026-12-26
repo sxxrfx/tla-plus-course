@@ -139,6 +139,12 @@ Get(s) == /\ s \in sky
 @hint Two tests first, then two changes, then what stays the same.
 @in yours holds
 @same
+@stutter
+@right With an IF
+Get(s) == /\ s \in sky
+          /\ IF s \in book THEN UNCHANGED <<book, sent>>
+             ELSE book' = book \cup {s} /\ sent' = [sent EXCEPT ![s] = sent[s] + 1]
+          /\ UNCHANGED sky
 @wrong Never looks into the book
 Get(s) == /\ s \in sky
           /\ book' = book \cup {s}
