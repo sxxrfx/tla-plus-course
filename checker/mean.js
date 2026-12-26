@@ -95,6 +95,20 @@ const bool = (c, e, s, t) => {
   try { return needBool(v) } catch (x) { x.at = c.at; throw x }
 }
 
+const blank = cx => Array(cx.scope.world.variables.length)
+
+// Several things that must all be true. While a variable is still open, each can fill it in, in more than one way.
+// Once all have a value, the rest is only read, as TLC does. Then TRUE \/ X is true whatever X is.
+export function inTurn(items, s, t, k, go, read) {
+  const from = i => {
+    if (i === items.length) return k()
+    if (!i || (t === STARTING ? s : t).includes(undefined)) return go(items[i], () => from(i + 1))
+    for (; i < items.length; i++) if (!read(items[i])) return false
+    return k()
+  }
+  return from(0)
+}
+
 const inRange = n => Number.isSafeInteger(n) && n >= -2147483648 && n <= 2147483647 ? n : broken('This number is too big for the checker, which stops at 2147483647.')
 const two = f => (a, b) => f(needNumber(a), needNumber(b))
 const lib = (arity, fn, more) => ({ kind: 'lib', arity, fn, level: 0, ...more })
@@ -275,7 +289,7 @@ const COMPILE = {
       choice: !n.all,
       ev: tag(n.at, n.all ? (e, s, t) => !b.each(e, s, t, x => !bool(body, x, s, t)) : (e, s, t) => b.each(e, s, t, x => bool(body, x, s, t))),
       go: n.all
-        ? (e, s, t, k) => { const all = rows(e, s, t), from = i => i === all.length ? k() : body.go(all[i], s, t, () => from(i + 1)); return from(0) }
+        ? (e, s, t, k) => inTurn(rows(e, s, t), s, t, k, (x, k) => body.go(x, s, t, k), x => bool(body, x, s, t))
         : (e, s, t, k) => rows(e, s, t).some(x => body.go(x, s, t, k)),
       parts: n.all ? e => rows(e, null, null).map(x => [body, x]) : null,
       tem: e => ({ k: n.all ? 'and' : 'or', fs: rows(e, null, null).map(x => tem(body, x)) }),
@@ -390,7 +404,7 @@ const COMPILE = {
       if (a.level > 2) stop('ENABLED speaks about a step, and this is about a whole run.', n.at)
       const c = code(n, [a], 0, { ev: (e, s, t) => {
         if (a.primedMap) stop('I can’t work out ENABLED through a translation between two specs.', n.at, true)
-        const from = t === PRIMED ? s.slice() : s; return a.go(e, from, [], () => true) }, go: undefined })
+        const from = t === PRIMED ? s.slice() : s; return a.go(e, from, blank(cx), () => true) }, go: undefined })
       c.level = 1
       return c
     }
@@ -415,7 +429,7 @@ const COMPILE = {
     const step = COMPILE.angle({ t: 'angle', a: n.a, v: n.v, at: n.at }, cx)
     if (step.level > 2) stop('Fairness speaks about a step, and this is about a whole run.', n.at)
     const mapped = () => stop('I can’t work out fairness through a translation between two specs.', n.at, true)
-    return temporal(n, [step], e => step.primedMap ? mapped() : ({ k: 'fair', strong: n.strong, on: s => step.go(e, s, [], () => true), took: (s, t) => step.ev(e, s, t), at: n.at }), { fair: true })
+    return temporal(n, [step], e => step.primedMap ? mapped() : ({ k: 'fair', strong: n.strong, on: s => step.go(e, s, blank(cx), () => true), took: (s, t) => step.ev(e, s, t), at: n.at }), { fair: true })
   },
   name: (n, cx) => {
     let scope = cx, e = x => x, entry
@@ -454,7 +468,7 @@ export function tem(c, e) {
 
 const both = (n, items) => code(n, items, 0, {
   ev: (e, s, t) => { for (const c of items) if (!bool(c, e, s, t)) return false; return true },
-  go: (e, s, t, k) => { const from = i => i === items.length ? k() : items[i].go(e, s, t, () => from(i + 1)); return from(0) },
+  go: (e, s, t, k) => inTurn(items, s, t, k, (c, k) => c.go(e, s, t, k), c => bool(c, e, s, t)),
   parts: e => items.map(c => [c, e]),
   tem: e => ({ k: 'and', fs: items.map(c => tem(c, e)) }),
 })

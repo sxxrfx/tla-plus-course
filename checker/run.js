@@ -1,6 +1,6 @@
 // Runs a spec: visits every state it can reach, in order of distance from the start, and tests every promise.
 import { Unreadable } from './read.js'
-import { load, trail, tem, STARTING } from './mean.js'
+import { load, trail, tem, inTurn, STARTING } from './mean.js'
 import * as V from './value.js'
 import { liveness, Watch } from './live.js'
 
@@ -100,12 +100,10 @@ function eachFirst(model, found) {
   const s = Array(model.names.length).fill(undefined)
   let end = null
   trail.length = 0
-  const from = i => {
-    if (i < model.init.length) return model.init[i].code.go(model.init[i].e, s, STARTING, () => from(i + 1))
+  inTurn(model.init, s, STARTING, () => {
     whole(s, model, 'The start gives no value to')
     return !!(end = found(s.slice()) ?? null)
-  }
-  from(0)
+  }, (p, k) => p.code.go(p.e, s, STARTING, k), p => yes(p, s, STARTING))
   return end
 }
 export const firstStates = model => { const out = []; eachFirst(model, s => { out.push(s) }); return out }
@@ -204,14 +202,15 @@ export function* explore(model, { most = Infinity, every = 200 } = {}) {
       watch?.see(i, next)
     }
     where = null
+    let bad = null, broken = null
     for (const [n, p] of model.runs.entries()) {
-      const bad = yield* liveness(watch, watch.promises[n], starts)
-      if (bad) {
-        const cut = j => ({ state: states[j], via: null })
-        const trace = [...bad.lead, ...bad.round].map(cut)
-        for (let j = 1; j < trace.length; j++) trace[j].via = nameStep(model, trace[j - 1].state, trace[j].state)
-        return result({ verdict: 'breaks', kind: 'run', name: p.name, at: p.at, module: p.module, trace, loop: bad.lead.length })
-      }
+      const run = yield* liveness(watch, watch.promises[n], starts)
+      if (run && (!bad || run.lead.length + run.round.length < bad.lead.length + bad.round.length)) { bad = run; broken = p }
+    }
+    if (bad) {
+      const trace = [...bad.lead, ...bad.round].map(j => ({ state: states[j], via: null }))
+      for (let j = 1; j < trace.length; j++) trace[j].via = nameStep(model, trace[j - 1].state, trace[j].state)
+      return result({ verdict: 'breaks', kind: 'run', name: broken.name, at: broken.at, module: broken.module, trace, loop: bad.lead.length })
     }
   } catch (x) {
     if (!(x instanceof Broken)) throw x
@@ -246,6 +245,6 @@ export function trouble(x) {
   if (x instanceof Broken) return { verdict: 'senseless', message: x.message, at: x.at, module, states: 0, trace: [] }
   if (x instanceof TooBig) return { verdict: 'unfinished', message: x.message, states: 0, trace: [] }
   // No room for more calls. TLC may have some left, so this says nothing about the spec. Firefox has a name of its own for it.
-  if (x instanceof RangeError || x.name === 'InternalError') return { verdict: 'unfinished', message: 'Something here goes deeper than I can follow, so I can’t say if it holds. Maybe a definition calls itself without end.', states: 0, trace: [] }
+  if (x instanceof RangeError || x.name === 'InternalError') return { verdict: 'unfinished', message: 'Something here gets too deep or too big for me, so I can’t say if it holds. Maybe a definition calls itself without end, or a value keeps growing.', states: 0, trace: [] }
   throw x
 }

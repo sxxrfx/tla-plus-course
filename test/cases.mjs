@@ -47,9 +47,14 @@ const CASES = [
   ['a membership at the front of square brackets', 'unreadable', null, 0, 0, plain, `Init == x = 0\nNext == x' = x\nOdd(p) == [p \\in Nat EXCEPT !.n = 1]`],
   ['a PlusCal program without its translation', 'unreadable', null, 0, 0, 'SPECIFICATION Spec\n', `(* --algorithm Count {\n  variables n = 0;\n  { a: n := n + 1 }\n} *)`, /line 4.*PlusCal/],
   ['a PlusCal program with its translation', 'holds', null, 2, 0, plain, `(* --algorithm Count { { a: x := 1 } } *)\n\\* BEGIN TRANSLATION\nInit == x = 0\nNext == x' = 1\n\\* END TRANSLATION`],
-  ['a function that calls itself too often for the page', 'unfinished', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nf[n \\in Nat] == IF n = 0 THEN 0 ELSE f[n - 1]\nInv == f[200000] = 0`, /deeper than I can follow/],
+  ['a function that calls itself too often for the page', 'unfinished', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nf[n \\in Nat] == IF n = 0 THEN 0 ELSE f[n - 1]\nInv == f[200000] = 0`, /too deep or too big/],
   ['a false promise that only names a variable, and no first state', 'empty', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0 /\\ x = 1\nNext == x' = x\nInv == LET k == x IN 1 = 2`],
-  ['a definition that calls itself without end', 'unfinished', null, 0, 0, plain + 'INVARIANT Inv\n', `RECURSIVE Down(_)\nDown(n) == Down(n)\nInit == x = 0\nNext == x' = x\nInv == Down(1) = 0`, /deeper than I can follow/],
+  ['a value that doubles at every step', 'unfinished', null, 0, 0, plain, `---- MODULE G ----\nEXTENDS Sequences\nVARIABLE x\nInit == x = <<1>>\nNext == x' = x \\o x\n====`],
+  ['a part without a value, after every variable has one', 'holds', null, 1, 0, plain, `Init == x = 0 /\\ (TRUE \\/ 1 \\in 5)\nNext == x' = x /\\ (x = 0 \\/ 1 \\div 0 = 1)`],
+  ['a part without a value, while a variable is still open', 'senseless', null, 1, 0, plain, `Init == (TRUE \\/ 1 \\in 5) /\\ x = 0\nNext == x' = x`],
+  ['two broken promises about runs, and the second has the shorter run', 'breaks', 'run', 2, 1, 'SPECIFICATION Spec\nPROPERTY Rest\nPROPERTY Zero\n', `Init == x = 1\nNext == x' = 1 - x\nSpec == Init /\\ [][Next]_x\nRest == <>[][FALSE]_x\nZero == <>(x = 0)`],
+  ['the shortest way into a loop is not the one found first', 'breaks', 'run', 80, 11, 'SPECIFICATION Spec\nPROPERTY Run\nCHECK_DEADLOCK FALSE\n', `---- MODULE G ----\nEXTENDS Integers, Sequences, FiniteSets\nVARIABLES x, y, z\nvars == <<x, y, z>>\nInit == x \\in 0..1 /\\ y = {} /\\ z = <<>>\nTurn == x' = (x + 1) % 5 /\\ UNCHANGED <<y, z>>\nTwo == y' = y \\cup {2} /\\ UNCHANGED <<x, z>>\nGrow == Len(z) < 3 /\\ z' = Append(z, 1) /\\ UNCHANGED <<x, y>>\nDrop == y # {} /\\ y' = y \\ {CHOOSE i \\in y : \\A j \\in y : i <= j} /\\ UNCHANGED <<x, z>>\nThree == y' = y \\cup {3} /\\ UNCHANGED <<x, z>>\nNext == Turn \\/ Two \\/ Grow \\/ Drop \\/ Three\nSpec == Init /\\ [][Next]_vars /\\ SF_vars(Turn) /\\ WF_vars(Drop)\nRun == Cardinality(y) = 1 ~> (Len(z) < 3 \\/ y = {})\n====`],
+  ['a definition that calls itself without end', 'unfinished', null, 0, 0, plain + 'INVARIANT Inv\n', `RECURSIVE Down(_)\nDown(n) == Down(n)\nInit == x = 0\nNext == x' = x\nInv == Down(1) = 0`, /too deep or too big/],
 ]
 const real = process.argv[2] === '--tlc' ? await import('./tlc.mjs') : null
 real?.warm()

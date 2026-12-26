@@ -145,6 +145,13 @@ export const CORNERS = [
       'Ap(LAMBDA a : a, 1) = 2', 'Ap(LAMBDA a : x, 1) = 5', 'Ap(Unused, 1) = 5', 'Rec(2) = 5', 'LET k == x IN 5', '[](1 = 2)', '[](LET k == x IN 1 = 2)', '(1 = 2) /\\ []Zero', '(1 = 2) \\/ []Zero', '~(LET k == x IN TRUE)'].flatMap(p => ['INVARIANT', 'PROPERTY'].map(how => [how + ' P\n', '', p])),
     ...['LET k == x IN 1 = 1', 'Unused(1) = 1', 'First(1, x) = 1', 'Unused(1) = 2'].map(p => ['', `ASSUME ${p}\n`, p]), ...['LET k == x IN 1 = 2', '1 = 2', 'Unused(1) = 1'].map(p => ['CONSTRAINT P\n', '', p]),
   ].map(([set, more, p]) => [plain + set + free, `Zero == x = 0\nUnused(a) == LET q == x IN a\nFirst(a, b) == a\nAp(f(_), a) == f(a)\nRECURSIVE Rec(_)\nRec(n) == IF n = 0 THEN 0 ELSE LET q == x IN Rec(n - 1)\n${more}Init == ${start}\nNext == x' = x\nP == ${p}`])),
+  // a part without a value stands beside a true one: before every variable has a value, and after
+  ...['TRUE \\/ BAD', '(x = 0) \\/ BAD', 'BAD \\/ TRUE', 'N = 3 \\/ BAD', 'FALSE \\/ BAD', '(N = 3 => N = 3) \\/ BAD', '(N = 3) => (TRUE \\/ BAD)', 'IF N = 3 THEN TRUE ELSE BAD', '\\E q \\in {1, 2} : q = 1 \\/ BAD', '\\A q \\in {1, 2} : q > 0 \\/ BAD', 'Three \\/ BAD', 'Three \\/ (N = 3 /\\ BAD)', '(LET q == N IN q = 3) \\/ BAD', '~(N = 4 /\\ BAD)']
+    .flatMap(p => ['1 \\in 5', '5', '(\\E i, j \\in <<0, 1>> : i > 2)', '1 \\div 0 = 1'].slice(0, p.length % 3 + 2).map(bad => p.replace('BAD', bad))).flatMap(p => {
+      const s = plain + 'CONSTANT N = 3\n' + free, top = 'CONSTANT N\nThree == N = 3\n', early = p.replace('(x = 0)', '(N = 3)')
+      return [[s, `${top}Init == x = 0 /\\ (${p})\nNext == x' = x`], [s, `${top}Init == (${early}) /\\ x = 0\nNext == x' = x`], [s, `${top}Init == x = 0\nNext == x' = x /\\ (${p})`], [s, `${top}Init == x = 0\nNext == (${p}) /\\ x' = x`],
+        [s, `${top}VARIABLE y\nInit == x = 0 /\\ y = 0\nNext == x' = x /\\ (${p}) /\\ y' = y`], [s + 'INVARIANT Can\n', `${top}Init == x = 0\nNext == x' = x\nCan == ENABLED (x' = 1 /\\ (${p}))`], [s.replace(plain, 'SPECIFICATION Spec\n'), `${top}Spec == x = 0 /\\ (${p}) /\\ [][x' = x /\\ (${p})]_x /\\ WF_x(x' = x /\\ (${p}))`]]
+    }),
 ].map((c, i) => c.raw ? { id: `corner ${i + 1}`, root: 'G', settings: c.settings, files: c.files } : (([settings, body, more = {}]) => ({ id: `corner ${i + 1}`, settings, root: 'G', files: { G: `---- MODULE G ----\nEXTENDS Integers, Sequences, FiniteSets, TLC\nVARIABLE x\n${body}\n====\n`, ...more } }))(c))
 
 if (process.argv[1] === import.meta.filename) {

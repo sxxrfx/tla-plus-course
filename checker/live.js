@@ -148,8 +148,46 @@ export function* liveness(watch, { formula, top }, starts) {
   const run = { lead: lead.slice(0, -1).map(n => nodes[n].i), round: [best.entry, ...round].map(n => nodes[n].i) }
   const breaks = confirm(formula, fair, states)
   if (!breaks(run)) throw new Error('the checker found a run and then could not confirm it')
-  const short = shorten(run, breaks)
+  const asked = [...waits.map(id => (n, e) => !e.late.includes(id)), ...weak.map(f => (n, e) => !on(f, n) || took(f, n, e))]
+  const short = shorten(tightest({ nodes, out, from, strong, on, took, asked, breaks }, run.lead.length + run.round.length) ?? run, breaks)
   return shortest(starts, steps, short.lead.length + short.round.length, breaks) ?? short
+}
+
+// The shortest walk into a loop that meets everything asked for. From every place, the near ones first, it goes out
+// until it is back in the same state, and remembers what has been met on the way. A strongly fair action is met by
+// taking it, or by a loop in which it is never possible. After too many steps it is content with the best one so far.
+function tightest({ nodes, out, from, strong, on, took, asked, breaks }, most) {
+  const deep = []
+  from.forEach((p, n) => deep.push(p < 0 ? 0 : deep[p] + 1))
+  let best = null, steps = 3e6, reads = 3000
+  if (asked.length + strong.length > 12) return null
+  for (let never = 0; never < 1 << strong.length; never++) {
+    const shut = strong.filter((_, i) => never >> i & 1), wants = [...asked, ...strong.filter((_, i) => !(never >> i & 1)).map(f => (n, e) => took(f, n, e))]
+    const bits = wants.length, full = (1 << bits) - 1, inside = nodes.map((_, n) => !shut.some(f => on(f, n)))
+    if (nodes.length << bits > 4e6) continue
+    const edges = [], seen = new Int32Array(nodes.length << bits)
+    const edgesOf = n => edges[n] ??= out[n].filter(e => inside[e.to]).map(e => ({ to: e.to, met: wants.reduce((m, want, i) => want(n, e) ? m | 1 << i : m, 0) }))
+    for (let v = 0; v < nodes.length && deep[v] + 1 < most && steps > 0 && reads > 0; v++) {
+      if (!inside[v]) continue
+      const at = [v << bits], back = [-1], lead = []
+      for (let n = from[v]; n >= 0; n = from[n]) lead.unshift(nodes[n].i)
+      let more = true
+      for (let q = 0, far = 1, edge = 1; more && q < at.length && deep[v] + far < most && steps > 0; q++) {
+        for (const e of edgesOf(at[q] >> bits)) {
+          steps--
+          const met = at[q] & full | e.met, k = e.to << bits | met
+          if (met === full && nodes[e.to].i === nodes[v].i && reads-- > 0) {
+            const round = []
+            for (let p = q; p >= 0; p = back[p]) round.unshift(nodes[at[p] >> bits].i)
+            if (breaks({ lead, round })) { best = { lead, round }; most = lead.length + round.length; more = false; break }
+          }
+          if (seen[k] !== v + 1) { seen[k] = v + 1; at.push(k); back.push(q) }
+        }
+        if (q + 1 === edge) { far++; edge = at.length }
+      }
+    }
+  }
+  return best
 }
 
 // Tries every run up to this length, the short ones first, and gives up when there are too many.
