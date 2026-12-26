@@ -123,10 +123,10 @@ export const DRAWINGS = {
     name: 'A chute that holds three parcels',
     draw: ({ n, chute, out }, step, bad) => {
       const parcel = (i, x, y, lost) => ['p' + i, 'g', { class: 'card' + (lost ? ' bad' : '') }, [['rect', { x: -21, y: -17, width: 42, height: 34 }], ['path', { d: 'M-21 -7H21', class: 'line' }], ['text', { y: 11, 'text-anchor': 'middle' }, i]], x, y]
-      return [line('chute', 'M110 66V96L330 206H352', 'line'), line('side', 'M110 30L330 140H352V150', 'line'), box('bin', 344, 224, 110, 52, 'deep'), say('a', 50, 24, 'to send', ''), say('b', 399, 294, 'out', ''), say('c', 226, 252, `chute has ${chute.length}`),
+      return [line('chute', 'M110 66V96L330 206H352', 'line'), line('side', 'M110 30L330 140H352V150', 'line'), box('bin', 262, 224, 190, 52, 'deep'), say('a', 50, 24, 'to send', ''), say('b', 357, 294, 'out', ''), say('c', 176, 256, `chute has ${chute.length}`),
         [1, 2, 3, 4, 5].map(i => { const at = chute.indexOf(i), gone = out.indexOf(i)
           if (at >= 0) return parcel(i, 306 - at * 62, 170 - at * 31)
-          if (gone >= 0) return parcel(i, 364 + gone * 20, 246)
+          if (gone >= 0) return parcel(i, 288 + gone * 46, 250)
           return i > n ? parcel(i, 50, 44 + (i - n) * 38) : parcel(i, 60, 252, true) }).slice(0, Math.max(4, n)), ring('ring', 60, 252, 40, 34, bad)]
     },
   },
@@ -167,8 +167,8 @@ export const DRAWINGS = {
   },
   clerks: {
     name: 'A leader and three clerks with a page each',
-    draw: ({ page, leader, plan, decided }, step, bad) => [person('l1', leader === 1 ? 120 : -60, 110, 'leader 1'), person('l2', leader === 2 ? 120 : 520, 110, 'leader 2', 'b'), card('plan', 250, 60, `plan: ${plan}`, 'on'), say('d', 330, 66, decided.length ? `decided: ${decided.join(', ')}` : 'nothing decided', 'val', 'start'), line('floor', 'M0 272H460'),
-      [0, 1, 2].map(i => { const x = 90 + i * 140, v = page[i]; return [box('p' + i, x - 46, 160, 92, 112, 'solid'), [0, 1, 2].map(k => line(`l${i}${k}`, `M${x - 32} ${218 + k * 16}H${x + 32}`, 'line')), say('n' + i, x, 292, `clerk ${i + 1}`, ''), card('v' + i, x, 188, v, 'on', v !== 'empty')] }), ring('ring', 384, 62, 72, 26, bad)],
+    draw: ({ page, leader, plan, decided }, step, bad) => [person('l1', leader === 1 ? 120 : -60, 110, 'leader 1'), person('l2', leader === 2 ? 120 : 520, 110, 'leader 2', 'b'), card('plan', 236, 60, `plan: ${plan}`, 'on'), say('d', 306, 66, decided.length ? `decided: ${decided.join(', ')}` : 'nothing decided', 'val', 'start'), line('floor', 'M0 272H460'),
+      [0, 1, 2].map(i => { const x = 90 + i * 140, v = page[i]; return [box('p' + i, x - 46, 160, 92, 112, 'solid'), [0, 1, 2].map(k => line(`l${i}${k}`, `M${x - 32} ${218 + k * 16}H${x + 32}`, 'line')), say('n' + i, x, 292, `clerk ${i + 1}`, ''), card('v' + i, x, 188, v, 'on', v !== 'empty')] }), ring('ring', 376, 62, 80, 26, bad)],
   },
   box: {
     name: 'Three clerks and a box of numbered ballots',

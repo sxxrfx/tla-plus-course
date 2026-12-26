@@ -34,6 +34,19 @@ const go1 = all(/./, '[data-i=q] .acts', 'button').find(x => x.getAttribute('ari
 //// a wedding of three has three people in the drawing
 await go('lesson/18'); await until('two boxes', () => document.querySelectorAll('.ex textarea').length === 2); const e = [...document.querySelectorAll('.ex')].at(-1); e.id = 'last'; await type('Your answer', 'Same == ~(at["Ada"] = "married" /\\ at["Ben"] = "home") /\\ ~(at["Ben"] = "married" /\\ at["Ada"] = "home")', '#last'); await press('Check', '#last')
 await until('an answer', () => document.querySelector('#last .res.no svg')); ok('Cem is there', document.querySelector('#last .res svg').textContent.includes('Cem')); document.querySelector('#last .res').scrollIntoView({ block: 'center' }); await shot('lesson-three'); return text('#last .res .head')
+//// no words leave their drawing or their box, in any state of any run [reload]
+const out = new Set
+function look(n, b) {
+  const svg = b.querySelector('.draw svg'), R = svg.getBoundingClientRect(); for (const a of document.getAnimations()) try { a.finish() } catch {}
+  for (const t of svg.querySelectorAll('text')) { const r = t.getBoundingClientRect(), q = t.closest('.card')?.querySelector('rect')?.getBoundingClientRect() ?? R; if (!r.width || r.right < R.left || r.left > R.right || getComputedStyle(t.closest('svg > *')).opacity === '0') continue
+    if (r.left < q.left - 1 || r.right > q.right + 1 || r.top < R.top - 1 || r.bottom > R.bottom + 1) out.add(n + ': ' + t.textContent) }
+}
+for (let n = 1; n <= 36; n++) { await go('lesson/' + n); await see('After this lesson you can')
+  for (const b of document.querySelectorAll('.bench')) { if (!b.querySelector('.draw svg')) continue; look(n, b)
+    const check = [...b.querySelectorAll('.ctl button')].find(x => x.innerText === 'Check every state'); if (check) { check.click(); await sleep(30) }
+    for (let s = 0; s < b.querySelectorAll('.run button').length; s++) { b.querySelectorAll('.run button')[s].click(); look(n, b) }
+    for (let k = 0; k < 12; k++) { const can = [...b.querySelectorAll('.acts button')].filter(x => x.getAttribute('aria-disabled') === 'false'); if (!can.length) break; can[k * 7 % can.length].click(); look(n, b) } }
+} ok('words cut off in lesson ' + [...out].join(', '), !out.size)
 //// a line of the spec says what it means
 await go('lesson/13'); await see('The last ticket'); const l = document.querySelector('.bench button.ln'); await press(name(l), '.bench'); await see(/\w/, '.bench .gloss'); return text('.bench .gloss')
 //// an underlined word opens a small window, and Escape closes it
