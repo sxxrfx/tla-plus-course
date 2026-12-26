@@ -55,9 +55,9 @@ No verifier runs on this JavaScript, so the real code is tested against a second
 | `live.js` | `liveness`, `Watch`: promises about whole runs, and fairness | random, deep, tlc-slips |
 | `graph.js` | `answer`, `graph`, `worth`: the same answers as data for the page | lessons |
 
-**Last confirmed at commit:** `SYNC`
+**Last confirmed at commit:** `f805684`
 
-Look at what has changed since with `git diff SYNC -- checker/ page/judge.js`. Move the commit forward only after `prove.sh --tlc` has passed and this table still says what the files do.
+Look at what has changed since with `git diff f805684 -- checker/ page/judge.js`. Move the commit forward only after `prove.sh --tlc` has passed and this table still says what the files do.
 
 ## When it fails
 
