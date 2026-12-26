@@ -26,7 +26,13 @@
 
 **The old progress is read once and left alone.** Lessons read and notes come over from `tla-course-v1`. Old ticks don't count as solved, because the exercises are new.
 
-**The builder checks first.** It writes both files into a new folder and swaps the folders only if every check passed.
+**The builder only builds.** It takes a quarter of a second, so nobody works with an old page. `./check` proves the course. It is cut into parts, and a part runs again only when something it reads has changed.
+
+**TLC is asked once.** Its answers are kept in `test/answers.txt` under a hash of the question. A spec that hasn't changed has its answer already, and one that has changed fails until TLC was asked again. The old tests started Java for the same questions each time.
+
+**The page's clock stands still in the tests.** A step in a hidden window waits for what must happen, never for a time. That is quicker, and it doesn't fail on a busy computer.
+
+**The 26 largest specs are a part of their own.** They take nearly nine tenths of the checker's time and need nothing but the checker, so a change in a lesson or a screen never waits for them. On GitHub they run after a merge.
 
 **Fairness.** Lesson 25 is new. The fairness pilot of the first version was never judged, so only two of its habits are used, where they are clearer: a run that goes wrong comes before the rule that forbids it, and a question comes before its answer. The pilot itself is the longer text of lesson 25, with every word kept.
 

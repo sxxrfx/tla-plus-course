@@ -1,6 +1,6 @@
 # Writing a lesson
 
-A lesson is one text file in `course/lessons`. Blocks are separated by empty lines. After a change, run `node test/lessons.mjs 25` for that lesson with the real TLC, or add `--quick` to leave TLC out.
+A lesson is one text file in `course/lessons`. Blocks are separated by empty lines. After a change, run `node test/run.mjs course --only "lesson 25"`. If a spec or an answer is new, `node test/ask.mjs` asks the real TLC about it and keeps what it says.
 
 ## The first lines
 
@@ -46,6 +46,6 @@ VARIABLES left, …
 | `@ask id: question` | a question. `+` is the right answer, `-` a wrong one, and after the bar stands why |
 | `@exercise id: Title` | something to write, checked in the page |
 
-An exercise has `@draw`, `@given`, `@start`, `@answer`, `@hint`, then `@in SPEC verdict: message` for each spec the answer is tried in. `@same` compares every step of the answer with ours, and `@stutter` beside it leaves out the steps that change nothing. It must have at least one `@wrong`, a plausible wrong answer that the tests expect to fail. The tests also check that our own answer passes, and so does each `@right`, an answer that says the same in another way.
+An exercise has `@draw`, `@given`, `@start`, `@answer`, `@hint`, then `@in SPEC verdict: message` for each spec the answer is tried in. `@same` compares every step of the answer with ours, and `@stutter` beside it leaves out the steps that change nothing. It must have at least one `@wrong`, a plausible wrong answer that the tests expect to fail. If a spec `Right` compares the answer with the truth in every state, or `@same` stands there, that is enough. Otherwise each `@in` needs a wrong answer that the other specs would let through, or nobody would notice if it were lost. The tests also check that our own answer passes, and so does each `@right`, an answer that says the same in another way.
 
 Drawings are in `page/drawings.js`. Each gets the values of the spec's variables and returns shapes from `page/draw.js`.

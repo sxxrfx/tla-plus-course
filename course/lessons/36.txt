@@ -158,6 +158,8 @@ Big == INSTANCE Map WITH here <- ada, there <- ben
 Big == INSTANCE Map WITH here <- ada + Way, there <- ben + Way
 @wrong Doesn’t look at Ben’s bank at all
 Big == INSTANCE Map WITH here <- ada, there <- 3 - ada
+@wrong Never takes a coin off its way
+Big == INSTANCE Map WITH here <- ada, there <- ben + Cardinality(sky)
 @end
 
 = An empty page

@@ -160,4 +160,6 @@ Stairs == sum >= n
 Stairs == 2 * sum = n * (n - 1)
 @wrong Half a square
 Stairs == 2 * sum = n * n
+@wrong Forgets the start
+Stairs == 2 * sum = n * (n + 1) /\ n > 0
 @end

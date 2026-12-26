@@ -166,6 +166,10 @@ Agreement == ~Chosen("Ada") /\ ~Chosen("Ben")
 Agreement == \A v, w \in box : v.for = w.for
 @wrong Is always true
 Agreement == \A x \in {"Ada", "Ben"} : Chosen(x) => x = x
+@wrong Only lets Ada win
+Agreement == ~Chosen("Ben")
+@wrong Also wants all votes in one ballot to be the same
+Agreement == ~(Chosen("Ada") /\ Chosen("Ben")) /\ \A v, w \in box : v.nr = w.nr => v.for = w.for
 @end
 
 @exercise vote: Keep your word

@@ -96,6 +96,8 @@ export class SetV {
 }
 
 const guard = n => { if (!(n <= LIMIT.set)) throw new TooBig(n < 1e15 ? `A set here has ${n} members, and that is more than I can go through.` : 'A set here has more members than I can go through.') }
+/** A list or a text that keeps growing would fill the memory long before the search ends. */
+export const room = (n, what = 'list', of = 'places') => { if (n > LIMIT.set) throw new TooBig(`A ${what} here has ${n} ${of}, and that is more than I can go through.`) }
 
 export class Few extends SetV {
   constructor(items, sorted = false) { super(); this.items = items; this.sorted = sorted }

@@ -4,7 +4,7 @@
 open dist/index.html
 ```
 
-That is the whole course, and it needs no internet. If `dist` isn't there, run `node tools/build.mjs` first. It needs Node 26 and about a minute.
+That is the whole course, and it needs no internet. If `dist` isn't there, run `node tools/build.mjs` first. It needs Node 26 and less than a second.
 
 A new reader starts with lesson 1. These four show what is new:
 

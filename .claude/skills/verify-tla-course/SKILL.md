@@ -1,58 +1,49 @@
 ---
 name: verify-tla-course
-description: Drives the TLA+ course the way a reader does, in hidden windows, and proves each feature with pictures, files and a line of text. Use it after any change to page/, course/, checker/ or tools/, or when somebody asks whether a screen, a button or a command of the course still works.
+description: Proves that the TLA+ course works, with one command that runs again only what a change can have broken, and drives single screens in hidden windows, with pictures. Use it after any change to page/, course/, checker/ or tools/, or when somebody asks whether a screen, a button or a command of the course still works.
 ---
 
 # Verify the TLA+ course
 
-The course is one web page, `dist/index.html`, with `longer.js` beside it, and a command line, `tools/tla-course.mjs`. There is no server and no Mac app. The driver opens the page in hidden WebKit windows with empty data, so it never touches the screen, the pointer or the reader’s own work. macOS and Xcode’s command line tools are needed.
+```sh
+./check             # what has changed since it last passed
+./check --fresh     # everything
+```
 
-## Launch
+It prints a line for each part, and what is wrong. It ends with 1 if something is.
+
+| Part | What it proves | Reads |
+| --- | --- | --- |
+| `work` | the reader’s work is never lost, search, settings, every command of the command line | `page`, `checker`, `course`, `tools` |
+| `course` | what the 36 lessons claim, and that each exercise takes right answers and refuses wrong ones | the same |
+| `checker` | the checker says what TLC said | `checker`, the lessons, the specs |
+| `app` | what only a real page can show | everything but the tests of the core |
+| `long` | the 26 largest specs, apart because they take longest | `checker` and the specs |
+
+The course is one web page and a command line. There is no server. The page is opened in hidden WebKit windows with empty data, so it never touches the screen, the pointer or the reader’s own work.
+
+## One part or one feature
 
 ```sh
-node tools/build.mjs                                      # checks everything, then writes dist/
-.claude/skills/verify-tla-course/run.sh --doctor          # ready when it prints “ready”
+node test/run.mjs work --only search               # checks with this word in their name
+test/app/run.sh map tabs                           # only these features
+test/app/run.sh --pictures PROOF lesson            # with pictures in the folder PROOF
 ```
 
-Nothing keeps running. Each journey opens its windows, and closes them at the end.
+`features/README.md` says what each feature covers, and how a new one is written. Look at the pictures when the change is one of looks: a cut-off label fails no step unless somebody thought of it.
 
-## Doctor
-
-`run.sh --doctor` only reads. It says whether the page is built, whether it is older than its source, and whether the compiler and `webshot` are there. Run it first when anything looks wrong.
-
-## Drive
+## Is a test worth anything?
 
 ```sh
-.claude/skills/verify-tla-course/run.sh PROOF             # every feature, about a minute
-.claude/skills/verify-tla-course/run.sh PROOF map tabs    # only these
+node test/faults.mjs             # plants 100 mistakes, one after another, and says which test notices each
+node test/faults.mjs work        # only those of one part
 ```
 
-`PROOF` is a folder for what the run leaves behind. The names are the files in `features/`, and `features/README.md` says what each one covers. The command prints a line for each step and ends with 1 if one fails.
+A mistake is planted in memory, or in a build of its own. No file of the course changes. When you repair something that no test noticed, add it to the list first and see it called `MISSED`.
 
-To look at something new, write a journey. The words it can use are at the top of `drive.swift`: `press`, `type`, `key`, `see`, `gone`, `text`, `ok`, `go`, `shot`, `give` and `files`.
+## Good to know
 
-```js
-// The file starts with a line like this one.
-
-//// a step says what happens
-await go('lesson/13'); await press('Ada looks', '.bench .acts'); await see('state 2', '.bench .run'); await shot('mine')
-```
-
-## Evidence
-
-- `NAME.txt` has the lines of a journey, `NAME-1.png` and so on are its pictures, and saved copies lie beside them.
-- A step counts only if it pressed what a reader presses and then saw the result. Setting a value from inside is no proof.
-- For stored work, close and open the page with `[reload]` and look again.
-- Look at the pictures. A cut-off label fails no step.
-- Whether the checker’s answers are right is a different question. The skill `prove-checker` answers it.
-
-## Cleanup
-
-There is nothing to stop. `rm -rf work/drive` removes the compiled driver. The proof folder stays until you delete it.
-
-## Helpers
-
-- `run.sh PROOF [NAME…]` drives, three journeys at a time.
-- `run.sh --doctor` looks and changes nothing.
-- `drive.swift` is the driver. `run.sh` compiles it into `work/drive` when it has changed.
-- `journeys/command-line.sh PROOF` runs every command of the command line.
+- Whether the checker’s answers are right is a question of its own. The skill `prove-checker` answers it.
+- `./check` uses `mission` to remember what passed. On a computer without it, everything runs each time.
+- Without a Mac the part `app` is left out, and `./check` says so.
+- Nothing keeps running. The builds are in `work/`, which git ignores.

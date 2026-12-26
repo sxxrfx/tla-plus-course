@@ -130,7 +130,12 @@ const SEQUENCES = {
   Head: lib(1, v => needRow(v).vals.length ? needRow(v).vals[0] : broken('This takes the Head of an empty row.')),
   Tail: lib(1, v => needRow(v).vals.length ? V.row(needRow(v).vals.slice(1)) : broken('This takes the Tail of an empty row.')),
   Append: lib(2, (a, x) => V.row([...needRow(a).vals, x])),
-  '\\o': lib(2, (a, b) => typeof a === 'string' && typeof b === 'string' ? a + b : V.row([...needRow(a).vals, ...needRow(b).vals])),
+  '\\o': lib(2, (a, b) => {
+    if (typeof a === 'string' && typeof b === 'string') { V.room(a.length + b.length, 'text', 'letters'); return a + b }
+    const x = needRow(a).vals, y = needRow(b).vals
+    V.room(x.length + y.length)
+    return V.row([...x, ...y])
+  }),
   SubSeq: lib(3, (a, m, n) => {
     const xs = needRow(a).vals
     needNumber(m); needNumber(n)

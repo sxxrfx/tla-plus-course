@@ -15,15 +15,14 @@ Search looks through lessons, words and paragraphs, and opens the place that was
 - Choose `Search` at the top.
 - Run `tools/tla-course.mjs search WORDS`.
 
-## Driving it with drive
+## Driving it
 
 Preconditions: Empty data.
 
-- **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF search`. Every line starts with `ok`, and the command ends with 0.
+- **Run it.** `test/app/run.sh search`. The last line says how many steps ran and that 0 were wrong.
 - **Find.** Type `fair`. Lessons, words and paragraphs appear in groups.
 - **Keyboard.** Press the down arrow and Enter. The second hit opens.
 - **Paragraph.** Search `bigger demand` and choose it. Lesson 25 opens with paragraph 4 at the top.
-- **Proof.** search-1.png in the folder you gave.
 
 ## Gotchas
 

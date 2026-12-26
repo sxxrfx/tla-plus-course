@@ -1,0 +1,5149 @@
+# What TLC 1.7.4 and its parser said. Written by test/ask.mjs, and read by test/specs.mjs, which also says what the letters mean.
+-5N5nv9lG h 9 0 5
+-6PXoqeHw n
+-6qtVsz2I n
+-8kGuHX1y h 3 0 3
+-ADVqS7Dv hd 1 0 1
+-AELPTXaJ i
+-CjV1ocHU n 1
+-ESvmGdUA confirmed
+-FRT3pEUh u
+-G_qn1OPU h 3 0 3
+-GstxeDU3 u
+-H4OFSdGs u
+-HO5OSnSj r 24 1
+-IYUThdsg dLUpx1Tp3
+-K6CQ_GRf h 6 0 3
+-KExGtq00 h 48 0 9
+-KtmBhB0q r 16 5
+-LjuDNs1A n 1 1
+-MaWJJ2q0 n
+-NhAzQwHk i 7 2 2
+-O4tCr-sR n 1 1
+-O8IxiKts h 1 0 1
+-OgA24hEY n 2 0 2
+-PccmUOYL h 11 0 4
+-RQhUz7By k 11 5 5
+-TCIoqZW- h 24 0 4
+-UuOL1HBe h 5 0 4
+-WUm1DD7n i
+-XjSNpQ0h n 4 2 1
+-Y9wraprj n 1
+-Yl2gqYqK xl 1 0 1
+-ZMl1j6DD h 3 0 3
+-ZOJAxux5 h 1 0 1
+-ZksVKDfa n
+-_Oek5Nbh h 16 0 6
+-aNN3CrSd t 2 2 2
+-aStuuzCT s 0 1
+-daqt3BFv h 3 0 1
+-eUO7p-F2 r 2 2
+-g8zgTo3n h 3 0 3
+-hGCjolLu h 40 0 6
+-i6W6ABhn h 2 0 2
+-kBn571Hg r 4 2
+-lp57FKJF n 1
+-mTwhTGGZ n 1
+-mX7ePX5Y bBS3HLTK2
+-nIb1uv1B h 8 0 1
+-nJtUS5D5 n
+-nqLr1EWe h 25 0 3
+-oTcodqBq n
+-pQjRZbwW h 3 0 3
+-pS1GJJWT a
+-qKzOJmvI h 3 0 3
+-q_ezYx_Q n 1 1
+-sFpKKO1H h 2 0 2
+-sKJT8o5o h 3 0 1
+-vNoG-1MH 5EHcUkys7
+-wIXYWtsH i
+-wLNF7zEc h 1 0 1
+-whjGlUO5 h 0 0 1
+-xAkl3_on SoIuOwO94
+-ybbdJoVC h 5151 0 201
+-yjpw3WJe 0fHXIaNVa
+-zm9Gb1gN n
+0-7T5NGS2 h 1 0 1
+0-oAEywU- n
+0005Pd7zn k 49 6 7
+009wPzlqH h 7 0 5
+01HXUQMU1 x 3 0 2
+01zLfa_tU t 2 2 2
+02Rpff0Jw h 5 0 3
+03mrYhiEG h 3 0 3
+07DSakVeO h 2 0 2
+07iHRvH-Y i 10 6 6
+07jZiHDzE h 11 0 3
+07ygYaz_R i 0 1
+07znlC9De kTnRaV1__
+0Ac1o-9UE h 1 0 1
+0D9adXL8Z i 0 1
+0Dkn3IycW n 1 1
+0E5dghwXJ hd 1 0 1
+0EeUs6ZPh h 8 0 4
+0Fk5AKjBL t 3 3 2
+0Fpx4ibTb n 1
+0GEDhVg6u h 4 0 2
+0K4r0OP7H i 13 5 5
+0KNudj21E i 2 2 2
+0KrXkuqdQ h 3 0 3
+0M7cy3Vjr h 6 0 3
+0MFWvT4rU n
+0NVV31QNr r 24 2
+0NYrP_D0K i
+0OTKfOMMD u
+0P3JYfF43 i
+0QVgenpUO i 3 3 3
+0RcLr0jYE n 1
+0Rr2oXTug n 1
+0StwIlmxF h 1 0 1
+0UUH4apkp confirmed
+0V3n_IUoh i 0 1
+0VjwHJaGf i 0 1
+0YkZhtJE4 i 13 3 3
+0Z457T_Ey h 0 0 1
+0ZS3_DmpY r 72 7
+0Zyi1KF9W h 3 0 2
+0_4DY2RyW i 4 3 3
+0_qVr9LWw u
+0bIIpCnWn r 10 6
+0bd-mklc0 u
+0bykR402W i
+0cYAyh2RB i
+0cnxPjE45 n 16 2
+0ctXsfCqL r 3 3
+0dviikd5M i 2 2 2
+0eHB8Q7sH u
+0hdEwleQY h 1 0 1
+0jdiIebgc n 1 1
+0kwISg53P h 3 0 3
+0lFFEDHFa n
+0lJNElreC n
+0lyqNj_S2 i 3 3 3
+0n3z_rKT- h 7 0 7
+0qe-Xxuuw n
+0rc_RD3YV confirmed
+0sCH5ySZn n 1
+0tuwE4klB h 36 0 5
+0u5mxfBon h 3 0 3
+0uAz00TZI i 0 1
+0wiLbJ4E4 h 1 0 1
+0xdyten0S i 10 6 6
+0xxMMFiy5 n 1
+0zR3Mi9lj t 6 2 2
+0zZcpo8-e n 8 2 1
+10qjCpLQy h 0 0 1
+11JiZRCCV confirmed
+11MTjbjCY r 6 3
+12aV-MuhN n 1
+12xz0yCtR h 24 0 24
+130swsKXN h 0 0 1
+133hXyP0z i 6 4 4
+13l7pknzE n 1 1
+16dQzb6kl i 6 3 3
+17ewTCZAt i 8 6 6
+1BV34Bk9g u
+1DNxXXV-0 n
+1Du7y-EEV confirmed
+1EUv2FLPe h 10 0 5
+1Era63zFt i 5 2 2
+1GLG_XrD_ n 1
+1H0uBunZW h 4 0 4
+1I1WbeLvB n
+1Jf6MsbDG r 19 4
+1JtOxHUgX h 256 0 3
+1MrGlr1Gm n 1
+1PHzVy4o- i 0 1
+1Padekt1T h 1 0 1
+1QWcHKyBs h 12 0 5
+1SrxJoIXv k 3 3 3
+1TzuBn4wy h 1 0 1
+1UEiTBDYV i 5 2 2
+1VgF8igE5 i
+1WSvkl4aX h 2 0 1
+1WnP0SZcu u
+1YqJ8zmkQ i 2 2 2
+1YqJZm1BE u
+1YtFpYNb1 h 3 0 3
+1ZkgXGQHS confirmed
+1Zp4XJdVw h 4 0 2
+1aI8e3vW6 n
+1aUnmGxCf n 1
+1bnbQi7RQ i 2 2 2
+1d-ar5k0D n 1
+1dZyNLwbY h 3 0 2
+1e8ZlAwi6 h 15 0 7
+1eDheHqzf u
+1fiuTGK7I h 2 0 1
+1fvQlzO26 i 0 1
+1hivQMDLC h 3 0 3
+1i4GK_Vbv t 3 2 2
+1iMkjbi6D h 1 0 1
+1idIx1p1n h 4 0 3
+1ijR8XBId n
+1ks8eiu64 h 3 0 3
+1lGfA4k-o confirmed
+1njytnUjw i 0 1
+1oUx9pP2J i 117 5 5
+1ordLach4 n 4 1
+1qDsDUdX0 r 16 3
+1rVtKaQyi h 8 0 4
+1s2O-KoST h 12 0 4
+1t8EfYX0J h 1 0 1
+1tWMyik52 i 6 2 2
+1thp00cIy h 3 0 3
+1tofshNsN i 0 1
+1u9LNWAKZ n 1
+1uZofQG89 h 0 0 1
+1vSLzBnHO h 3 0 2
+1wMXVSiZQ i 6 4 4
+1xiAcFULs i 0 1
+1ym3_fGz6 i
+1zD85nBjG h 1 0 1
+21wb6TPzY i
+22nlBYTP- h 50 0 6
+22yhc_xB6 n 2 2
+23BSSjUuv h 31 0 5
+24_kMXC_e i 0 1
+254o6Q0AT h 403 0 13
+25fYsESQP hd 80 0 11
+25qqkI5Ze i 0 1
+278zk_Nn6 h 1 0 1
+28MUpQO_K h 2 0 2
+29vYx3E0P confirmed
+2AiKEgjtx h 1 0 1
+2BTzkaRCr n 1
+2CBzRz24f h 2 0 2
+2DJUJRqDb h 4212 0 16
+2Dm__iGjQ i 0 1
+2EFBnyLsi confirmed
+2Es1NZ5bu n 1
+2FMu6U4dz n 1
+2G6GySDGG i 0 1
+2HMnyaQ6J h 3 0 3
+2JOUT-3gc n
+2KIpfo-_w h 3 0 2
+2KbxefsSv h 216 0 7
+2Kc-JzkQc n
+2MnBHPlym h 1 0 1
+2Mq_cX7Vd n
+2Oj_CouXe h 1 0 1
+2POMk4iJ- h 0 0 1
+2PPaTZ67L r 3 3
+2PtdHrq1V n
+2Q-R0r8cy h 5 0 2
+2R6_OW0Dq h 2 0 2
+2RXOiVkeu u
+2S7ufvLff h 6 0 3
+2SIjNvPZa i 2 2 2
+2T2kYQzzq u
+2TVZlvyVt i 4 2 2
+2TiLJcHHS n
+2U1oUQDBC n 1
+2URVpzb_q i 4 3 3
+2UjD8lgIS n 1 1
+2WpNEZPFl h 12 0 6
+2YWUGYxRV h 17 0 9
+2Z4X39qo1 h 7 0 1
+2_IwyU7tJ h 2 0 2
+2_kPjj_YJ n 7 2 2
+2_sxpOKgC xl 1 1
+2bYFi_1wB hd 1 0 1
+2fDl_l5Gq r 9 2
+2gshTgWY1 n
+2iEX9CvFI t 1440 2 1
+2jMGZScFG h 3 0 3
+2kcgDpzKn h 13 0 3
+2lKZkYt9W h 4 0 1
+2m6AroMIK h 56 0 8
+2mU6KPu2N i
+2mUJiqBfl n 1
+2n2dpQOe7 h 5 0 3
+2n6uqI2JJ h 3 0 3
+2nSMIidAY h 1 0 1
+2odVq_Ps1 i 0 1
+2pz5Zx7kX h 32 0 7
+2q74NwReQ n 1
+2qaPDiFo- h 3 0 3
+2rC2d50-4 i 91 2 2
+2rsTXDzaK u
+2svm78oaZ u
+2v3AFsG9K i 3 4 3
+2vqAPwbQO i 0 1
+2w4ekGGOh i 7 3 3
+2xtN4CRna i 0 1
+2yFEsL61c i 14 3 3
+2zAPLC7FB h 27 0 5
+31Dk8Bi9e u
+31cLynkyt xl
+32_4zaIuj i 0 1
+34c5WZzQn h 2 0 2
+35789KhtQ k 4 4 4
+35blXqiVR n 1
+35kzeiDaC s 0 1
+35sZ-0Sa9 i 0 1
+35zrs6V2y n 1
+3707lrgJc h 4 0 4
+37WYC4Kwz u
+37YFPBJf7 i 5316 8 8
+37_jvtVNb i 0 1
+37sFR4Nrk h 27 0 7
+39a8LSj0k h 56 0 8
+3BEYfSWR1 t 5 4 4
+3CF_Q19ST r 3 2
+3CiGSLmAf i
+3ERJrEOi8 u
+3HMdoPZpG t 3 2 2
+3IkYPngX_ h 1 0 1
+3K5Dao_rE i 0 1
+3K6YIjcyz n 1
+3KTWqnOkn r 6 2
+3L4YPVYnF i 0 1
+3LTZC4t3I r 5 2
+3LeGr329L i 10 4 4
+3MGiTPDgF h 0 0 1
+3N5SZsKPJ h 15 0 5
+3NOnMxru_ i 3 2 2
+3OFLZ98NG k 6 3 3
+3OJUSnQeu h 15 0 6
+3OMdCoFF5 i 4 3 3
+3ORVyzAvp i 198532 14 14
+3PktgstP4 h 3 0 2
+3Pv4fwsPp h 1 0 1
+3PzlPZHpU n 1
+3Qk77YKUR h 0 0 1
+3QnBm-x57 h 1 0 1
+3Sio4GyuI n
+3U5VQgxmY h 1 0 1
+3UUtjtaz6 a
+3XnZMNhUU i 13 5 5
+3_xY1D86c r 2 2
+3b5_sbp6Y h 12 0 5
+3dmoBrDl- h 115 0 8
+3eMDfotaw i 4 3 3
+3fWyRW7-o i 4 4 4
+3gog_ZVp3 n 2
+3iMjNLWOd n 1 1
+3inqNETbj i 0 1
+3j8ye2VMQ n 4
+3jAb8kCju h 5 0 3
+3jLKVY4aV h 1 0 1
+3kSLi2-dg h 3 0 3
+3k_I9riiK r 1 1
+3kzvasLj7 t 9 3 3
+3l3qwSRMi i 0 1
+3n2MRk6Vx u
+3nA4iJki0 h 3 0 2
+3nbIzv77B i 3 3 3
+3pO5HJhLc i 5 2 2
+3pRD1Xfpg k 1 1 1
+3pebH0WQE h 1 0 1
+3pmzXOYU- h 3 0 3
+3qccLIZke h 1 0 1
+3sOE3oCen i 0 1
+3s_o0dU29 h 24 0 24
+3uyGMkaiW i 3 3 3
+3v1rHt2xE k 1 1 1
+3x8c-skpC h 30 0 12
+3xdT1PVp0 h 1 0 1
+3z3QzQVGj h 1 0 1
+4-k_44rb6 n 1 1
+4-ljLvI9u wxTixWLuH
+4-u1L1uaq h 1 0 1
+40mqemt5J h 4 0 1
+42KcKLrxN h 1 0 1
+42RYy-Jzp h 1 0 1
+45-UPYhkQ h 3 0 3
+45tRmHSBW i 0 1
+46upbEn5A u
+47g29KmuA confirmed
+48eYJm910 i 4 3 3
+49EiCY7Nh h 4 0 3
+49QuAiJlj i 0 1
+49fHaaKNG h 1 0 1
+49gNLmDNX h 12 0 5
+49vX1TYEN n
+4ApMBy_m3 h 12 0 4
+4CXDqfznr t 10 3 3
+4D5Zypz2f n 1
+4DrQN20W4 i 0 1
+4E9RZ8H0Y h 1 0 1
+4EmM_2pFs i 0 1
+4EtLI67NO r 16 7
+4FbzZZLZp i 4 4 4
+4GCTJlHBy x
+4GcMzYSiG h 3 0 3
+4HFqFNJWs n
+4IvvD-999 h 2 0 2
+4J6twUzX6 qEV0o4u2G
+4K-HBKePa i
+4Klua-tsn h 0 0 1
+4MDCbBQBG r 1 1
+4MYgidIIa i 36 7 7
+4NwiV93gq h 12 0 4
+4O2UIyR6f h 12 0 7
+4OXGaokiN i 59 3 3
+4O_olpKY- h 48 0 48
+4Okg15jo9 n 1
+4P3UNSjm3 6w0NQYQ4i
+4POrctWYs h 3 0 3
+4Q6jrfEGh r 1 1
+4QUwUiAa4 h 6 0 2
+4Qbb0lDk- n
+4RXVCDSC7 h 1 0 1
+4RqGr87oL n 1
+4RxUtV9qH t 2 2 2
+4SQwEWGhr u
+4VJDYAU2C h 6 0 4
+4VMe62NoT i 3 2 2
+4W7uyDfMS n
+4WUh9nydm i 8 5 5
+4Xej-2jDV confirmed
+4YR681f5D h 27 0 7
+4ZIZQQZ86 i 0 1
+4Ze34DztY h 8 0 8
+4_5M8usfA i 0 1
+4_Yg2Fs2k i 0 1
+4a09wolAS h 1 0 1
+4abYRl0cl n 2 1
+4bWHJW-LI h 1 0 1
+4ewIbZAP_ i 13 5 5
+4i63FnGU7 h 3 0 3
+4iwZqWrec hd 1 0 1
+4jsK0Bxu0 h 28 0 4
+4l3j8Pm10 u
+4lcHK9xuh i 4 2 2
+4li55C7ms hd 920 0 23
+4lvt4MVyb h 58 0 21
+4mLVFICMR h 4 0 4
+4n2x8GlHN k 1 1 1
+4pMbWS6AS h 9 0 5
+4pnONKvQl r 1 1
+4tBF1CKyK i 5 2 2
+4tsJTXyYx h 1 0 1
+4u4R1Ev_V n
+4v89bVvIX n
+4vhcIVXsf n 1
+4wVB8DhOf h 1 0 1
+4xkgsIV76 h 4 0 1
+4yI_HEvLl n
+4zh3VjQ0M i 4 2 2
+4zwLWa7Kf i 7 5 5
+5-RxK9gaR r 3 2
+5-kzkVZem n 1
+502PF2loI h 3 0 1
+51cuQ_Eth n 1
+52UYJ50FC h 0 0 1
+539CK1luu n 1
+53LXTybl7 h 4 0 4
+53ZpIcH-Q h 50816 0 20
+549BtGJez i 2 2 2
+54HhjeFeW h 5 0 4
+54hlcExYL n 1 1
+55xyaQjvH h 1 0 1
+56WJL6V4w h 70 0 14
+58JUKti8U r 1 1
+58jDeNLSU k 2 1 1
+58ufJfa5n i 0 1
+59id07g-G h 6 0 3
+5CA3TnNiq h 9 0 6
+5CCPfFuLq h 3 0 2
+5CeoxYtuC n
+5D7s7UQ-L t 3 2 2
+5EVB36W_a u
+5FyIpDKxl h 9 0 3
+5FzWQpPdw i 78 7 7
+5GZyG8ifn n
+5Hd1GhyWE n 4 1
+5Hhw_boNN xl 1 1
+5IE9FmJAH u
+5Iu8Lysf4 i
+5J1AFc855 h 8 0 4
+5JPs2hDZj i 0 1
+5JtVPtXNJ h 24 0 5
+5KPIBsat2 n 1
+5L2Vnw4dX h 16 0 4
+5PIwmuosh h 4 0 2
+5PiAVY5cB i
+5Qgg_33jJ h 0 0 1
+5UeJcf55T x-RooHLeT
+5WHLCm9Gc r 24 7
+5Wb7BKLtB i 3 4 3
+5ZC-Kuc2O n
+5aEs7-d95 h 0 0 1
+5aXixCtqt i 10 5 5
+5axaicGz5 h 3 0 3
+5ay9Gz6d4 i 6 3 3
+5ciFNZfnq h 3 0 3
+5csYhFLnA h 0 0 1
+5dLQ9-QTb r 4 3
+5dLlzdSXC n 2 1
+5dOOV7_7S h 2 0 2
+5dlrhvJFn i 0 1
+5emSfrU_o k 1 1 1
+5f47N1j2F h 8 0 6
+5g-EfSbqH h 1 0 1
+5hMjBQl2s u
+5hsdaT7c2 i 0 1
+5jMnzdu2V n 1
+5lTDHYHzZ r 1 1
+5luNt_gan r 2 2
+5mJxX1pIG h 3 0 3
+5nkx3Js6e h 5 0 3
+5oldPBmio i 10 6 6
+5osUnhmiZ h 4 0 1
+5pG1vMWbH n 1 1
+5qBQ2azJk h 9 0 5
+5qogd7c4y i 4 2 2
+5rbhQp0NO x
+5roNmoN9y s 0 1
+5rsUzQg2J t 17 17 17
+5t3z27ZeF h 8 0 4
+5tFeOYTse h 44 0 8
+5uu7r0x8v h 1 0 1
+5veE5aVKH n 1
+5xCL8RpJe h 1 0 1
+5xXjtQlrD n
+5yGR5j8jS n
+5zR9RI5DN h 3 0 3
+6-7m9A4XL h 2 0 2
+61B4VF7j3 u
+61wTSDl06 i 2 2 2
+62BPejxeY i 4 3 3
+62Ko1Un8m h 144 0 1
+62iuxrb8L h 5 0 5
+62jxEbSzm no
+63Yp1yLOG s 0 1
+64YMA6EU1 a
+65QVIOZS_ h 8 0 6
+66PibDw8a t 5 5 5
+67QZTGboO h 6 0 2
+67Ru4Uddd h 1 0 1
+68bx_3PQa i 7 4 4
+68tMx3NRw i 3 3 3
+697qiBT5J n
+69o7b2Zsn t 2 2 2
+6A2lONUbV h 5 0 4
+6DCTjQ2w_ n 1 1
+6E-8uSkAQ k 4 1 1
+6F2vlp9ko i 13560 11 11
+6FLKXIa7n h 3 0 3
+6GAAhg9s7 i 0 1
+6GFb89Xyb i 9 5 5
+6G_YWpB7L h 8 0 1
+6GwMBJkL8 u
+6HIxzrDFV h 2 0 2
+6IPq-vIo5 i 3 3 3
+6IXAsWTDv confirmed
+6Idpz_-Q2 h 6 0 4
+6KhaxWTqS i 13 2 2
+6PEvitcNf i 0 1
+6PFVPpyOC t 2 2 2
+6PpTLsYMd h 41 0 7
+6PyBgdAR3 i 3 2 2
+6R8L9pB8V n
+6S18Hb_sB n 1 1
+6SJOcRAaV i 0 1
+6U8jQ1oct r 8 1
+6V30BZXnP i
+6VOgZ-RQi i 0 1
+6VwVZnkR3 h 3 0 3
+6VxJAWxbe n 1
+6Ypyoflum i 0 1
+6ZeLWbBDJ h 8 0 4
+6_3qNd4tI n 1
+6_VwIkvrm h 1 0 1
+6_XKtOgNu t 2 2 2
+6aYmQXJ8G t 2 2 2
+6ag7vNP5K h 3 0 3
+6aiIBC5uy n 8 1
+6bdgJERl- h 3 0 3
+6caX7VRBs ALSlZVLeV
+6dRvnDxaz r 8 5
+6dySfx0ro h 8 0 4
+6fDgatL1Q h 3 0 3
+6fY4WhvD5 h 8 0 5
+6gYZG3Yx_ h 1 0 1
+6gjv2pPfv t 4 2 2
+6gyfvqkpw n 1
+6h5nw3Hus h 0 0 1
+6hJAKlC83 t 3 3 2
+6ijzxjFB5 h 4 0 2
+6ik_yCEj8 h 3 0 2
+6j84t9oIj h 8 0 5
+6k9Afl3w4 i 25 8 8
+6kpx8emKm i 0 1
+6lHyDK-YT k 4 1 1
+6lwggA6Yz n
+6nY7CIshX i 3 2 2
+6nlTgiA-9 n 1
+6non-ZWZW i 0 1
+6o6bZ1tH- h 2 0 2
+6oHYPrVzA h 21 0 5
+6qX8Z4tjR t 6 2 2
+6s11hyj0L i 43 6 6
+6sDTgl64O i
+6sh1ecmhF n
+6syk6ALdp n 1
+6tIIygqWL h 7 0 5
+6ubhKooLO h 1 0 1
+6uwlT-Uxv h 4 0 4
+6vEYjLn62 h 3 0 2
+6vZ7_KrML h 4 0 2
+6w47GXNnh r 2 2
+6x7y5qcBV h 15 0 9
+6xZQ0ji5w u
+6xtTCd1qm h 4 0 1
+6yDVTXevi n 1
+6yRw5jlh5 i 0 1
+6z2eaxieP i 0 1
+6zq0uxpEX h 12 0 6
+6zwbjVQlI u
+7-FbtfVrE k 1 1 1
+70hrXJxAr h 4 0 1
+7141mNYmB n
+73oK6XE2Q h 15 0 6
+74R--5iXB i 3 2 2
+752TS5R8b n 1
+758ezIE94 h 0 0 1
+75v4na1I9 i 0 1
+76ysr7NJu confirmed
+794JBicfG u
+79_0-aP1x h 1 0 1
+79r3En1aC n
+7BJX5Bq6Q i 0 1
+7C9-ejf1v n
+7DP7ogQ7H h 34 0 13
+7EhCFDfdV h 16 0 6
+7EkMnXxWL i 5 3 3
+7I50JP-Vd n
+7IdOjkHz0 h 4 0 1
+7K766TwsB i
+7LGTvCgNC n 1 1
+7LYh18UlA n
+7MzfrxpMi h 3 0 2
+7N3PTqbHP h 1 0 1
+7NcGOnGt4 n 1 1
+7NsWexknl n
+7OGVI7Alp i 45 7 7
+7OLDxj4mx t 2 2 2
+7PDTNSYcu t 2 2 1
+7PKxJlMZ4 h 9 0 4
+7PROgIVO0 r 16 1
+7Posi7ddj n
+7Q2pKbq7z k 9 3 3
+7QjI-u9Nf r 5 6
+7QwEONwIN n 1
+7RM2vgcK3 n
+7RQuk_k8R r 20 1
+7Rj4Tyby4 u
+7VJ3_zG1C i 3 3 3
+7WHj-s0f6 h 8864 0 11
+7XTIE76W6 n
+7YG4Rd4gn n 1
+7Zd3bR65Y n 1 0 1
+7_3Yakzye i 29 6 6
+7_yG1wWd2 s 0 1
+7aH3UdxC_ r 3 2
+7arhq78Ut u
+7asZ06iHA h 5 0 5
+7bKcDJ9Da a
+7bQPautZK n 1
+7bZuDeayu u
+7caqiA6x5 n
+7chSHsjaQ r 3 1
+7ec_r7LZl r 4 1
+7f0snxkn- h 0 0 1
+7finDFZWd r 16 2
+7gKSjzd_B h 7 0 7
+7gMuaViE3 confirmed
+7gOF_cq_9 i 5 2 2
+7gjTRk50n n
+7haWilEXr i
+7itTEQUrv t 5 3 3
+7jnszWQZC h 24 0 24
+7kYKB9kRd u
+7lSC0niKD i
+7lqsDDJj0 h 4 0 2
+7mlc3ET5h h 3 0 1
+7n6dZDacl i 0 1
+7nxpWaOVd h 16 0 7
+7oFUIPuqW h 13 0 13
+7oNV2Wi27 hd 1 0 1
+7oUu6ef72 h 38 0 5
+7pvPcOVpR n 1
+7qKbzxIU8 i 8 2 2
+7ra2gUk2w n 1
+7rey72iWO dSb_uPGIi
+7sEvY3aCI i
+7swq75t9k h 42 0 17
+7t9J6pHLd i
+7uUCjCrp_ i 2 2 2
+7vTzski65 h 1 0 1
+7wGED82jX h 6 0 4
+7x-DHh1kL u
+7x4wO4IFL n 1
+7xwYScvNA h 4 0 4
+7yyNT-0Rh i 0 1
+7zpUtExcT h 90 0 13
+8--XgsNXS i 0 1
+8-7xRHUnO r 2 1
+8-uMqtWg0 n 1
+81O57826Y hd 7 0 5
+81zcSxnaT h 3 0 3
+82H5G747P n 3
+83IXI1d3j h 1 0 1
+84HixDBRf i 4 4 4
+84JgH9WJj h 6 0 2
+84XzgnjxS h 80 0 10
+84Zf4Uprd n 1
+85HNGQ2pj n 2 1
+85YTToR9d h 1008 0 16
+85piaruNO h 4 0 2
+85tErzweJ t 3 2 2
+873fWuZjW u
+87iYHTlB1 n 1
+88GGEEWOZ h 108 0 10
+88HoU5TDc n 2 2 2
+88pLXE3yI h 1 0 1
+89M61xYVD h 14 0 5
+89yjcU4eP r 3 3
+8AhZitavq i 0 1
+8BBhm0oAa h 9 0 7
+8BoanJ9LN h 15 0 7
+8Dr4DZPCl i 3 3 3
+8EUAw6K-G h 0 0 1
+8EnF6FkO_ n 1
+8GJh1AcnV h 16 0 8
+8H46gWE4X h 8 0 5
+8Hc8SnBFq n
+8Hdhv4Vov h 1 0 1
+8HylqV7Xf i 0 1
+8IOoB1Ct- i 0 1
+8IeoquawS r 216 2
+8J6glmZSq h 4 0 2
+8JD4pBHOB i 0 1
+8JXIW-ctT r 10 4
+8KmNAk1k3 a
+8MlKaaduc h 1 0 1
+8N6CuemXK r 1 1
+8NY6OPt83 i 3 2 2
+8OpejqwCy r 9 4
+8Oyw9fRdr h 16 0 1
+8P0gmvO1N h 2 0 2
+8RmoYhwT8 n
+8SJIBOWXG h 1 0 1
+8TU3sdn0d h 0 0 1
+8TnQvGCRh i 0 1
+8TpdgXkWF i 3 3 3
+8TrvyhvSJ h 1 0 1
+8VFlJTRAD h 1 0 1
+8VGhVpFJX i
+8VK4-7B3B t 2 2 2
+8WF-0oVxS i 4 2 2
+8WJI0phRo x
+8WVioJ8V1 i 23 4 4
+8WunQll4l n 4 2 2
+8_-WwFZZ8 i 5 3 3
+8_F7XfzOk h 5 0 2
+8aT_65v7E JyiCnqGRt
+8ajQNcVDs n
+8b72QnXnB jrDZIDuyT
+8bGQp29Lv n 1
+8bUH1YiDQ r 1 1
+8cH_IeZwi s 0 1
+8cJllJEWr i 0 1
+8gE9spUE4 n 1
+8gscwxJHo confirmed
+8htkL7bl1 i 0 1
+8jZqGrlxG i 699 9 9
+8k_AH2qhh h 34 0 13
+8kdPSNlBQ i 3 3 3
+8lT6SskBV h 4 0 1
+8nBu9f38K t 6 3 3
+8nhcBI2v_ h 3 0 3
+8posIFByH i 0 1
+8qJ-g8nWN h 1 0 1
+8qQMDCL_H n 1 1
+8rfeKhof4 k 1 1 1
+8spIhe-eO i
+8t7T7ycd3 h 2 0 2
+8tu__Fybb i
+8u1FnQTP- i 3 3 3
+8u9mfa9uF t 5 3 3
+8v2jlTzEG n
+8w-Sjd9p7 i 0 1
+8wA6RwcMI h 1 0 1
+8x3vCUsSC i 5 4 4
+8xpVUU6Ku h 52 0 7
+8y3gmXFYy i
+8yQYb8aY2 t 4 4 3
+8z81r9eG9 h 7 0 7
+8zAdGPFPH h 8 0 3
+8zZlBKH5g h 8 0 6
+904UNiOU- u
+90K96e2Ba rd 4 1
+90gnzlxtq k 2003 3 3
+957ZNsxmc n 1
+95NCXwezL h 8 0 4
+97_-Zt8HT h 0 0 1
+99s0lJPNt h 1 0 1
+9AOHEo915 u
+9APSUdcSU i
+9BqzSiHNj t 4 3 3
+9FphJecO7 r 8 3
+9GB16IQu9 h 16 0 5
+9HUkRX3SV k 1 1 1
+9If80qOzX h 8 0 6
+9JlloB4Qo n 4 1
+9KGXr_-HE h 2 0 2
+9LPDqSAKH i 4 3 3
+9MkUdtwKY i 4 3 3
+9N4UVMJBm h 0 0 1
+9Ngkdb3AC xl
+9Oq8Ko6cN r 42 18
+9PmjyAyfK k 2 1 1
+9QH_LGdKQ u
+9QUV3cqmP n 8 1
+9Q_4GbJrP h 1 0 1
+9RX6i7jlj k 12 4 4
+9Rf0A3WHo h 3 0 3
+9S5ShD1OU n 1
+9TfrvfdrI i
+9UT7yAZGJ confirmed
+9V78va3uE n 1
+9WvxEPDrF h 19 0 10
+9ZWPJTzL1 n 2 1
+9ZgTNK-xR i 0 1
+9ZhEEPiR7 r 2 2
+9ZhlUzuy8 n 1
+9ZybHeaDb n 1
+9_fREVYPe u
+9brZqlKXi h 4 0 1
+9cvDj9gNx u
+9e_zFyxXW r 12 2
+9hGASjVMU i 5 2 2
+9hLRJ_Y2r i 2 2 2
+9hk0lyPny n 1 1
+9iu9KS4N3 n 1 1
+9kKF0c2jz h 8 0 1
+9lAzFidI6 n 1
+9nGfmWVbz h 3 0 3
+9nfAkhWki n 1
+9njLFJ22f n
+9ptgp9dqJ h 2 0 2
+9sL44iAcY k 6 2 2
+9tswnMNlB confirmed
+9u3A4Bcgr i 5 5 5
+9uiIp3YTS n
+9w4c8EGRy h 9 0 5
+9w6amEOH_ h 6 0 3
+9wSL6R5Y2 id 1105921 2 2
+9wl-dAh9G i 0 1
+9y2NVJCDL i 3 2 2
+9yEbfq4KW r 6 2
+A-v2DpNeF n 1
+A03aBAVY1 n 1
+A0I6qCow8 h 7 0 5
+A0d4rDGSS confirmed
+A0dIDSTdN u
+A0lyHjREZ h 1 0 1
+A1hUAJTic h 1008 0 16
+A20ei6QQ1 h 2 0 1
+A220NH-jH h 6 0 2
+A23HK-7z8 r 3 1
+A25aVJAut u
+A2MUfolkq n
+A5R61Avc0 h 5 0 3
+A5jRHu4Wq i 66 8 8
+A7uYxcVzc h 71 0 6
+A9hPC8R68 h 16 0 8
+A9vPZrkVJ n 1
+AASWtKfUt h 9 0 5
+ABNHN1LT7 i 7 4 4
+ABijF1WUy r 16 5
+ADhgTTpHR h 1 0 1
+ADqbDJeBy h 13 0 5
+AEGwyYbcQ i
+AEOaJNZHn n
+AF1914Gq7 r 14 3
+AFt66aspC h 1 0 1
+AHEzUBMjZ i 11 3 3
+AIDNA3XId n 1
+AIfPnrY4i h 1 0 1
+AJiHTVVA6 n 32 1
+AJkPbtDoE h 1 0 1
+ALAsjggC4 i 12 6 6
+AL_kBu_2v h 3 0 1
+AMZrRzckE n 2
+AMqy5YtFh i 9 5 5
+AMyW-Dd9z n 1 2 1
+ANRZSDDB8 i 9 5 5
+AOdQTuCt8 h 24 0 4
+APZvqL40G i 0 1
+AQy7amHdC u
+AS9R_fOdl u
+AScJbUuR_ i 9 4 4
+AUAxt-u-P h 1 0 1
+AUxXif4mE u
+AVbaoVH5O u
+AVo6E38eF h 2 0 2
+AVwK0qQOM u
+AXIXOlS3Q n 1 1
+AYJ9dMw9L h 1 0 1
+AYpQocvr1 i 3 3 3
+A_PclAdyU h 4 0 1
+A_bxGjVqW n 1
+A_rNev5q3 n
+Ac9SnZXFK h 9 0 2
+AcUBgX4h9 u
+AcdjNN_-H n
+AdwHcl-n0 hd 15 0 6
+AeYESBqAn k 1 1 1
+AearHfcZK n 1
+Af99xyak7 h 15 0 9
+Agsw-hTTV h 10 0 4
+AhSTscIbk h 40 0 9
+AhwaV9zKx i 0 1
+AiaLzZ9I3 h 1 0 1
+AioDouk8j h 1 0 1
+Aj0KheBpR i 0 1
+AjZ0SwVGm i 0 1
+Ak2ryody1 h 1 0 1
+AkYiiF_QY n 1 1
+Al9b45NUY n
+AmIL6jq2R h 0 0 1
+AnL1m5wSf n 9 1
+AoHzSqD-X t 5 3 3
+AoigW5lG_ confirmed
+AprtCms4T n 8 1
+Aq2Mi-O9k h 1 0 1
+Aq6A4Q2aY i
+AqCe4t0ye h 3 0 3
+ArNdkaNA7 h 3 0 2
+ArXnAE7ri r 10 5
+ArYNgJ6YY h 12 0 5
+AtIv_RIDw k 10 5 5
+AtaSvtITI h 4 0 4
+Atk8hVb2Z i 3 3 3
+AuXD6ru6b n 1
+AvSGrvPg6 h 8 0 4
+Aw4WhH-hC confirmed
+Ax9s1XRnZ h 9 0 5
+AxLnNATzK n 1
+AxQwg0XH_ i 0 1
+Azv1-1YpU i 0 1
+B01LKSQ1f h 48 0 48
+B04bIlNCV hd 1 0 1
+B0zLzTjK6 a
+B1bUbiGA2 h 12 0 5
+B3VXsavcJ h 1 0 1
+B4ZJs7ZRa n 1
+B4_33Bsak 0GRtWeRdY
+B53VLSJHS h 6 0 5
+B546iiE29 t 6 4 4
+B5QvSSk_R n
+B7ExWrS7N n
+B7wZFB9U0 i 3 2 2
+B8HNGcxes h 0 0 1
+B9c-l7wb6 n 1
+BA4mvI-47 confirmed
+BBD2d5fLo h 1 0 1
+BBRPYSSEH hd 1 0 1
+BEFlVdUem n 1
+BEkQvQdz1 xl
+BFWWCoTyp n 1
+BFafb9Z7V h 0 0 1
+BGCcBHt3M u
+BGPbksZMH u
+BHuzd0yH5 n 5 1
+BI80we4gE i 0 1
+BKFXorF2l i
+BL2NgKgvG t 2 2 2
+BLAgGNxVS r 80 13
+BNMXhfaiD h 1 0 1
+BNgW6Kr0V i 0 1
+BPH5JvAcB i
+BQU__z89X h 403 0 13
+BR5dL3-3v r 4 2
+BRf3Ypu0c i 6 2 2
+BSkebU9rj i 2 2 2
+BTv7R-rgN h 120 0 9
+BUftO0p48 r 76 5
+BVJlaBWCA n 1 1
+BVW1BydgG h 288 0 11
+BVm6bQLM3 S9aqyEFqb
+BWw-JNVOC h 3 0 3
+BWztdPDjJ n 1
+BXZxdMRHu i 2 2 2
+BYYBmYQGb h 3 0 3
+BaM4S6if_ i
+BaRHkVWVu n
+BcOPU0xiq r 5 4
+Bdaco85pG n
+Bg2mB13fi h 1 0 1
+BgNMWpxy_ h 20 0 5
+BhCRsTYCK h 0 0 1
+BhSOAT7FI n 8 1
+Bhtvhkni8 h 8 0 4
+BiAX8u9GQ i 14 8 8
+BkJnz1Uo7 h 37 0 13
+BmDuaOfIu h 6 0 4
+Bn-tJd54G i 10 2 2
+BoygKog2f i
+Bp9QD2ttU h 3 0 3
+BpHPKYs1j n
+BqN31P76- r 4 2
+Bs2tv8ODD i 23 7 7
+BsErX0LmX h 5 0 2
+Bt8o46wlt h 0 0 1
+BtCkxLy4k k 3 2 2
+BusvZIU8v h 19 0 10
+Bv0Owm9Mv i 3 3 3
+BvPV2CqYb i 0 1
+BvSo8_TVa n 4 1
+BwV5U0vkx i
+C-Mvr1jfN i 0 1
+C4-0k0aPH i 0 1
+C44De3x2x h 3 0 3
+C4eKTrQWR h 2 0 2
+C4qX_pklr n 1
+C6BOL6trB n 2 2 2
+C6rcFlZxS n 1
+C7OhO1zcA h 1 0 1
+C7i3pnJSN i 0 1
+C8R7gxPBu n 1
+CBY2aswi3 h 0 0 1
+CBhZ5UNC9 i 5 5 5
+CCWI7E3NA n
+CCeK15PQ3 h 6 0 5
+CDT5uQAWk i 3 3 3
+CEE-AC_RU n 1
+CEY58K7e- n 1
+CE_G4k3v4 i 8 3 3
+CEjQCGYgl k 2 1 1
+CEycQa7nC h 1 0 1
+CFak-wGaN x 4 0 1
+CH-l4R52L h 1 0 1
+CH4sfI8fl h 1 0 1
+CHb28sDot h 4 0 4
+CHbTtbIyb i 0 1
+CHlhITGiQ i 0 1
+CHq-r3YsX k 4 1 2
+CHyBt6xD1 i 0 1
+CJmzVX17j h 30 0 5
+CNohvm_fx h 3 0 2
+COR0iwFxo i 0 1
+COpl8ilOD n 1
+CPGsbNji9 i
+CQD29Zk7a i 0 1
+CQN4Kypwn i 3 3 3
+CQmxaWmgf u
+CRpdgma6I n
+CSvi45jMv h 15 0 9
+CTmKkj1Go i 0 1
+CTmR94spp n
+CUX_J1tqF i 6 4 4
+CV8ITzcFG h 3 0 3
+CVWvFocnx t 2 2 2
+CVh0FLUld i 10 2 2
+CW4UKROpD n
+CWEKEVhdI h 0 0 1
+CWZ3YNiTM i 7 4 4
+CXeYkfnpJ t 4 5 4
+CYszboO8L n 1
+CZDI-RSEf h 2 0 2
+CZDcagb6i u
+CZHQf6VFs h 16 0 8
+CZszkR1Ja r 3 1
+C_Q9jgONU t 33 3 3
+C_SoSqn__ n 1
+C_oIRiVsU r 84 10
+C_w07EzMS i 0 1
+Ca3FeTIEw h 1 0 1
+CanrbT0XS i 0 1
+Cb7LLFdFL i 30 5 5
+CdCi5j1Ac r 30 7
+CdnAxHreR n
+ChxR8liAF h 5 0 2
+Ci3dsD27y h 1 0 1
+CjxiXE1zo h 2 0 2
+Cmq3ST05i n 1
+Cn0fb3Ul4 n 1
+CnbMO1vKO r 8 5
+CpYzkuyl7 n
+CptPQQY6m h 0 0 1
+CqhUwD-tF i 3 2 2
+Cqu5a0l1H n 3 2 2
+CrKpWviiw h 4 0 4
+CroR1DNHo i 6 2 2
+Csk_6rVbz h 1 0 1
+CswuJO_66 r 4 3
+CtwFuPSDT t 3 2 2
+CusLeq0fE n
+CvaCWXM8r h 2 0 2
+CwjlXrllM h 8 0 4
+CxRwmsxdo k 6 3 3
+CxikFshdS i 12 5 5
+Cy2OLScCf h 7 0 5
+CyHFhnU1S h 1 0 1
+CyH_l6vP2 h 0 0 1
+CykmIMjEj n 1
+D0K2EUx4M i 2 2 2
+D3fcXMgAf i 0 1
+D3oo8JBD5 i 0 1
+D4NLLHrsf i 0 1
+D5cifkK6Y h 2 0 2
+D67f4K8vv i
+D6aEqMs09 t 425 8 8
+D6e7MnWou i
+D7mWioXf_ n 1
+D8kkgsIYE r 4 1
+D8ksEFyBa r 8 4
+D8wOZY8ac t 4 2 2
+D9uOKmNV3 i 0 1
+D9yQGGlFY n 1 2 1
+DAqa0zSGu k 2003 3 3
+DB3OdHlhK r 108 8
+DBACOSQJ6 h 6 0 4
+DBFEgS1EK h 6 0 3
+DBT4-y13w u
+DBau2HVLQ h 4 0 1
+DCLVOpZlI i
+DDBFzY0od h 1 0 1
+DDsLeujwz i 3 2 2
+DEZTrUfo2 i 4 3 3
+DEdnBzUfI r 2 2
+DF3Na8fxM h 0 0 1
+DFaQmqWRR k 1 1 1
+DGnk5bQYh i
+DGo62R8T4 i 8 4 4
+DIHJgRwPh h 5 0 2
+DJ0US0S7P h 2 0 2
+DJTaOoZcz h 0 0 1
+DK5MewZ5d k 2 1 1
+DKH6a0hnZ h 3 0 2
+DKu8gPcKs i
+DLywzny9F h 1 0 1
+DMi67l6So i 0 1
+DNNpSxJvH i 0 1
+DNREp0JPG n 1 1
+DP14mi5NI u
+DP5tR2END s 0 1
+DPEdffp3V n
+DQD0XJ7fU n 1
+DQmjH1pdS i 0 1
+DR6oVfbIV h 6 0 3
+DS57ZVBxd h 0 0 1
+DSUqVVqti h 2 0 1
+DSqPE9mvh k 2 1 1
+DUMIpBRR_ i 3 2 2
+DVQPWCekd n 1 1
+DWIz8_ybM s 0 1
+DX-dCOSaZ n 1
+DXEzdYqOI confirmed
+DXKKbTwua h 3 0 3
+DYzQ89rYG i 4 2 2
+Day8PzrGy h 1 0 1
+DcFezAh-Y h 20 0 4
+Dd0Soh4gp u
+DdtfA7ijf h 5 0 2
+Df1VmSfpL i 0 1
+Df8oC8_zw h 1440 0 1
+DfCOmveLx i 34 7 7
+DfP-bX2Hn h 1 0 1
+DfYlx0Lsa h 403 0 13
+DfoRmm4EI h 0 0 1
+DgXT_tU65 n 4 1
+DgaZASs5r n 1
+Dh6o3q4oJ h 1 0 1
+DhE7S_uuL t 2 2 2
+DhPAeKfC7 i 5 3 3
+Dhg3GpeQI u
+DiVXyvi2J r 8 2
+Dkwc-e9fG u
+DlIkv7PQP n 2 2 2
+DlOSquVI8 u
+DlVKOWKhm i 4 2 2
+DlcLqr2ew i 0 1
+DmU2QHN98 i 0 1
+DmzYdmc-T i
+Dn1voYiI1 h 3 0 3
+DnMpiGmCo n 1
+DnmCKkvWp n 1
+DpwTKISBF h 4 0 2
+DqCdb60aj n 1
+DrwNhZgIB i 0 1
+DrzqsFGga h 3 0 1
+Dsg30Onqb i 0 1
+Dt4woBtd8 h 4 0 1
+Du8e-W2HG h 4 0 3
+DxLE4lxBY h 15 0 7
+DzJQuUbVf h 5 0 5
+DzbP1_f_R n 1
+DzoLUvFlc h 4 0 3
+E-0aAl3k_ k 2 1 1
+E-p7_eHmO h 3 0 3
+E0VAd5r8o 9rOQeDfl0
+E15fgaANF s 0 1
+E1Ni8Yrqu h 1 0 1
+E2_EXtBEt i 4 3 3
+E5oON1iAN n 1
+E67_Zm3L1 h 9 0 5
+E71jH5uRr n
+E8H4R_hv7 k 2 1 1
+E9eGE46sh u
+EAZTY96cj h 1 0 1
+EAZrj97te r 4 2
+EC4iYLWH8 r 35 5
+ECUi56Mw_ h 12 0 6
+ED5ZbnId2 h 12 0 5
+EDM3Xz0W9 h 8 0 4
+EEL34yz8N t 3 4 3
+EER-XwSlz n 1
+EEsOGA8uc n 3 3 2
+EFFamEXOZ h 8 0 1
+EFzaxK77i i 3 2 2
+EH9xhyh7a n
+EHBRdMHKJ h 9 0 4
+EHabKIovt h 1 0 1
+EHdzGUEAq confirmed
+EIVGzvdrq i 193 2 2
+EJDYElrKS fGK_gGgr2
+EJPApCwPZ h 2 0 1
+ELGU9dWMk k 1 1 1
+ELI3ErFtD h 4 0 4
+EMkWppMBg h 5 0 3
+EO0r9j2GO h 45 0 7
+EOdv8rfGZ t 118 8 8
+EPITNEsHG xl 6 0 1
+EQaCzXI-H h 3 0 2
+EUvHBb93t h 18 0 3
+EV5vt70ZM h 14 0 3
+EVwjZEaeg n 3 4
+EWh4V1vTu h 40 0 10
+EXZs5Il2N n 1 1
+EZRVmsF4c h 5 0 3
+E_2ZZ7xOe h 10 0 5
+E_JJAmYo4 r 2 2
+E_URjfwIg i
+EaIgn59WX h 9 0 4
+EaULYZ-Pu h 6 0 6
+EadTcVci5 n 1
+Edtdgmwgv u
+Efu4uObFC h 10 0 2
+EfyukDmUa u
+Eg1nSrrXY t 10 2 2
+EgNSSZEpt n 5 1
+EhLErzo7Q h 8 0 5
+EjKcODDZh n 1
+Eki81_LEs i 5 3 3
+EkwBW9wTq h 386 0 8
+EmI_aJjcm h 2 0 2
+EmnNZDh-- i 4 3 3
+EnUIaaw0j n
+EoHcWup4Y k 8 1 1
+EoXVC2JgQ BXG9-OgeS
+EowESN7wg n 1
+EpTnd7f74 n 1 1
+EpwCi6hC0 u
+EqDnLMWZ_ i 4 2 2
+EqVBkrATV n
+EtsG2T8h- i 2 2 2
+Etwgzq3ze h 3 0 2
+Ex_jn7abd h 0 0 1
+F-3D7K2Za t 3 2 2
+F-q3r6dBo h 3 0 3
+F0WIVuOmE h 2 0 2
+F1HKQErzi i 0 1
+F2Y0L51Ef h 5 0 5
+F4PfiHhXO r 144 9
+F5zc0yGov r 1 1
+F6QS_DEIX t 2 2 2
+F7MxxHajN i 2 2 2
+F7PURJ9hn h 1 0 1
+F7TYfjUtD h 1 0 1
+F8opwZ3rz h 24 0 4
+F8sZjKrJ7 n 1
+F99GbvMzt i
+F9LQlJPC5 h 1 0 1
+FC6Kbraep h 3 0 3
+FCUfnqMdH i 0 1
+FCbAPjar3 h 8 0 4
+FDloVeeps n
+FDlrtyUv2 i 0 1
+FHlX2-Sri i 97 5 5
+FJ_tvPqvj hd 3 0 3
+FK62Bv02R i
+FLOT2Ze79 h 1 0 1
+FOzHaqfEG h 4 0 1
+FRJ3hEvBn n 1
+FRObsUoYE n 1
+FRbuCmA3f i 3 2 2
+FRiP3kEEg u
+FSXeia7it i 0 1
+FTV0HdsrB h 5 0 5
+FTomqEKCP h 3 0 3
+FVEb7WEKK t 24 25 24
+FVMPxKZyz i 103 6 6
+FZIYrH-a8 h 12 0 3
+FZYWdozj0 i
+FZq-QQVY5 u
+F_iZ2zAwH u
+F_pjE6F7V i 9 3 3
+Fa32Y9CTK u
+Fal0Z6KjC h 3 0 2
+FbHmJ2jZT h 9 0 3
+FcJefqMCR s 0 1
+Fd11izPHj h 1 0 1
+Fd9hpM15k n 1
+FdPuLD1IW h 49 0 8
+FfWysrdOW n
+Ffmx_fArF h 0 0 1
+Fgk-xUAIs h 1 0 1
+FhBCvfPlj h 3 0 3
+FiZGZGv8W BcLikPkeh
+FkmKyWuei h 3 0 2
+FknVP73AV i 0 1
+FlACvsTkA hd 1 0 1
+Fnlg--qHW h 3 0 3
+Fqf8G5ofq h 3 0 3
+Fr1CjX37- r 52 10
+FtXLa5fjd h 0 0 1
+FuYaUiBuv n 1
+FvmOAZ5Rg i 0 1
+FxmHRHyZC r 9 4
+FyBbV7TDk i 5 5 5
+FyYwrPsCI h 25 0 7
+G-qXm52zY xl
+G07e9w4uI t 3 2 2
+G0GESkzsU i 4 2 2
+G0HWdmiQ3 i 0 1
+G0c-lfgdd n 1
+G0mWRfsik confirmed
+G1A9TB3rx k 2 1 1
+G1d0kgt_X h 7 0 3
+G2ibNNfan i
+G3Ce69aZb hd 148 0 11
+G3SGA6J62 h 1 0 1
+G3THtUWec n
+G4xASDgHh t 2 2 2
+G5Rp1LE_Q i 14 7 7
+G74YsU8z9 k 7 3 4
+G78RyWV0Q i 0 1
+G9y4n-rq- h 9 0 4
+GAToDbMCX n 2 1
+GB40BsCc8 t 2 2 2
+GCElygAAS h 8 0 5
+GDQVcawvE hd 3 0 3
+GE6ukR6IW h 12 0 5
+GERZBePZu h 8 0 6
+GEZjE2Kqh confirmed
+GEd-XXq9G i 0 1
+GF5VLor2d h 1 0 1
+GFkSRHsuU h 8 0 5
+GFoHwjC07 N4q_Vfo-i
+GGNlFjVOm h 3 0 3
+GGwk_Mqhd h 10 0 6
+GIjhqwpv7 h 163 0 10
+GJLHsCsx_ h 2 0 1
+GJaYpvFDo h 10 0 4
+GLrcP4Iw7 n 1 1
+GLzFUMdkV n 1
+GM2DV7Uv4 h 1 0 1
+GMTmtaFP5 h 28 0 2
+GMg3c59kC h 1 0 1
+GN6dvhHh9 i
+GO9r_U29_ n
+GPe0CKXHB h 4 0 1
+GQCV1XtAi i 10 6 6
+GUVsYIYIu u
+GVDju9HvP n 1
+GVpkRhhuc h 5 0 3
+GW3O_DkTC n
+GWTG8WI_m h 3 0 3
+GWxrDuR85 h 4 0 3
+GXJyb_uTd i 3 3 3
+GYF0oW06H n 1
+G_JVY8YwU confirmed
+G_jV4mXxP n
+GaWUF_l9_ h 1 0 1
+GbaVyldwo n 5 2 2
+GddfjZUaO n 1 1
+GdsTY3usc h 6 0 5
+Ges69tcWr h 7 0 5
+GfgeKZONy h 1 0 1
+GgEsJaDj6 i 7 2 2
+GgjIfdpwD n 1
+GhboxWR0U n 1
+GjTFuiyzH n 1
+GkLpeuX6V i
+Gl4RSAn_A t 3 2 2
+GlLN4Up-s h 80 0 10
+GmKukqBg2 n
+GmlNQoDcn i
+Goe9RBBzI h 2 0 2
+Goj2yqnAr h 0 0 1
+GolQ49oca n 1 2 1
+GpDG4bwge u
+GpuKb3i8T u
+GqIOGsi7t h 12 0 6
+Gr5QvkEPV r 9 8
+GrJF7F3N7 n 1
+GrsfHByLM i 0 1
+Gt7-jfFOC h 7 0 3
+Gtu2qePj- qUyXtv4_A
+GvHSMcvQc h 9 0 4
+GwO_O6oVd i 0 1
+GwsJIXlw0 i 508 2 2
+GyONLPWlX h 1 0 1
+GyYr1wnrp n 4 1
+GymcpdRm6 n 1 1
+Gyw_Xwl7E sbMHoH5JX
+GzamrWeR0 h 1 0 1
+GzeMEabfh n 1 1
+H0DeUpWr8 r 3 1
+H0GolX2a9 i
+H0IPS2a4D confirmed
+H0ipUonGu no
+H1mcbx9Hj i
+H3J7a3YGp h 112 0 9
+H4rzzgw3P i 3 3 3
+H5cQCWxKH t 7 4 3
+H5j7Q8F36 n
+H737H0goS h 1 0 1
+H73tTbCiC h 5 0 5
+H9-xivpoX i 0 1
+H9ItwzZAq r 2 1
+H9vfv-3qb u
+HAO9J4Sub h 5 0 3
+HAUFsa7-b n
+HCdzV8vTi i 2 2 2
+HE24UmPRb h 0 0 1
+HFJZQIbqD i 7 3 3
+HFf4JTDBp r 17 3
+HFpxcYD-k h 186 0 12
+HGqTSMyv8 h 793 0 11
+HHI5veg2y h 4 0 4
+HHkVQ3W8B h 15 0 7
+HIQVhdLi3 n 1
+HI_OrURYS h 12 0 4
+HJHXJKUV9 i 4 2 2
+HJwkoO1qO i 0 1
+HLUAuZAhO h 1 0 1
+HM5UCCCA9 h 1 0 1
+HMC07YIsG h 136 0 3
+HNlYKnOOA n
+HQacJ81QL n
+HT47-NIob h 4 0 4
+HTPCr38sj h 0 0 1
+HUgf7qtcA h 1 0 1
+HUiFK_61V h 6 0 3
+HW7TdV1H3 h 8 0 3
+HWGG0dL-D n 1
+HX7n9oDK5 h 8 0 1
+HXwDDtdWq i 0 1
+HYkOIzPdr k 2 1 1
+HaDbx9AWR h 16 0 5
+HaF-FzNUB h 3 0 3
+HbJfYsxxO h 6 0 4
+HcaqQjjnZ i
+HdFhs2hLq n 3 1
+HdWqIcK78 h 20 0 7
+Hd_TL76WH t 4 3 3
+HeLpW9KWC i 20 7 7
+Hg7By39ND confirmed
+HhMLfiiax u
+HhOvtO_dS k 4 4 4
+HiZMogGNR t 2 2 1
+HkRIISsII h 6 0 5
+Hl7NzBG2R tpGfwREpO
+HlGN_FR7R k 22 6 7
+HlI36aS13 t 9 2 2
+HlVXjQFil n 1
+Hlc8K59ys r 12 6
+HmdLhHxJo i 16 5 5
+Hmot1lKua i 0 1
+HmvG32Bhs i
+HmyWH6sXi i 0 1
+HnOaCZzfA h 10 0 5
+HnVippTQP i
+HpjpN8mNn h 4 0 3
+HpyvGxpbf confirmed
+HsYN7mYok h 2 0 2
+HshVaYaHO h 1 0 1
+HsjUy3m2l i
+HsnOAihNH h 40 0 11
+Hu2t6qdFg i 0 1
+Hw4M1D4U8 i 2 2 2
+HwMrgxIfc i
+HzMyvMkKq h 9 0 2
+HzRRFPCyu n
+I0UP5PZ9A n
+I0d2Cm_p- n 1 1
+I1pPbvMwv n 2 1
+I1pTktKwN u
+I2nox-LR5 n 1
+I2oSBLsUQ i
+I3EZJwrgV h 3 0 2
+I48MnvU4D i 10 6 6
+I4ECBHcr4 h 1 0 1
+I5YEMdraC h 6 0 2
+I6G4MjYIL u
+I6GPcUzwc r 1 1
+I6aYKTI7d hd 553 0 20
+IA04h6rHr j3E_-vH7X
+IANf3HH3N h 1 0 1
+IB7SFzOPe h 3 0 3
+IBxWkLKCk i 0 1
+IC5pLCsTI h 2003 0 3
+ICUeOuIwm h 40 0 6
+ID9Du_Bho i 0 1
+IDHjkZ9vF h 8 0 6
+IE603Jeaa i 2 2 2
+IE9BWhnBe h 128 0 7
+IEkwFtcOs i 0 1
+IFAD-VO3l n
+IFcgj_SSr i 0 1
+IHP7J7h4D i 17 6 6
+II3IxSvN8 r 20 8
+IJPI30LFq k 14 1 2
+IKdT3iXXn n
+ILipmr4so i 136 6 6
+IOcS-VdTG 3CgXs_4bL
+IPDirubpo n 1
+IPGxZd85Q n
+IPuNjAkv5 h 0 0 1
+IPy5xO2q7 h 8 0 5
+IQBtAeiDv h 4 0 2
+IQNEyj7Rp r 3807 9
+IQnxYaIXC i 12 4 4
+IRROIBN8H r 1 1
+IRUelaKPq i
+IRqsh5Q_2 i 3 3 3
+ITMLjoKro t 5 5 5
+IVZRme76- t 5 3 3
+IWwdDscCv u
+IX65QRt3p h 71 0 10
+IX9SD-BAz h 20 0 2
+IXZxxA8e3 h 0 0 1
+IZPyaTyQ1 n 1 1
+IZhf4ifKM n
+IZiAE0-WJ h 4 0 4
+IZrQ5qL73 h 7 0 3
+I_XLjyet- h 30 0 7
+IalSezsgn 0-26TgrF8
+IamFcsl8w n 1 2 1
+IazoMtYwC i 0 1
+IcavtZojC s 0 1
+IcprfYYNd h 0 0 1
+Id7G5GZfd n 1
+IeWSXI1-G h 12 0 6
+IfWZvtUEC h 2 0 2
+IfbuVShS2 h 10 0 5
+IhXktbzhy n
+Ii3I-1kaY h 3 0 3
+Ii9Qy7Gzx i 14 8 8
+Ij4xcbVTN i 0 1
+IjEmmVf72 h 1 0 1
+IkpUZkIIs h 485 0 9
+Il-afy7IH h 12 0 1
+IlMC8v6UI i 134 9 9
+ImFOVDZ5c h 36 0 7
+In0ZZ9d43 h 6 0 5
+In4dZGOXT h 32 0 1
+Ip7CR5vAl h 3 0 3
+IpEVp0sQD h 20 0 1
+IpVePv-jJ i 2 2 2
+IqzkgNZRX i 0 1
+Irkdl5FgV n 1
+Is5ZPMErP i 8 3 3
+IsT6wi6PT n 1 1
+Isw6Weaxg h 4 0 4
+ItmC2FdVc i 29 7 7
+IwfPFEsmw h 4 0 4
+IxDmhjR_k n 1
+IxQwwIVc_ h 4 0 4
+IyxH448iC h 16 0 4
+J-p1YuOTj h 24 0 24
+J0_arKGf4 n 1
+J0dYx-4Y4 h 60 0 9
+J1XfXjLaP i 0 1
+J35vnu-oG i 0 1
+J3nCTadB3 u
+J4Fe_Lw3J h 10 0 7
+J5E08aTZy h 27 0 7
+J5Zf-AdVN n 1
+J6C0LF0Cg i 0 1
+J6Y4L8YlC i
+J6fpYc5R3 r 1 1
+J7azwJXQc r 6 2
+J7x_GYe6D h 403 0 13
+J8IgzJyKk w
+J9pxL8iBf r 4 1
+JAFmBQvq8 zZaKxMAB6
+JB0ROFsHg h 9 0 6
+JFIeLL6Pj i 2 2 2
+JFs5eVQlb i 7 2 2
+JFsmqug9a h 0 0 1
+JG7-OaNlH i 2 2 2
+JHkPnGUzI n 1
+JI0XxAVLf k 4 1 1
+JK6Ba0qFf h 9 0 3
+JKFDNaICZ i 0 1
+JKOtk855c i 16 5 5
+JL3djTiEM i
+JLjLeIu1e t 6 2 2
+JLxAKovs5 xl 2 1
+JMASM6I6K h 25 0 13
+JMZ63WvlJ r 28 5
+JNUpndgqN h 12 0 5
+JOCz0Ftu4 u
+JOSmqxPkg h 16 0 6
+JQSY28EAT h 8 0 1
+JRcTpbh14 h 8 0 4
+JT5EQScLu i 0 1
+JTeu6t5Bv h 20 0 7
+JV6e6WUPB h 1 0 1
+JW6FfyYIp n 1
+JXSaOclSr i 9 3 3
+JYCTxY4HY r 20 4
+JZ9HDfNrT h 8 0 2
+J_VlzWSpG i 2 2 2
+Ja4JjZtCr h 2 0 2
+JczzViK6V i 7 2 2
+JdQvlh8ao i 8 3 3
+JePYIVOTj n 1
+JejzwaQl_ i
+JevmxlRLq n
+JfFw5l_MP h 8 0 1
+JggAca4VS h 6 0 3
+JhHJFXuz3 i 0 1
+Jl6uCKLCn n 1 1
+JlkZmnreZ r 2 2
+Jm3WQKvzs h 12 0 4
+JmCwzZgEJ n 1
+JmJUVHPec k 16 2 2
+Jn98AUASS h 1 0 1
+Jn_IWqXPI n 1
+Jp2vpzm7G h 3 0 3
+Jq2VpHwib h 1 0 1
+JrjDMM-4w r 10 5
+Jsn2QrFbL i 0 1
+JswRxtC_L i 2 2 2
+Jtna0Yyzo i
+JuD5p4HwD i
+Jvo1snBEF t 53 8 8
+JvxzeOiCF i 5 2 2
+Jw0TkgvXq k 2 1 1
+Jx5LnmOKI h 28 0 6
+JxEwAV-fK confirmed
+Jx_hyiHFc bxjqJydkA
+Jxhjz6dTx u
+JyATcrBaH t 17 17 17
+JyIh1UfpA n 1
+Jyr1--IoU h 16 0 5
+K0DINw9Cm h 3 0 3
+K0sYiFJDa t 5 5 5
+K158jj1Ag n
+K1TfVl5lb n 2 2 1
+K2pMSFh4Z s 0 1
+K3-LG1f-o n 1
+K3Wb7GEZy confirmed
+K4rjnau45 h 8 0 5
+K5bU_8toK h 3 0 3
+K7nadG4gP i 3 3 3
+K81_XP28E u
+K9OLLLguB n 1
+KAKDesLuH t 8 3 3
+KAnUJdGfy n
+KCFRUFo0a i 0 1
+KC_RAqI3h u
+KFnWSTafm h 1 0 1
+KGKI_2brx h 8 0 4
+KH4XQWlxt u
+KI6iseCpB h 3 0 3
+KIDp0GwGt h 1 0 1
+KJ9R4VNyT h 9 0 6
+KJAQsyI3P h 12 0 1
+KJMzWjJBi i 6 4 4
+KJb-tLWfJ i 0 1
+KJisqCXhy i 24 7 7
+KJjx-HYUM h 8 0 5
+KKSaQ8K9b i 7905 8 8
+KL8543yy1 i 0 1
+KM8iY0FNh h 1 0 1
+KMZ8537lL r 4 3
+KNnDO_QiB confirmed
+KNxMLzm4R n 1 1
+KOAUPJ6qk h 7 0 4
+KQC6bL7-V h 48 0 4
+KReQC6jMq i
+KT37rHutk f1bmYCWHA
+KTt1y19qg i 5 3 3
+KUCM5AgK8 i 699 9 9
+KUJLNaNGI n
+KULKx3tXR i 9 5 5
+KVCcgy4n1 h 4 0 3
+KVQWhpoiS i 0 1
+KWnNoGCX0 r 3 3
+KX6erGpwV u
+KXPWbYD33 confirmed
+KXjVMxQPB confirmed
+KYQbAmGsh r 3 2
+KYop2sGt8 hd 3 0 3
+KYrov8nIm n
+KZgQ361wQ n 1
+KZjPTP4tp n 1
+K_zYKR8VN n 1 1
+KaSisGLJZ i
+Kd2qeJI5q n 1
+Kd7M4wgBA n 1
+Kdi91lSbT h 3 0 3
+Kf-UJTVL4 n
+Kf5N6eM_j h 25 0 9
+KfxMQfwoF r 20 10
+Kg0nfH4Fe i 0 1
+KjYjTJ23b h 1 0 1
+KjcvYzT5b n 2 1
+KjebpSBwJ h 1 0 1
+Kjo4BKKHL u
+Kkbso7fx9 t 5 3 3
+KkcJkmxeD h 1 0 1
+KkuUxFtep k 12 1 1
+Kl0ShFQLm n 3 2 2
+KlnQQGgNH confirmed
+Km3DbNyKH h 1 0 1
+KnWZYdHcr i 7 4 4
+KnprMT6Ia h 2 0 2
+KoAm9DMiD i 277 7 7
+KoTk9S_F9 t 25 4 4
+KowHq-l-v n 5 1
+KowWSE8PZ h 1 0 1
+Kpd_hVHEa t 24 25 24
+Kq6CvsVEF i 0 1
+KqG8w5kKY h 216 0 13
+KqbZtlUJ4 h 2 0 2
+Kqc4FTQIT a
+KrFNLco6e i 8 4 4
+KrGJ1Bfo_ n
+KsF2oeKBl h 1 0 1
+KsVuhvv8d n
+KuW5j94vU h 136 0 3
+KwipIYO-l h 7 0 5
+Kx0Q4aP8V n
+KxhzUGTS_ n 1
+Kzuqbzpr1 u
+L-JIUOQ8U n 1
+L-zqNQ9gb i
+L0F8KanOV i 3 2 2
+L0iEpaYHQ u
+L1ISt-iZA h 6 0 4
+L1TL0sYFa h 2 0 2
+L1iysYD91 h 0 0 1
+L3PGG8LPU i 7 3 3
+L7frSnfQi r 2 1
+L8-qnWNmS i 10 2 2
+L9A8xMTZ4 i
+L9qPEwlMz h 1 0 1
+LBMRMvB80 h 3 0 3
+LBwyahOBx n 1
+LCGr5CyOm h 18 0 5
+LCMWHwjub i
+LCQAt7aDs h 3 0 3
+LD8kH59ME h 5 0 3
+LDFvzu3We i 5 2 2
+LDb-F7XJZ u
+LE9gwjWhJ i 0 1
+LFoI6AUCh h 3 0 3
+LG8SS_6Md h 503 0 11
+LGFjbY1r5 i 0 1
+LGQcpCqx- h 1 0 1
+LGzpKs6jj h 16 0 8
+LH-c9Kc-_ h 3 0 3
+LHsLyA9rw h 20 0 11
+LIH1C9zO5 n 1
+LITt2Ut7z h 3 0 1
+LJG9QS4Cy i 7 5 5
+LJZ4xtUwt n
+LJoKX3zWC h 18 0 11
+LJv1L6wXH r 3 2
+LK2a8Ii9N t 2 2 2
+LKx34DVMH h 16 0 5
+LMItdTkbx h 0 0 1
+LO40-opNx h 1 0 1
+LPxVxbqzW h 16 0 1
+LRyIf3PbM h 8 0 3
+LU9cUcN_3 ic 2 1 2
+LURMFsOo0 t 7 4 4
+LUyVQpMT7 h 1 0 1
+LXKIeTnBI h 48 0 6
+LXk9KmIlV n 1 1
+LXqYQE2L7 h 7 0 3
+L_9rxRXa7 n 1 1
+L_H83OGee n 1
+LaB_Uxt-9 r 4 1
+Lbt8IAdjf i
+LcLSmONxh h 3 0 3
+LcbUL3r9z r 4 1
+LcqsA9etB h 1 0 1
+Lcrugi3gT n 1
+LeICbUPjh h 12 0 4
+LeMjpFyZu hd 3 0 3
+LfsDmkAWj i 3 3 2
+LgPukx3j8 n
+Lh-DolQKA r 14 4
+Li2ZoSF14 h 4 0 4
+Li7NKfXRR u
+LiAwRQ958 h 0 0 1
+Li_NLZsTD n
+Li_uhEWKm h 2 0 2
+LkMsx7pDh h 3 0 1
+LkvRrLesR i 12 5 5
+Ll5a3sMke h 16 0 5
+Lm0BQE261 i 27 3 3
+LmSrcZSAN i 0 1
+LmpaJJsFe h 1 0 1
+LnE0UpiJ7 h 296448 0 23
+LoRLWey8h n 1
+Lp5GQa46Y h 1 0 1
+LpZV_szlH s 0 1
+LpldZGkoX confirmed
+LqGvLAofq h 1 0 1
+LqXYiZk5B n 1
+Lrw4mwoVA h 8 0 5
+Ls87j0Kcn i 4 3 3
+LsDyYe1zi n 2 2
+Lsd2cjefa r 13120 5
+LtcFWyhQA i 10 6 6
+LwBSP7g0n pY7iiWSHy
+LwUJgJRSC i 0 1
+LwaSH6M1m hd 166 0 14
+LxtrV8rTr n
+Ly3co-hZ1 n 1
+LyuZ43Zel h 1 0 1
+Lz05P_Zr8 n 1
+M-1Ny6Ha7 i
+M-N2KXcpw h 1 0 1
+M3A_BHBKN h 0 0 1
+M4_LmDvoF i 4 3 3
+M5C0PVRQl h 1 0 1
+M8nvyLWxm h 12 0 6
+MBpKK4cck r 4 3
+MCPql0ELL n 1 1
+MCUN5vlp2 xl 1 1
+MCX9shS5B h 3 0 2
+MCj8-sFK_ h 4 0 4
+MDHyIXVgV h 1 0 1
+MDM76CabG i 112 9 9
+MENeVXvZa i
+MFUWZaB4K i
+MFXE8RigA h 6 0 3
+MG07Tiyk7 i 0 1
+MGEpv0-Uf i 0 1
+MK02XrNeu h 3 0 3
+MK89NXyQn i 7 4 4
+MKJaD0Tm6 0hCjw5Zc2
+MKQNisxsq h 0 0 1
+MLXru311u n
+MMDbX5t9T h 76 0 8
+MMj5m7mAN i 0 1
+MN9vZQCH0 tUwTn-eAv
+MOk0eoi6x r 4 2
+MP1k0m1R_ i 0 1
+MPN0T4f5Z k 1 1 1
+MQNDiUtHN h 6 0 3
+MQqyV7Ifc h 1 0 1
+MRgqjHi9e k 1 1 1
+MSJZpQyPs n 1
+MTqCmkcPg n
+MUdQMA4eh h 403 0 13
+MUjaLFw2S u
+MV7kvl2-D h 9 0 5
+MVK52Pznv i 5 3 3
+MWHln9CsG i
+MWMWw7VpL h 3 0 1
+MXr5Epw8V h 12 0 5
+MYMMhJetY h 10 0 4
+MZHYs8yE_ r 20 2
+MZPC8bc3f h 0 0 1
+M_E2pRYTH n 1
+M_WCvmtXJ h 4 0 4
+M_qapZyC- i 0 1
+MbOJLQsZv i
+MbiDBsosM i 0 1
+Mc3BYPORr h 6 0 3
+Mdj84LoR9 n 1 1
+Mek0W-QlH h 1 0 1
+MgCsS2EPw h 1 0 1
+MgkyG3CUl i 0 1
+MheCdBNER t 3 2 2
+MhrH6qVaC a
+MmEZQ2_HE n
+MoyturvA1 confirmed
+MpbCbyTc_ h 12 0 4
+MpsUjJOHd wR9p7E1sM
+MqG_lPMOV i 414 11 11
+MrYvOLhue n 1
+Msa7tA0QD n 1
+Mu8vEaHMD confirmed
+MvjvY-u3J i 4 3 3
+Mw2-d0x-8 i 0 1
+MxRB5h53e n 2 1
+MxZk_vndI t 4 3 3
+MzU0lhvS6 h 1 0 1
+N-GvWpRre i
+N-NmKSs_J 5lR-JocQO
+N-iMmgzXT n
+N13H3_Uyr t 3 3 3
+N1tuVPODl i 8 3 3
+N1vG5hg8n t 2 2 2
+N2NF1dhID h 0 0 1
+N2fdcT9Oy i 0 1
+N3c0piUsX i 0 1
+N42NzO_5A h 3 0 3
+N5UqgvRBg i 0 1
+N5nIWjgIw i
+N8u1RNzkB i 5 3 3
+N8wy2hwd8 h 4 0 1
+N9FjUjrd0 r 4 1
+NAyKdtNiu i 0 1
+NBHgU9o-c t 5 3 3
+NBJWOjv_w u
+NBTsAZ8oZ r 2 1
+NBZSGiDlu i 43 6 6
+ND0q-Aq3r t 2 2 2
+NDHcUj1DV u
+NFESBO-PQ n
+NF_-Itav4 n
+NJ9dEiMWM h 0 0 1
+NJAy-cxPZ r 17 3
+NJifB7NpW confirmed
+NJkF8ee8y i 16 5 5
+NKvH3CPTF i 4 3 3
+NLYtD4lYr h 1 0 1
+NMazW8Q9c i 0 1
+NMf2QwiaR t 1440 2 1
+NMx1HftVX i 4 3 3
+NMxPQhtZG u
+NNMp5rKYt n 1 1
+NP28UmEz9 n 1
+NQXoLHrzQ u
+NRJwObDFC s 0 1
+NTsEeXLaF h 1 0 1
+NUB97VvW_ i
+NV_AqmhgH h 4 0 3
+NV_HAJezH t 7 4 4
+NWjOytP_X h 3 0 3
+NYBCG_z-x r 8 5
+NYmJ_h4cT i
+NYtQKDwYQ h 126 0 9
+NZawwRGuS h 2 0 2
+NZfyvWeLw t 9 3 3
+N_wm0F2pu h 64 0 7
+Na1N7cSvN i 0 1
+NaoZX-bGG h 3 0 3
+NeH2JEQWI n 1
+Ni1UihMCd r 14 4
+Nj0UWsKrn u
+NjWtR1ZHc n
+NjyVn1fLd h 7 0 5
+Nk2Dyx4pI h 1 0 1
+NkSOHi2zs i 0 1
+Nkp7XXgqk n 1
+Nl2toJQUv i 0 1
+NluAyZMis n 1
+NlxF9bWYR i 3 2 2
+Nn4UrOC4Q i 26 6 6
+NnPi5awIG n
+Nnz67SDs1 h 4 0 3
+NoD0yQrs1 i 6 2 2
+NotU9p3c8 i 0 1
+Np4Ac1eTb h 6 0 3
+NpGGpdhuv i 0 1
+NpkJ5I_9f h 1 0 1
+Nqb2hKhkz h 1 0 1
+NsNl-wBEZ i 0 1
+Nt6qq25Hp h 0 0 1
+NuX0o0n15 i 0 1
+Nvd_tUWxl h 16 0 7
+Nvf9tTLOL r 8 4
+Nwx0I1tsp r 4 1
+NyFUd60S3 h 1 0 1
+Ny_I1m38g n
+Nz6arscCt n
+O-XhuWmnl kg8EZ5oPA
+O-_FNqZ13 confirmed
+O-gVSYdXb i 0 1
+O0AuXr5ZN i 3 3 3
+O0YHb7v2X h 2 0 2
+O2dj8GXVz h 15 0 6
+O4oq3F1uQ h 12 0 3
+O4wYjPiNH h 1 0 1
+O5QEpKxEM n 3 1
+O5hyMNZlw n 1
+O65k0_6YH h 1 0 1
+O7NBwMrtP n 3 2 2
+O7zXaAhcR h 8 0 1
+O8a7rFr_7 k 8 8 8
+O8rK5Vofa h 12 0 3
+O9AhXBsBc n 1
+O9UmmfZOE h 1 0 1
+OADB8wj7f s 0 1
+OAzR9YJqb n 1
+OB7ZsQ4q5 i 0 1
+OBGw8e6gG h 4 0 3
+OBs88c_0F h 2 0 2
+OBshN7kJ0 r 49 1
+OCKZkN1bF h 3 0 2
+ODRfTAJDH u
+OEQ_wXGCx h 3 0 3
+OGMF0T06o zd
+OGgJhT-MN n 1 1
+OH2CexeUR h 24 0 1
+OHFWY4KpF h 24 0 24
+OIdF0RyUb i
+OJZ3ygB-Z u
+OK1KdMrB0 i 11 2 2
+OM7jcy6Jc r 3 1
+OMJ25Omuj h 2 0 2
+OMLaleRJ- t 20 6 6
+OMeXKNXdC h 1 0 1
+OOGnzTUET h 16 0 8
+OOeWHKVkR i 0 1
+OOpTG5JY7 n 1
+OOxcMZBS8 h 1 0 1
+OQ0--7xMB i 4 2 2
+OQWKUNVX5 i 6 3 3
+ORsX2X0o5 h 4 0 4
+OTfFBnNRM h 24 0 6
+OVA6-faMt n 2 1
+OVtggNHoJ h 5 0 5
+OWFNdCxMU h 9 0 3
+OWorhbvxd h 1 0 1
+OXF0N6Wi1 confirmed
+OYNFRxprd i 3 2 2
+OZbAvy2xe n 1
+O_BLz9cNf i 11 2 2
+Oa3qX4Ex1 n 1
+Oa84e6LcK n
+OaBD5SLUI i 0 1
+OadUiADG4 h 6 0 4
+Ob2wRS-fW u
+ObN6vTjkW h 4 0 3
+OctNNaOZs n 1 1
+OdZZELCP1 i 0 1
+OeL4BaSRR k 4 4 4
+OelJqkxoL i 0 1
+OfEOOBs4R r 12 2
+OfuD3WLLt n 1
+OgAE0Vkn1 n
+OgXm6yy_B t 8 3 3
+OgznwxKjZ i
+OhGH0Y8-c i 0 1
+OhL5Q82ZH i 9 4 4
+OjCNiQoj2 h 1 0 1
+OjkVojAaQ h 15 0 4
+OkUKQYbxt n
+Oldb1sctK i 14 7 7
+OlxeIzvvM h 225 0 11
+Omwv2uyFc n 1
+OoVPdVWF7 xl
+OoosPFJpb h 8864 0 11
+OpCVvSQAg n 1 1
+OpCwxdb1P i 5 3 3
+Opq_SUuOk i 0 1
+OpzLdYrzY h 8 0 6
+Or4uR0rSt u
+OsHAPNy3e n 1
+Ot9GtiqDU u
+OtF6jKegu i 2 2 2
+OtGVeW6GQ h 9 0 5
+OtQfD_Uf8 n 1
+Ousr1fmbv h 24 0 5
+OvAuLQ8VW n 1
+OwTKoqatW r 3 2
+Owg8voHUa h 14 0 9
+OwgfUM74E i 2 2 2
+OxMUuMDD5 r 36 8
+OxdLUR6RC dQrbmkyqa
+OxwO5mhIK h 40 0 6
+Oy0S2kJtY u
+Oy_72V_8C n 3 3
+Oymgmuc3b r 5 1
+OzDYzVTsR n
+OzEzWCTyw r 6 4
+OzTHas2-o h 4 0 1
+Ozc4ERkWf h 15 0 6
+P1EL60vfT h 1 0 1
+P3ASWZ0Mg h 164 0 7
+P4q_o7DMv h 2 0 1
+P4tC_d1QF n 1 1
+P4uqnB1W3 h 130 0 8
+P5M3zw99c h 1 0 1
+P5keV9Vcj i 174 11 11
+P6h5Mwfrx h 12 0 5
+P7dU8ax2j h 5 0 3
+P82J_WdL0 n 1
+P8D6AntUZ h 4 0 2
+P9KFvWNMC n
+P9ruzbSKX h 3 0 3
+PAaOBoGK1 h 1 0 1
+PAdD0p1W3 h 0 0 1
+PAodzcohd n 1 1
+PB_LsrLU5 i 0 1
+PBny1VWHc r 1 1
+PC0cxvcVo h 1 0 1
+PCUv0Aduc i
+PCnZBuQt3 r 20 8
+PFan8rqqa h 4 0 3
+PFiTQLvkw h 5 0 3
+PG0m5bp8b h 3 0 3
+PGtOiY8EP h 1 0 1
+PH7VShr6a h 2 0 2
+PIg56Fwhr i 3 3 3
+PJ3WuUxXq n
+PJTPAPiBx n
+PKaMZlGSc r 16 5
+PL7O8Lb1R h 3 0 3
+PLRz64e93 confirmed
+PMMFrKAvQ h 12 0 5
+PNMMsQ47C h 4 0 4
+PO66IS7uI i 0 1
+POB8n82fG i 4 3 3
+POEKAqvSb h 1 0 1
+POETEOVQN n 1
+POVfZMq3v h 0 0 1
+PRQDvB_1a n
+PS2UmiSgX i 53 2 2
+PSIAaDhnA t 5 3 3
+PSePElNQg u
+PSw3q8Ded i 0 1
+PT0xII91A k 2 1 1
+PTlYhzfTy h 1 0 1
+PU1oj0WQP n 1
+PX0YAXOGR x
+PXWE_t4-1 t 3 3 3
+PYiwGmwIA k 4 3 3
+PZnsYQdP- h 1 0 1
+P_DHaebd_ h 1 0 1
+P_pOykZLX i
+PbJKcA571 h 24 0 1
+Pb_4JHv28 h 6 0 4
+Pc4Hg2ntH h 22 0 11
+PeMbb6FUI i 0 1
+PeMexKd0y i 0 1
+Pf5BdPtVj r 2 1
+PfX00sTb- t 7 3 2
+PjYNRK7NE h 3 0 3
+PjYqt3RxK n 1
+PlibUafea i
+Pm1_wSSLz h 3 0 2
+PmRbDE4gE h 3 0 3
+PoXdjSdtV i 2 2 2
+PooG7PA0h i 0 1
+PopNld5EV u
+PpiK9wozD h 15 0 7
+Pr1PV94_K r 5 4
+PuD-mgIJn h 16 0 6
+PxC0xB1hq r 1 1
+Pxm9MiIKt i 0 1
+PyD2NIVSH t 22 9 9
+Q0BkcJSQN confirmed
+Q1NUnu6fG n 1
+Q2lcesHWr k 11 2 2
+Q2uT_8FZl i
+Q4S4i6EDO h 6 0 5
+Q4e2tu4z_ i 0 1
+Q5fAyX5Cs s 0 1
+Q6UExLken n
+Q8Lq99fOb r 1 1
+Q8N28Pv7v t 2 2 2
+Q8ikYU8rq h 16 0 6
+Q9rnWvGpW n 1
+QAahgK1V2 i 0 1
+QBEKz-aqe t 2 2 2
+QBU-qb4Js n
+QEv4-58R6 k 2003 3 3
+QFTZy13Vl u
+QFrYoqg-E h 3 0 3
+QG3NyYByf h 288 0 11
+QGYFj_TmJ h 4 0 1
+QIIcKenAC i
+QILkzKNaM confirmed
+QIsm713v3 i
+QKLYUfJ_x h 1 0 1
+QLPBBWDaZ h 10 0 5
+QLWiSKeFD u
+QLm1q0uE8 n 1
+QM4iOEOo- i 0 1
+QMNVSJ8Bp r 36 6
+QMNmSKOVA i
+QN9xabelR t 2 2 2
+QNYQV_G0B h 3 0 3
+QOO-ObbrO nd 1
+QPgDSYOlQ u
+QQ9bSTQgv i 0 1
+QREU6QAKF L5noPqV5B
+QREgiK_Xv i 0 1
+QS13NCj2F h 1 0 1
+QU4MODYfV i
+QVwopYFDw n
+QXe9SK-e9 n 7 1
+QYUDrydc5 u
+QZHm-iwO5 h 64 0 7
+Qayw46g5N t 5 6 5
+QdPXgKEiB h 27 0 8
+QdbM_eh3b h 245 0 14
+Qe8JiE9XB h 3 0 1
+QeGGzQ-8j i 3 3 3
+QeRTP5_aC h 16 0 4
+QfCfeFdfw h 1 0 1
+QfY-bZmmD r 3 3
+QhoNu1ikU n 3 3 3
+QieRmcFsL h 2 0 2
+Qip9Aqacj n
+Ql2P8Rh0A n
+Qo3QAWufA i
+Qpg9YnaA_ i
+QqGC5zK3D h 3 0 3
+Qqh4VuDCc h 3 0 3
+Qqq0RQ3x5 u
+QrDUkfuWz h 3 0 3
+Qrj0Ba4ez h 3 0 2
+QsVCy0oUd u
+QtIjwyIbf confirmed
+QtwufG2gg i 0 1
+QuCqYvKeV h 3 0 3
+Que3IqjsE h 15 0 7
+QwumE17UP i
+R-hHShRIL confirmed
+R1GJQblfT t 4 3 3
+R1hciWtOU confirmed
+R1yFzX2eU i 4 3 3
+R1zaWYg25 rTDB6P0x0
+R3Ig5rdWg n
+R4djjLkAr n 1
+R5Lm4g8sQ u
+R7JzPOb0G hd 3 0 3
+R7tOl28n- n 1
+R8Je5tV-n n 1
+R998Mu8bn i 10 4 4
+R99s1NY3g u
+R9KWBjWq- k89Ejxe2M
+R9WwoHZEc r 2 2
+R9yEeRRtS u
+RAIVtDi2d n 1
+RAgk1Uul9 n
+RB3R241Pb u
+RB7R9420Q sR1reZrv-
+RCCHtm3xY mGmiLHUXO
+RCtGDgQMh i 0 1
+RDVlqaywF n 1
+RDs9blz-s n 3 2
+REAKerR71 h 4 0 1
+RF8rimyAU h 8 0 1
+RIHMvvvqN h 16 0 4
+RIpzy8Ia7 confirmed
+RJL0tlRBl h 0 0 1
+RL9Xd4zmS n
+RLAldBPx5 h 12 0 3
+RLi5zD5ue n 1 1
+RNzieh_YN h 20 0 7
+ROdKBX4G8 k 4 4 4
+ROt1K8cBi xl 1 1
+RPsi3jmJS h 6 0 3
+RQ23limrL n 1
+RRYlHs4e- u
+RRnlS6e3G h 1 0 1
+RSk5l4YmR i 0 1
+RSkkNxCBJ z4oQIIS9C
+RSyPPu1Fe h 95744 0 13
+RTdt_YpND n 1
+RWOFRP9KZ h 0 0 1
+RX_8ZG2oG h 12 0 3
+RYCwCBGqs n 1 1
+RYlUEB-pg u
+RZrpPvO4O h 1 0 1
+RbTiuNySW n 1
+RchelS-4j u
+RctcAjSDh h 0 0 1
+Re4H7XygT h 1 0 1
+ReLLWpMbs h 1 0 1
+Rf9hbRjjj h 3 0 3
+RfNYIHv7V i 0 1
+RgBONDYOk confirmed
+RgkVyLYB7 h 11 0 5
+RhYpVC8Ux n
+Rhz9wQR9z n 1
+RiJ5kNCgC u
+RjJdBKRzy h 6 0 4
+RjumigmfL h 1 0 1
+Rjxe5kPrD u
+Rkrh9_rOK i 0 1
+RlnGVLD4j h 0 0 1
+RmAj3Tvwj u
+RmJL_ztv_ n 1
+RmOnWo_iW r 20 8
+RnhUc-nxt r 6 2
+Ro-lah6hS r 6 1
+RoaSBr66Y i 2 2 2
+RpLQAj3z9 TIk_ttwPN
+RpbnwJDWe i 5 4 4
+RrRsS_QSY n 1 1
+RrXFLJFEQ Rj-NopMMX
+RtzfRDBUo i 35 7 7
+Ru-_spG63 h 3 0 1
+RvJkaYCE9 n 1
+RvVIhsOB5 i 0 1
+RvgdxWPVM n 1
+Rw7K6aV_7 n
+Rwc1cnMYA i 0 1
+RyfvPqUVe xl
+S-8crTRp1 nd
+S08l0KdvG i
+S1L44TrNS h 157 0 9
+S1yPSL9ew h 5 0 3
+S223QpYtw h 3 0 3
+S2BMIxdO9 i 0 1
+S2svnJ7jw u
+S37RyFzkq r 2 2
+S4Q-QzyPb t 17 17 17
+S57OBgO0V h 3 0 3
+S6ND9OeY- u
+S6NFzQSlu n
+S6VVATS-G h 80 0 12
+S76Udo_qB n
+S7KvxN1x- nd 1
+S7VZLBeLw u
+S7ffPFV5O i
+S7qtwmckG i 72 8 8
+S8ZvrVD5M r 6 4
+S9e9RSBas h 3 0 1
+SBfjuEnVS r 4 3
+SCNGtBC0x h 1 0 1
+SCq_Jpzi1 i 10 3 3
+SD5dGj4tf n
+SGXQvgQ8F i 0 1
+SIGCV7mm7 i 2 2 2
+SK6XTISCe i 11 4 4
+SKlipSNEu h 6 0 2
+SKy80Ud3U r 216 4
+SMOSHBH9_ n
+SNEXHtBtb u
+SO0vrbqKW i 5 2 2
+SOhj_newS hd 1 0 1
+SPATdBPPE h 4 0 4
+SPiHIt9OA i 0 1
+SPjl42dsB i 3 2 2
+SQp00Rn41 h 95744 0 13
+SRZNH061X h 2 0 2
+SSBXIuwXD i 46 9 9
+SSDKPCHxg r 24 6
+SUN0-fcNb h 1 0 1
+SUmRl-Lmw h 4 0 4
+SX1On0Hlp h 5 0 3
+SX5LGrxH9 h 0 0 1
+SYYmX-xjL h 9 0 5
+SYlKhEUsq n 1
+SZvtfWcPB r 22 7
+S_LEcuhwU h 4 0 1
+S_izYLe5E xl 2 0 1
+SbEeZ5Jft i
+ScekYzuE9 confirmed
+Scnq5VNtk i 27 9 9
+SctJEtUGg h 9 0 9
+SeEgg5Oy5 i 0 1
+Sf7wr5vTD n 1
+Sg4SjZkr9 i 3 3 3
+SgI0NrPbs n 7 2
+SghTscbrm u
+SgjIMSol5 k 4 1 1
+ShDGhn-Pd i 3 2 2
+ShcWWLD9B i
+SiKd3bUsS r 24 6
+Sj-4jJaRp i 11 4 4
+SkuzIj84_ h 1 0 1
+Sl1L8IuPy h 0 0 1
+Sl3h7tQsY i 3 3 3
+Slbf8zYtW a
+Snf-GHsac k 2 1 1
+So_GbWz43 u
+SovYiBdjF i 63 9 9
+SoxrXFNBH t 10 3 3
+SpA2kgpdd i
+Sp_qnw8Z6 n 1
+Spap8f0ov n 1
+Sr8EC8VWz n
+Ss19dFhqS i 0 1
+Ss6Cknbox h 1 0 1
+SsH4mMUVd h 13 0 1
+StLt37VI_ i 43 6 6
+Stsf5Fyti n
+SttGZhNgf iMJPWgWc3
+StwALbTOE n
+SuEM4o-2d h 10 0 6
+Sv5A_PXDN h 1 0 1
+Svvx5BdIP u
+Sxsc2zBO8 h 0 0 1
+SzmQujWlF h 6 0 3
+T081qUUnJ i 0 1
+T0DZ3p_Ub i
+T1utRa5hz hd 1745408 0 26
+T23IPLxD1 u
+T29s0BYL5 u
+T2EByA2WK i 0 1
+T2ZH3ZXec n 2 1
+T3Kf4ZgY9 n 1
+T3sSWNH9T i 3 2 2
+T3x3YGFZK h 3 0 3
+T4MUWUXUf h 2 0 2
+T55QeqkEe h 1 0 1
+T5s7JGw94 k 1 1 1
+T6SxphdCQ t 24 25 24
+T6lhFXJ72 h 6 0 4
+T8-hUazio r 1008 5
+T8jjm2dBj h 18 0 7
+TANP1oLuj h 1 0 1
+TAd0rTqF- h 4 0 4
+TB6qWMYSy i
+TETYqtgPO i 5 3 3
+TEleBVlzb nrG0kfQWs
+TGQ4xO6r0 r 16 5
+TGXnncTwK n
+TGqkweDZ9 h 0 0 1
+TH3neLhPU t 2 2 2
+THqe3TX9f h 2 0 1
+TJ-d8J-R- r 4 4
+TJ9IeSdZp i 11 4 4
+TJP-IoYE0 hd 0 0 1
+TKzvmwE69 n 1
+TMLPORk41 t 5 3 3
+TMySGqWcU h 68 0 8
+TOEJKlDpl confirmed
+TOyUGDSq3 r 3 2
+TP46m2vOX h 1 0 1
+TQCb3Rd5N i
+TQDT2p3kO i
+TRNYDrEr6 i 3 3 3
+TSymOdHVq i
+TUBYFoCXy n 1
+TVK80XHGc i 4 2 2
+TVmWMvmP- u
+TWKAK2aMd r 16 6
+TWUkms6wM h 1 0 1
+TWfSC1SFR h 4 0 3
+TX83xWyu1 h 6 0 2
+TXQuTmK7a n 5 2
+TXoqDkd3N n
+TYL-ljExX u
+TZFqlZsef i
+TaHW-8Ek3 h 1 0 1
+TaI6-8X20 n
+TbAuOQ5HU h 3 0 2
+Tdn2hwyOW h 24 0 7
+Tdw6cYILD r 2 1
+TfrYzPQby n
+TgLan3zDK h 3 0 2
+TgLu7au-R h 1 0 1
+TgvWma246 r 5 3
+Thej2EKhf h 8 0 4
+ThwqMqgIf i 5 3 3
+Thze07efC u
+Tkr-lBFxi t 3 3 3
+TlH1leyUg h 0 0 1
+TlNC8rLwx u
+TmGANUGlZ h 1 0 1
+Tmlz0QWwT u
+TnZSuLziR h 5 0 2
+TpWy9SlAr i 0 1
+TpYMenKU6 i
+TsjZoj5FE h 4 0 3
+TsuuzwCN1 h 1 0 1
+TuK9ypvQ3 i 0 1
+TuKQ1P7W4 h 32 0 7
+Tvf-u0Bp3 n
+Tw2bUoDm5 h 4 0 3
+TxfxFRJ5d h 1 0 1
+Ty6cl0MNh n
+U-TiEfpTy n
+U0UXAP9nD h 1 0 1
+U1IYq8kVC h 1 0 1
+U1X50dALa h 3 0 3
+U2BKRhTj8 h 290 0 11
+U2wjxCYyx n 1
+U3JOQVmQ3 i 7 2 2
+U4jkxv0CW i 178 6 6
+U5kn2m00K h 32 0 8
+U8-3MS3bB i 0 1
+UAHto5IrA h 4 0 3
+UAP1u6lc5 r 1 1
+UAfCWkAIK h 4 0 1
+UArizL9Ez u
+UB4ZRAkdl h 1 0 1
+UB_MPVybn h 2 0 2
+UC0McPYKs n 1
+UCGFWyIeS n
+UCYTAF5jd i
+UCgw558kS i 0 1
+UChE2vs72 h 34 0 7
+UDy3eaDBE r 10 3
+UEShBQ4bu i 25 5 5
+UEkk79-CY h 5 0 5
+UEni7JQiZ i 10 3 3
+UFX7WqK0g i 6 4 4
+UFaY-dlgE h 20 0 7
+UH-uM-VYh h 8 0 2
+UHJNLPC0F n 1
+UIsFuR6xM n 1
+UKguI5Kyf 40_7fvPVT
+UL36qpQsv i 0 1
+ULZyNiVDn h 1 0 1
+UMB5V_7k_ h 36 0 7
+UOShllKWX n 1
+UPXRFvwnn a
+UQf-6zyAw h 3 0 2
+URYjrFqQh i 0 1
+UTVYRE6iJ t 2 2 2
+UT_xQofS2 i 0 1
+UU3l2Vbtu h 18 0 7
+UV5__QTRh h 2 0 1
+UVVHFK8iC hd 1 0 1
+UZM310hlz n 1
+UZMKjnYgu h 1 0 1
+U_7XuY4dN i
+U_96h8SjN i
+U_wc9wjkM h 1 0 1
+UbDNne8NV hd 4 0 1
+Uc30nLWv6 i 0 1
+UcoG4Gtuy n 1
+Ud5FaduLz n 3 2 2
+UdKYyoNOF h 3 0 3
+Ue2H9aEr0 i 2 2 2
+UfbZGXRvU n 1 2 1
+UfsN0WKnQ i
+UgO8mSZwn i
+Ug_Mk0T3B h 9 0 5
+Uj7IOp5_d n 1
+UjIY3GKCT h 194 0 10
+Ujllef6vT i 10 5 5
+UjzG4Njui id 17 6 6
+UkZHL9nKE n
+UkopbXK2F h 2 0 2
+Uktn98A6t h 3 0 3
+UlzShAbop 0jcXBfYhk
+UoX1WyED5 h 0 0 1
+Upad-jdYk h 18 0 5
+UpoUNbImg n 4 1
+UqWs3_uMs h 8 0 5
+Uqk6gMk0J h 3 0 3
+Uqybq76iL i
+Us4UVUDgs n 1 1
+UsDn-IeRp n 1
+Ut1D5yzP- h 25 0 13
+UuAvA4X7P i 11 11 11
+UuL2Hn2Oe i 0 1
+Uuux5l9EV t 2 2 2
+UvUS7ToiO n
+UwjpqdEEc i 23 4 4
+Uws3iLR6- n 1
+Uyu32bBtN i 9 4 4
+V-PWJYTS8 n
+V-e-JaOUV k 4 2 2
+V-wO11fTA xl
+V0JI2NkHl n
+V0Naq7f7D h 1 0 1
+V1U9-Hs84 n
+V3SSKlu4w s 0 1
+V4QWFq1zs h 8 0 4
+V6fZVIhdN h 25 0 7
+V7rJTN-gB h 5 0 3
+V8Nlkhyhs i 0 1
+V98HBwmch i 2 2 2
+VAL6zP4N1 i 5 3 3
+VCD0xODYh h 8 0 1
+VFeJ6TQ0h h 27 0 5
+VHAzNBcRl i 7 2 2
+VHQj-j8d0 h 16 0 5
+VHWtJQpmO u
+VIs53kMvs i 558 10 10
+VJ-jjQO84 h 2 0 1
+VJ51syXZJ h 2 0 2
+VJv05Afmp h 2 0 2
+VLGJ1ukYl h 8 0 1
+VLQc0LgNr i 16 5 5
+VLW1PTHnJ h 2 0 2
+VNOrunwFk i
+VNaGcNRWv confirmed
+VOVVghFkF t 3 3 3
+VPq7aDdOp n
+VRXlFrySk n 4 2
+VRrx_2w8A i 3 3 3
+VRt6VOD6k i 0 1
+VUOu8NlrI hd 9 0 6
+VUZ3egwsx h 3 0 3
+VUbSbIz35 n 1
+VUsPsYBL1 k 15 5 5
+VV6baOD1H h 1 0 1
+VWk4zjRLx n 1
+VX5JY2o8a n 1 1
+VXeAsSvew i 0 1
+VXkWLN3Er i
+VYO41ax5Y n 1
+V_DJbrdse confirmed
+Vaaa7o-Tn h 6 0 3
+Vb8AVbeL7 n 1
+Vcf4xxp-K i 9 4 4
+Vd-whH-C8 i 0 1
+VfKUgIQD3 h 6 0 2
+VfRkKdAQK n
+Vfk55LKjO i
+Vg17FkVVT h 3 0 3
+Vh0y-iAwa u
+VhSM5S37r i 0 1
+ViVc9j-YC i 0 1
+VigPC9SGu i
+Vjsalj-C4 i
+Vju-37o35 i 0 1
+VkDX6bBRk i 4 5 4
+VkOBRszeD n
+Vkcn1xCAv h 75 0 10
+VkoaeT9Pa t 6 4 4
+Vl4nm0Zql h 16 0 1
+VlYumcSf5 mRyewfeDP
+Vl_fbe6CH t 7 3 2
+Vln2mn1cD h 3 0 3
+VoPIcFI2j u
+VoztSlrxc n 1 1
+VpM1y7N3e h 16 0 7
+Vq3Bw9T3C h 1 0 1
+VsQ3zL4v3 i 0 1
+VtFUrUB3V r 8 1
+VtSLN2uA- i 0 1
+VvP9d-4Dq i 66 8 8
+VxnMQzPzs n 1
+VxuNY3z_D h 3 0 3
+VzHfdM0FM i 2 2 2
+VzJjHUaYW i 3 3 3
+VznaquKVH h 1 0 1
+W--25QjXZ i 0 1
+W-1HrLRQh i 0 1
+W0SwR0_Fu i
+W0dsI1WZQ n 4 1
+W18YW8fsT h 21 0 7
+W20G5d9pY r 8 4
+W2EwhpWXw h 1 0 1
+W5PVXqCsw n 8 1
+W5dZEm60R r 2 1
+W62H2gKjb i 0 1
+W6LoO1Tha i 13 3 3
+W6obyTc_b r 16 1
+W8EoMpq13 r 18 3
+W9aKH41n8 h 3 0 3
+W9rLWkPJN h 0 0 1
+WA8O-h1xD confirmed
+WAatlFfbX h 1 0 1
+WCG2PFGD5 i
+WDp9HVpBl h 0 0 1
+WEAhHRmf4 h 12 0 5
+WE_uQ6H6F n
+WG9uHqf55 h 5 0 3
+WGrYD2oLI EAcWp1iql
+WH1ygnsgf n 1
+WHFZoM6Mr i 11 3 3
+WIAr4mMWS i 0 1
+WIVBZL1QD i
+WInedIGAO i 0 1
+WKTwEk0Qa h 3 0 3
+WLeaAy420 i 4 2 2
+WMtH7PF61 h 3 0 3
+WNB6zHPus u
+WOPU_kZ9r h 12 0 1
+WOhiKXSy7 h 3 0 2
+WOhpPnfyU i 3 2 2
+WPOqRmMfY h 2 0 2
+WQ8xqemDH h 3 0 1
+WQVIxVmSY n 1
+WQitdjeNy n 1 1
+WSSoQ3C6q i 0 1
+WSW-n7akw i
+WT0Mur2B6 h 0 0 1
+WT9UzZYaE u
+WThDYZJZS i 8 3 3
+WTpprHAZy h 12 0 5
+WU3d58gjJ h 8832 0 17
+WV5hc17Dq h 4 0 2
+WW8Q-Ozoc hd 0 0 1
+WWLbfsW18 u
+WXHmY4v4e h 1 0 1
+WXTu12WT7 h 503 0 13
+WXU6IhE8L h 3 0 3
+WYi4XW-bz h 2 0 2
+WYpK5Eduk r 6 3
+WZj20CaEL h 22 0 8
+W_H6lktMw h 1 0 1
+W_U-BmGCv h 3 0 3
+W_yuOHjZb h 4 0 4
+WaGbRThBQ r 3 1
+Wbz_1lKPZ h 4 0 1
+Wf__RD1-q h 1 0 1
+Wfnpnhe2R n 1
+WglaesurJ i 0 1
+WhcjW8_3w n 1
+WkCdDufmr t 8 2 2
+WkRJfpB0v n 1 1
+WkRyAPe3A n 4 1
+Wl9H-_JsN t 2 2 2
+WlkNJuYQn i 0 1
+Wlmomsu3k n 1 1
+WlwtVoUX3 h 3 0 3
+Wm-qzK7K5 h 6 0 3
+WmikRY0d4 n 1
+WnMt3b361 n 1 1
+Wnu8PUwaA h 42 0 17
+Wo4GBB6Pg i 21 5 5
+WoUbjDf8R i 0 1
+Wp7CN_BiT n 4 1
+WpV-uyluM i 0 1
+WqMGl1iXy r 1 1
+Ws5fHb456 i 4 3 3
+WtFAZD6_D s 0 1
+WvB2bhwH7 n 1
+Ww7jXL8Fq r 1 1
+WwSSfy1gN t 84 6 6
+WwzNqy-YP h 1 0 1
+Wx-sQf8VH i 0 1
+Wz1qJGtn_ h 1 0 1
+WzoX9OdeM i 4 3 3
+X-UkBwHGx n 2 1
+X0W84GAkk h 6 0 2
+X1X-A6xAf n 1 1
+X1oQyP09C n 1
+X2AjODo0f i 3 2 2
+X2xk0VE5R i 699 9 9
+X3cswssUz h 1 0 1
+X3xqbGLyD h 2 0 1
+X5qPHrYMg n 3 1
+X5s1ALKtZ h 1 0 1
+X6UV8Ai42 i 0 1
+X6yLH1MU8 n 1
+X70ptufqH h 2 0 2
+X77t6vFRS i 0 1
+X7gDSPf6P i 2 2 2
+X8ISdKZip i 11 4 4
+X9XG2-g-g FihPphDBY
+XAk6njO9f h 3 0 2
+XAt14CxIJ i 0 1
+XC86YzKCt h 1 0 1
+XCOvZ012g r 2 1
+XDA9YvPFU r 12 3
+XE1yTDO-q n 1 1
+XFVRRBXel i 19 4 4
+XG66gfluY i 0 1
+XGTaGd4nB h 50816 0 20
+XKaR8UH87 h 32 0 6
+XL9Qrxgfu h 4 0 1
+XLmraYt8C u
+XPZlFJnC_ i 8 6 6
+XQxcBJ5_s t 7 2 2
+XR5Kk2957 h 0 0 1
+XRM3GZ8yp i 188 9 9
+XTakpVjhN h 0 0 1
+XTiF4hDac n 1
+XUQCIxGat n 1
+XXBG34b1G P70T7yIgy
+XZsrJaSD3 h 6 0 1
+X_8nyH7Aa h 0 0 1
+X_ATnxKkL i 17 6 6
+X_JHPpJkf h 82 0 9
+X_ckq0mz2 h 2003 0 3
+X_tBOPuh- u
+XbAatF3ZT h 1 0 1
+Xbwuiv7bC h 2 0 1
+XcL3qCp9j i 19 6 6
+Xcqfc8nMe n 1 1
+XdD9CpzG9 n
+XdgC7p8go i
+XeYlrHjNR i 0 1
+XfHoOe-Ug r 2 1
+Xfa5vMPvG h 15 0 6
+XfqZQk5tQ n 1
+Xh1x8y_cw i 0 1
+Xh2bqZeWz h 5 0 2
+XhcBLc8gY n 1 1
+XhcMZCofZ h 1568 0 14
+XjmMcbuIt i 0 1
+XkmZf2z_3 i 699 9 9
+XpqmQHphs t 3 2 2
+XqXuQbhqz hd 3 0 3
+XqhoOYayA i 0 1
+XsWDhVKGq n
+Xse2il0lD h 21 0 5
+Xsjm9Ib4a n 1
+Xu74D98l3 r 18 6
+XvbgSnUxC r 11 3
+XwKDu7dtC n 1
+XwWPi9ho7 i 0 1
+Xwza4nTOB i 0 1
+Xy7Bd0BkB n 1
+XymHcIa8p n 1
+XytYsIg1v r 2 1
+Y-WKByQ3h s 0 1
+Y0FHmlTgR h 6 0 3
+Y1jNrYzRY h 4 0 4
+Y3k7uLr4a h 1 0 1
+Y4l1By0bi n
+Y5DOWkOiy i 0 1
+Y5JcYc0Sq h 16 0 3
+Y5eOjIS1g n 1 1
+Y5xVH4tER u
+Y6_9DQ-QY r 1 1
+Y7u45Da6P h 3 0 2
+Y8_V907pF i 9 6 6
+YA0_jYwF3 h 2 0 1
+YBqkQyzgW h 16 0 3
+YDQxjjEId h 1 0 1
+YEUAlyz5E h 1 0 1
+YFYYkF3mT t 5 2 2
+YH0GmRJKk k 2 1 1
+YI9x52iNE n 1
+YIJymNMiJ h 0 0 1
+YIk7v8e7K h 1 0 1
+YJc65sTAL n 1 1
+YL9G67jbX confirmed
+YLQk1lSrW t 2 2 1
+YLbCbGZoT k 8 4 4
+YLuZLB5iv n
+YM8kKMnWL i
+YMzYzxIBQ CJ1AHhEYg
+YO-K88HB- Npa-L46we
+YPj9zVzB6 h 1 0 1
+YQq-8zGpC zd
+YR6MUXOcp k 5 2 2
+YRWWHDmsS n 1
+YSanh0gwU i 0 1
+YSqJy12iR i
+YT4x9INQJ h 1 0 1
+YVRbbUABk i 11 4 4
+YVZXyPLkU h 3 0 3
+YVfq26-uU i 0 1
+YWEmh60gr r 3 1
+YYcnbnFz9 xl
+YYuMlgOFi n
+YZ_lgdui- t 2 3 2
+Y_4xz33Py h 1 0 1
+YabcGhhn9 h 3 0 3
+YbNFCOAUJ k 3 2 2
+YdZbyaD-s h 3 0 3
+YeuZMnOVj i 0 1
+YfMvv7LF6 h 0 0 1
+YfS2GkPU- confirmed
+YfmHTTWDO h 3 0 3
+Yg5JRquu5 u
+YgWlSGrNJ i 9 4 4
+YiImRxZV1 i 8 5 5
+Yj2pk6TnO i 435 9 9
+YkCmplPgA r 8 4
+YnEbVsI8U i 5 5 5
+YoWKw_2Pl h 503 0 13
+Yo_zYF4Dt h 2 0 2
+Yp3l-4Rjq i 0 1
+YpBWxtHdt n 1
+YpskhItzH u
+YpyuHotXc n 1
+Yq_NKxYFR h 0 0 1
+Yqfc1REWX n 1 1
+Ysva7rmcf i 11 3 3
+YuwXI8FUv h 4 0 4
+YwtBeKI3e h 36 0 6
+YxZZLC5qG i 15 5 5
+YxqqupQgP i 11 5 5
+Yy0hvBp_C h 1 0 1
+YyZ8bAlup h 10 0 3
+Yymk9IyRF t 2 2 2
+YypUwD--O n 1
+Yz3N-jFlt h 4 0 4
+Z069uzL43 n 3 3 3
+Z0CRKdQ-m h 1 0 1
+Z21loAh56 n 1
+Z4Y0ky6Ye i
+Z5tgZUG-g n 1
+Z68q7OXZ6 t 2 2 2
+Z786o74LJ i 2 2 2
+Z88QWnPjm h 2 0 1
+Z8YcKzWb3 k 40 3 3
+Z9-af4Od2 h 3 0 2
+Z9T2kD1Ux i 0 1
+ZAAStOEWd h 5 0 5
+ZASsM-eBj h 16 0 1
+ZB5fdNFkP h 2 0 2
+ZC4n6uFG1 i
+ZC4nL1rkR h 1 0 1
+ZCciZ4klL n
+ZCpHv4oge n
+ZD7QCjV8b h 4 0 4
+ZDID96FVq h 0 0 1
+ZE0Zaa2GR n 1
+ZGSd8v8K6 h 3 0 2
+ZGfXKhxah u
+ZHfHri-pL i 0 1
+ZJ5LhgMZ7 i 0 1
+ZLT2sR6jt u
+ZM0N44RLl n 1
+ZMNObdhn4 n
+ZOtY4hgji u
+ZP3mKc-G1 n 1
+ZPrgvTSqK n 1
+ZQ6G7kTsd n 1
+ZQounBhvs n
+ZRGVTe67Y t 2 2 2
+ZSCw4Q4ji n 2 1
+ZSRqTvnMY h 1 0 1
+ZVMXglyA- n
+ZVQzVpwZk h 3 0 3
+ZXU7YW6MM h 1 0 1
+ZX_Ix2xBY n 2 1
+Z_cDCMspG 3IAEv1-nv
+Z_fZ7y1bf TRfWMIOdm
+ZctHlAfpr t 17 17 17
+ZcwQteA8Y h 0 0 1
+Zd6_MydBE n 1 1
+ZdSLz-fMP t 5 3 3
+ZdpY6IiZS h 1 0 1
+ZdtUpka5w h 4 0 3
+Ze2wzwikG i
+ZgDA2srjc n 1
+ZgXw0KOyf h 10 0 5
+Zgkj1uSR5 u
+Zi1q1JPsg r 6 4
+ZiHI-xbwc u
+ZiZjDEuA2 u
+Zl_-BcyGv k 1 1 1
+ZmDjxO-UL i 0 1
+Znk1x2oC- i 0 1
+ZoC-VPIWj h 3 0 2
+ZoVeeW0qQ h 3 0 3
+Zp4ejLIPd h 0 0 1
+ZpDMJKCaC r 3 2
+ZrEaSQu_Q n
+ZrSCrxNCx n 8 1
+ZtQdqnCNt h 34 0 7
+ZucfnyE_t n 1 1
+ZyiW82rBj h 1 0 1
+_0hrGmDQy n 1
+_11c9gYsp n
+_1AQpF7ll h 0 0 1
+_3E2jnuij u
+_3PxW6S5o h 3 0 2
+_4OuR-tH9 h 12 0 1
+_4aXOvYg- i 2 2 2
+_4oIPozHt u
+_6Mm4REsd i 0 1
+_6eMFsEkz r 64 5
+_6g4ZfzVB u
+_7GLQNVQq i
+_9FF24mKz h 48 0 11
+_AeDNcMym i 13 5 5
+_CIT6cngT h 4 0 1
+_CK39dBJK r 10 1
+_D0zZ-QDt h 1 0 1
+_ED796Hk4 h 1 0 1
+_FYHL9xmY h 3 0 3
+_Fe6s7LZ- i 0 1
+_FefdYWwp n 5 3
+_Gd5DTV0o h 0 0 1
+_GjYQL8a1 h 216 0 13
+_H2cuTVFt r 3 2
+_H3bGWV5q h 3 0 3
+_HNWMseAN h 4 0 4
+_HlFTk7tJ h 1 0 1
+_Ibv07Cqv h 0 0 1
+_LEBttF4o r 17 6
+_MLSL0FUO h 0 0 1
+_NNodOPj6 confirmed
+_OUBaEadb h 3 0 3
+_Of-BvsBQ i 2 2 2
+_Olh8Zpf5 h 1 0 1
+_Q_CV-5IJ h 3 0 3
+_RgWvgQuP n 1
+_UUDp3xSW h 0 0 1
+_UzEiUTrL i 0 1
+_VgjG4Rfl h 5 0 3
+_VpMoQYPi h 3 0 3
+_Vtup0Rsd i 9 3 3
+_cdKHrYia h 26 0 5
+_csQEhhMa h 1 0 1
+_cwl5K_gE r 3 2
+_eMstk6eS i 3 3 3
+_fxDQrcca i 0 1
+_hWapGH9H n
+_ipz2Rp2a n
+_j3OHUzq_ i 91 6 6
+_j4Ebgjo8 n 1 1
+_kNBH9wYZ h 3 0 3
+_kaCWiPaX r 12 6
+_kdwX1L6W i 64 7 7
+_nERQA8V0 n
+_nGA01qLK n 1
+_q6FdLAl_ n
+_qP-zD-KB h 1 0 1
+_qSuzYQLj n 1
+_rZy3eqW9 h 8 0 4
+_s-lr7a9D n
+_sKo4wF0f i 12 5 5
+_tCm2OmYI n 1
+_tW03UGpk h 3 0 2
+_to-omhdo i 0 1
+_ujcA25U1 h 3 0 3
+_vcopoW3x n
+_w5NKPh29 h 1 0 1
+_wDGo38AK h 18 0 5
+_xh355xiX k 5 2 2
+_xyO7FsOj n 1
+_yGHBIoXF h 1 0 1
+_zK3-m5u6 r 4212 5
+a0LJuNQpo h 0 0 1
+a0y_5BFTO i 0 1
+a2fW515gR h 1 0 1
+a4DcMiMhT nd
+a4fiQwmGr s 0 1
+a9RU5eMJE i 0 1
+aAHv672iH k 3 2 2
+aAlgESgJV h 6 0 4
+aAovoOVE9 h 71 0 6
+aCZ_4Bm3B r 12 1
+aD4lUdu4f n 3 1
+aEGr-jUPo n
+aEeMTgDAQ h 16 0 5
+aFuWuzpyH i 2 2 2
+aGDsGaHen n 1
+aI3PDMUKU h 8 0 5
+aJxqa1_rP i 3 2 2
+aK-xSjAkL i 0 1
+aKWftZaNK i
+aKY1_JnmP i
+aKZhkuJMt h 12 0 2
+aLBW-jXNb i 0 1
+aLJsoda8T i 4 2 2
+aLr2vN-gh h 90 0 13
+aMHpOvZB1 n
+aOvaaGiOL h 3 0 3
+aPSIQWXsb n 1
+aPWVXSg9B n
+aPaXHL0VI xl
+aQcUXvLU8 h 4 0 2
+aR7LmfXGs h 1 0 1
+aRgXlfv7k n 1
+aRweCeraQ r 20 3
+aSUJWbSco u
+aSvf2tadg r 12 2
+aTWEGwcpd h 12 0 1
+aUpLUE7hp h 64 0 7
+aVV7ooUqk s 0 1
+aW90hzqrq n 2 2
+aX8CTqWMV r 6 4
+aXFifOd58 n
+aXvls5KGN s 0 1
+aXxX1A4r5 i 0 1
+aYbvyAN63 u
+aZ5sYnEva confirmed
+aZbSXaW0X h 38 0 14
+a_COvROkM h 36 0 36
+a_Osl6ocp n 1
+a_UBYm0Vm n
+a_Yxq5KAU h 3 0 1
+abE2ldGTT h 3 0 3
+abEOUnQ1- kd 4 1 1
+acB5wkYwv n 8 1
+acz4YUSjE h 4 0 3
+ad46sIFsR h 1 0 1
+af40POeIZ n 1 1
+aiYhWni1L h 3 0 1
+ajD8jv7Pq h 0 0 1
+ajYj84_lt n 1
+ak7djUE80 i 7 5 5
+akipJj3gA h 2 0 2
+al2jySznJ i
+alGCzgR-L i 0 1
+alQsCT9JZ h 4 0 3
+alYwuTJmZ n 1
+anzDCCevz h 9 0 6
+ao94YBwbo h 2 0 2
+aoBXTIKNm h 1 0 1
+aow9RYv78 n 1
+apTiEmGQq i
+apbR-tnSz confirmed
+asqoieb6_ n
+avLWJ-Vis i 0 1
+avsIovl9s h 0 0 1
+axJdXH9sF h 27 0 7
+b-OQ7hLey i 0 1
+b-WfNySgp h 0 0 1
+b1kezlhB1 i 0 1
+b31EDjQ78 n 1
+b45f4HaZp i
+b4F1AdzFq h 1 0 1
+b4WtoK02f i 5 2 2
+b57A5vfJa n 1
+b5kY4-Jqh i
+b5nO7c8cO h 24 0 4
+b5yxLIu1O n 1
+b6hi26eJn r 8 1
+b80xHq_ps i 0 1
+b9Wo17NPJ h 15 0 5
+bAB3OSivZ n 1
+bAFO-dszj r 16 3
+bAZZ2iwdY h 1 0 1
+bBS8DIN2_ h 12 0 1
+bBwksx4OO h 3 0 3
+bCR2Q4v16 n 1
+bClBcoRf9 h 10 0 6
+bDlOY5R2a i 2 2 2
+bEYMLI777 k 1 1 1
+bFRY6KlXo h 4 0 2
+bG-nbdgVE h 0 0 1
+bG08B4WL9 r 1 1
+bJ4tgbdIP x
+bJGyez-HL h 0 0 1
+bKayoO_LW r 8 4
+bKkViLgN4 h 56 0 8
+bL2AbXs1j h 8 0 1
+bLSxrDFNP h 1 0 1
+bNPiMen-p h 0 0 1
+bNmv2x57f k 1 1 1
+bOycFUNcF confirmed
+bPVvMCXcx h 1 0 1
+bQRWpDvvf i 0 1
+bQrzlyJdx n
+bRWWSx2vv h 3 0 3
+bRXFPlsS0 t 5 4 4
+bRm5Z1u_W i 0 1
+bRm_X_e2E n
+bRngTqVfB r 4 4
+bTeD05xkZ n
+bTlbZ-PrD i 0 1
+bTrD7sLD8 confirmed
+bVDxSPwAq t 5 5 5
+bVIwkFjEA h 32 0 10
+bVXT688XL i 0 1
+bVZi2GNoV i 296 7 7
+bVqKCc5X_ h 48 0 48
+bVtQ_w02Y h 1 0 1
+bWBDZWEoU i 5 3 3
+bWi6sdAoF hd 1 0 1
+bX0FHskvV ltBWU4nWD
+bX86JD912 i 20 5 5
+bY4HGbzqw r 12 5
+bZCS6mROH n 1
+bZfjp59GK n
+b_D4hi-A4 h 64 0 8
+baAsTil8U n 5 1
+babrwz4up h 10 0 1
+bapEAvihE h 4 0 3
+bbTMQ0WCj H3qiqdh1e
+bcOZ_j87w n
+bdU_4oxy1 h 3 0 3
+bdv3lKEog confirmed
+bdz6f9RIz i 0 1
+bh7DnFCYW h 3 0 3
+bhs-ThXI9 h 288 0 11
+biSZ5vlyt r 6 3
+bj3PaShCw n
+bj3aIpvDw i
+bj48L1fbS i 0 1
+bjASGgKcm n
+bk8zCcp_h h 288 0 11
+bkBzNs9wn i
+bk_oOBVUJ h 0 0 1
+bl1_F2l9- k 6 1 1
+bmyI5hIj7 confirmed
+bnZOO5yWE k 3 3 3
+bnefy2rLB h 4 0 3
+bpjAL9yPd h 1 0 1
+brGg8K90e t 4 2 2
+bsTuT4gel confirmed
+btMaYaAT2 u
+bu277EKxm t 5 5 5
+bu6o9Zp09 u
+bu74A87TF i 0 1
+buNRYxbJ5 i 0 1
+bvjCLdptH r 8 1
+bwBVGEXg7 t 4 2 1
+bwdD0vdCb n
+bxdQI84Z- i 0 1
+by4KexUHt h 4 0 4
+c-6D2vh-0 r 13 2
+c-JP2XmOg h 56 0 8
+c1osOdAuj h 7 0 5
+c1uN_O9AP i 14 6 6
+c23juSUP6 n 1
+c31KoGPS6 h 9 0 6
+c48qO37WE i 2 2 2
+c4rmnfN6i h 3 0 3
+c5O1Neo6u t 5 5 5
+c5O6aZ_5y u
+c5pSY3f0U i 20 7 7
+c6pAt-QJG i 9 5 5
+c76VuRpV3 h 1 0 1
+c8ijrprxh n 1 1
+cAHAlYKr4 h 3 0 3
+cAHLHDPLj n 1
+cBYPKzcK3 n 1 1
+cCrw4x08e h 8 0 5
+cCw6xoG8l n 1
+cCyy1Qp0m i 0 1
+cDFvRn3zl r 4 4
+cDkjWhlPE i
+cEeWPgtaF u
+cEgulw0w4 i 0 1
+cF4iTfZF7 n 1 1
+cFFWbxqZE n 3 1
+cHQSFqxfY i 0 1
+cHRMNNhxH PGY8DPpHl
+cIWY1gR5A n 1
+cJoP1PiFX n 1
+cKVGvhAtO n 1
+cLD07n1Qc h 1 0 1
+cLhBl0pQ4 i 10 6 6
+cOVFpAFFT n 1 1
+cOZ7XFUM- n
+cPXfp2QBI h 0 0 1
+cQD-Zl5E_ h 2 0 1
+cS-WdnLau h 1 0 1
+cSIte2rxG r 11 3
+cT1usgOzB h 10 0 3
+cTZLRGwB6 h 4 0 2
+cUU1z59DJ h 3 0 2
+cUu0Q3W6s u
+cUuZv-SAo n 1
+cVtAAQXNV h 0 0 1
+c_ON4TVfV h 16 0 11
+ca9UuKykT n 2
+cbVR6zPw5 h 48 0 48
+cbWKLKThk i 0 1
+cbs_n8MAc n 1
+cc9jZQ1YX n 1 1
+ceno-sF1a n 1
+cesDN2MYQ n
+cfbYquoRw n 1
+cfjQbA8Gp i 13 4 4
+cflDRjtlX h 3 0 3
+cg9hQOQcM k 3 3 3
+cgKB1dqrj h 15 0 7
+chIMtiJdg u
+chWIs_Su8 h 6 0 3
+ciYvAq1AT i 5 2 2
+cisoTJZZF h 2 0 2
+cj-stuYae n 1
+cj2IL0Ny9 r 3 1
+cjVKOjVky h 16 0 7
+ck3A15v_P n 1
+ckDbg7PP1 i 0 1
+ckKGRUzKt h 1 0 1
+ckclasK-7 u
+clfOXKqWM h 4 0 2
+cm2iZu1-V n
+cmUosvS83 i 0 1
+cmxZndpAP i 0 1
+cnn-5fXOm h 8 0 4
+coeWesbnD i 5 4 4
+coffaFJje k 2 1 1
+cpKi_7spn u
+crqloay_p h 42 0 17
+cs3xu5gxz h 1 0 1
+cs98F1D3H h 108 0 10
+csOmacK-N u
+csWc_gfF7 i 0 1
+csaKXcx1Y h 4 0 4
+csjHJ8koC i 2 2 2
+ct6fI2CO7 n 16 1
+cuJu3cX9V h 2 0 2
+cweMEsRa- n
+cxcK6PFze t 2 2 2
+czqZ3LdY5 n
+d-TDew7nx h 3 0 3
+d0x29G_Mf n 1
+d1oL3_G3l h 2 0 2
+d2eQKJwmU n
+d30Vb6yUk x
+d3CsJZTk_ r 9 4
+d3FbYT1UG s 0 1
+d48WeW764 h 28 0 13
+d49k1DJyk i 0 1
+d4EFApoBo h 4 0 1
+d4hmZuVRT h 1 0 1
+d5Y0_ZnT_ id 145955 14 14
+d5vzi4uZ2 k 4 1 1
+d7YxdFmXj h 5 0 2
+d7mQRyrW5 r 4 1
+d8QPjbLof n 1 1
+d8hxYvtLB i 0 1
+d9-ZZ2mfs i 0 1
+d9tiC96O5 h 3 0 3
+dBI6xrDXk n 1
+dBSDatqi2 k 4 1 1
+dBjIIgVOm h 6 0 4
+dCMjSPFDw h 2 0 2
+dCZVa8pTc h 3 0 3
+dCqocOEsK h 1 0 1
+dCzD3lYOY u
+dECQf0kga i 0 1
+dEmoFobLt hd 80 0 11
+dEvWLwdN1 h 1 0 1
+dF04EdMwz h 4 0 2
+dFMyBVEy2 i 4 3 3
+dI4YYgPAX n 1
+dI5maXpSP t 2 2 2
+dJJ_sI14c h 3 0 2
+dK5-uf73m h 9 0 5
+dKAts5mfs h 16 0 4
+dKLzaiCLu h 3 0 3
+dKSOURMTl h 0 0 1
+dK_JSwaOI h 1 0 1
+dKnLF0f6n h 27 0 7
+dLRaF0Y1r n
+dLjcqFTG- h 20 0 5
+dLwINg8RY s 0 1
+dMidRqP4q n 2 1
+dOA4Ve_x0 r 7 2
+dOjXzIOWs h 15 0 7
+dPkJD5WrI k 4 1 1
+dQHcrRvGK i 25 7 7
+dQOpl9gnA h 1 0 1
+dQlZvmHIf t 5 5 5
+dSesns69V h 1 0 1
+dTeDEmEdZ n 1
+dUP4IbBOg h 2 0 2
+dUbi4kgMa h 64 0 1
+dUfagrkDD confirmed
+dUtxSC_cr h 2 0 2
+dVoHb85jZ h 0 0 1
+dWwE4-AL2 i 39 7 7
+dXBT6Hfro i 0 1
+dXedbIKKU i
+dXuPp9IES i 628 9 9
+dYA2HVn36 n
+dZfPmXM3m h 3 0 3
+dZp0FI-mE i 0 1
+d_7_NSri4 h 3 0 3
+d_9qsOcZN k 12 5 6
+daGsTWdU3 i 5 4 4
+dad0Ej2-v t 4 3 3
+dbjZYT9HC h 3 0 1
+dbkjtpYxl h 1 0 1
+dbutwlN4c t 10 4 4
+ddDVXkHZk i 7 5 5
+ddcIGrWzu n 3 4
+df7T4P3mt r 2 2
+dfICrFNS5 n 1
+dh2oliu20 n
+dijyTJPJb k 3 1 1
+diyGc1bpt r 5 6
+djAUydOYe h 1 0 1
+djtSvC8ST h 3 0 3
+dkg2LWdqY n 1 1
+dl60kvaqq i 10 6 6
+dm--drzLN h 1 0 1
+dmj7Rv61x u
+dnpp8Fj_e i
+doSVuq6HX zd
+dp8SIF9eE n 1
+dqGgCmhFX n
+dqrR-gH4C h 5 0 3
+dqz52TnW2 h 4 0 1
+dre2zVCwd r 10 1
+dsA-r65WS n 1
+du74k-eD5 h 1 0 1
+duim9ekgv h 1 0 1
+duxK7JFJJ h 5 0 3
+dv9KSVVij n
+dvJEDvK5k k 2 1 1
+dvLZyeKo9 i
+dvxq2DtPr h 12 0 5
+dyyCBIOWP r 4 2
+dz8SWvg_h zd
+dzA8jQ0uP h 6 0 5
+e-3RbPjbK h 171 0 9
+e-eoKuhnk r 5 3
+e-oPWVYYS h 0 0 1
+e0BbZuLhD h 4 0 4
+e0ECnyfUk h 3 0 3
+e0pT5_fS7 t 2 2 2
+e2AzAC-q2 h 24 0 6
+e3fC6dm1k h 6 0 3
+e4tGLJd8b i
+e57gTaPcI h 1 0 1
+e5NOrD-Xo n 1 1
+e5ZU_Epjs h 0 0 1
+e6s5cVLZV zd
+e7Rf24y4E i 0 1
+e7UAse6Bt h 5 0 3
+e7jqbwR2d r 4 3
+e7weKzRTH n 2 1
+e9SJ3k0_K h 0 0 1
+eAHlPql8B i
+eAg9ZLCeg u
+eAgAP6xtf h 1 0 1
+eB59WVaak r 9 1
+eBSEdfLfz confirmed
+eDnLsvYpN r 24 9
+eDoTHvmi5 DaNuyT8WB
+eEeCkXD9w n
+eEhQ9Wrob x
+eHnoXN7ju h 8 0 4
+eHti3moMB h 3 0 1
+eIjmtHDhr u
+eIvJKwxGr i 5 5 5
+eKQRaFoD9 i 0 1
+eLLePbFtu u
+eLRLyhkK6 h 12 0 1
+eLsJm-8Vq n 3 3
+eM2l8DbmP h 12 0 5
+eMmxA2smL i
+eNJ8yrwug n
+eOmErqzvi h 35 0 7
+eP3oU8kFp i 54 8 8
+ePU7aOw3Y i 20 4 4
+ePblInq8J h 3 0 3
+ePw31Yro1 h 0 0 1
+eQMX27fsi CHeQepzZx
+eQesGYRdQ h 0 0 1
+eRxQs_Yvq X2vy7ssHu
+eSkN_Tqb1 h 7 0 7
+eSr_kCprP confirmed
+eSueCGCJq h 6560 0 17
+eTusKtKfw zd 0 16
+eUtkUftvs h 1 0 1
+eWDVOtg3z h 1 0 1
+eWWXShVCm u
+eYxE3krUj h 4 0 4
+eYxZE7R4U t 3 2 2
+eZ1h91PN5 xl 2 0 1
+eZwoF7rZn h 3 0 3
+e_3RXn4_t n 1
+ebo7Aipaa t 2 2 2
+ec2ahZUNA h 1 0 1
+ecIo8c3jR h 1 0 1
+ecueSxDwn t 2 2 2
+edfxUzZMZ r 8 2
+eeaXPhX2y h 1 0 1
+efQlwM5C9 h 4 0 3
+efmBFed2r h 12 0 3
+egtRYlwWm n 1
+eifa4HuV2 h 33 0 6
+ejT7Wd2eT confirmed
+ekGdfqvAQ t 6 2 2
+ekoj80I_K n 1
+em-Jw2v_4 i 0 1
+emP_0hxeG k 1 1 1
+enOVQf30m n
+enOsQP8-W n 1
+enYDH7X_t i 0 1
+eo29Ph4pO h 4 0 4
+eo7LQPZUU t 3 2 2
+eoaw8_xzs n
+epJaeqBX9 s 0 1
+epnDoYQhV i 2 2 2
+eqE6-1uf3 u
+eqTslhqTs h 0 0 1
+er6n3FVhL i 3 3 3
+es79rDMq5 n 1
+eszcNMLfl h 8 0 4
+etTucZaTv u
+euH8QVPPd h 0 0 1
+euT6SqluW n 1
+evLm9WYme r 84 7
+evYNAet89 h 5 0 5
+ewJ4axKOY h 1 0 1
+exgVU3r70 h 3 0 2
+ey_-v86na t 64 6 6
+ezc7ruh_t h 4 0 1
+ezcPWF1Um h 5 0 3
+ezexQFYYN confirmed
+ezk4McniP h 16 0 1
+f-3PYhjwX r 12 8
+f-o6wsXy4 r 12 4
+f0UhWuATr i 0 1
+f0sHJT6vz n 1
+f27zrXb58 h 44 0 6
+f2YfAYMFr h 9 0 5
+f3FxcgZId n 3 3 2
+f3Wz0sDTu h 0 0 1
+f4UO2uC7x confirmed
+f4eUWiRaD r 163 7
+f4j_DLyzY i 0 1
+f55LdwyV0 n 1
+f6iUKwrnI h 1 0 1
+f6n-gRrzJ n
+f6q2hXNfD n
+f8pZp8zO5 i 27 3 3
+fB8wLstCL i 2 2 2
+fBAS3u_Um r 9 4
+fD9OSaBv0 h 2 0 2
+fEMP-WIR4 r 64 5
+fGNUm6VMm i 9 5 5
+fGv-NhjUo n 1 1
+fGzXEBeNR h 5 0 3
+fHHDwqJVw n 1
+fIPn7njx1 t 38 4 4
+fJ4OACbzZ h 4 0 4
+fJQCufY0_ n 2 1
+fKO0VW_7v h 2 0 2
+fL1uy0W57 i 3 2 2
+fLaj-gBoR h 1 0 1
+fM1cbrypI r 3 2
+fM7zSO3Fd n 4 1
+fRI3MiF0N r 30 8
+fSoy1OlGM i 0 1
+fTBl7iHj6 h 11 0 6
+fTD7f0Wll r 4 4
+fTsaIwH8C r 1 1
+fTyIZSNDO i
+fUVXJGaSX h 3 0 3
+fVBq8pUBJ h 1 0 1
+fVQiIIXNo h 12 0 5
+fVcL2XZJL h 1568 0 14
+fWCC8RrVO k 3 2 2
+fWNrAT47U n 1
+fXz-xqIFE i
+fYPLIlPkt h 0 0 1
+fZnxJa9g5 n
+f_Wi4WP5k r 11 4
+f_hz6PRuC 0MXkr-Yhr
+fan0z9ov5 h 0 0 1
+fb8TdUm4q h 4 0 2
+fcNF2ayR2 n 1
+fcR-f1pHF r 24 6
+fcbkVlGzo r 3 2
+fclcp0LVR confirmed
+fdT96ii5A t 5 2 2
+fdzqqfdP6 h 71 0 6
+ffQw-DJZt t 5 3 3
+ffT02I0Go i 0 1
+fgJirmllc h 3 0 3
+fhf10Yeib i 8 3 3
+fiNXCiQBx i 10 3 3
+fjupvlUR2 u
+fkFF3uIQw h 1 0 1
+fkFLuNxCo h 3 0 3
+fl2rks8dm n 1
+fl_dgpVLC n 2 3 2
+flf8NOaDF k 9 4 4
+foWwhuupj h 1 0 1
+fpAVVTXTg n 1
+fpQxLSJHp n 1
+fr4Myu_X- h 3 0 2
+frAQu1SkC h 6 0 2
+frybV5gNS h 3 0 3
+fs3VpyjEN n 1 1
+ft5MsWitN r 3 2
+fu00ZppvO confirmed
+fukwuzTtn n 1 1
+fumCHsu_S i 0 1
+fv8SvpCmI t 6 4 4
+fwb6SK6Wp h 1 0 1
+fx8PrLNHa n 1
+fxYcxttpj h 1 0 1
+fziDEkmcn xn0oVU-hC
+g-IklMWlU xl 8 0 1
+g-xLUZFft t 3 3 3
+g0C-GDlc5 n 1
+g0c-yivtY h 1 0 1
+g0wePSwIh n 1
+g1TczGH4R h 69 0 7
+g1tmpTP-d h 1 0 1
+g31k3QRuQ h 46 0 7
+g3K-Zxv23 hd 26 0 11
+g3rTyK8DJ t 2 2 2
+g5-BNUlMW h 0 0 1
+g7EENXJPP h 1 0 1
+g7t4PJyRA h 3 0 3
+g7yW7J1y1 k 64 10 10
+g7zEj0LOV h 157 0 9
+g8sr-yKIP n
+gA1rrBIB2 xl 1 1
+gAMJ1le4Z i
+gCHzDFUMJ n 1
+gD69IjKm_ u
+gE1-Pk4Ki h 1 0 1
+gF6NYjhQP h 1 0 1
+gF8628vpj n 3 1
+gFS-l5mrw n 1 1
+gGRGj5pSb n 1 1
+gJR5JLEbH h 25 0 13
+gJmNdCumU h 1024 0 11
+gKy_nupMT h 8 0 5
+gKzPdYvg- h 1 0 1
+gL4DI2g0P h 3 0 3
+gLkgNo_55 h 13 0 7
+gMybRcv0v i 0 1
+gO_oTZztY h 12 0 5
+gQk53g2E6 k 8 8 8
+gR00NEJrF h 20 0 7
+gS2UvINcc n 1 1
+gS5zyKSG2 r 48 6
+gTA5QLSXP k 8 1 1
+gURd2eioA u
+gWDOLM0rF h 5 0 3
+gWJd2pwlu h 3 0 3
+gWPJix8XP i 9 4 4
+gWdsjFAdX u
+gWiwEcFoM confirmed
+gX0Blr97G k 8 2 2
+gXRLF_qLL i 0 1
+gXj1-8dXh n 1
+gYH2bg9jH h 3 0 3
+gZ7ttdfgo i 0 1
+ga47561Vv n 2 1
+gaFe_Fhxd i
+gcD2Nql4V r 6 4
+gcoPYo8Vk h 1 0 1
+gdMXFIfxI u
+gdQmDD1pn h 18 0 7
+gdgQhoP9V n 1
+ge2HFGiV0 i 5 3 3
+geWxv7wan h 6 0 6
+gf-KazsHY h 1 0 1
+gfTIKNCqZ h 31 0 4
+gfsUNmHim h 2 0 2
+gh7N-TYWC h 3 0 3
+gh8BlJYq1 u
+ghwUI4xgk i
+gjL9ejYVn r 6 5
+gjQFP4EPj i 0 1
+gjlyvKx2a i 0 1
+glDvgkUXW i 11 5 5
+gm69LHx2M h 3 0 2
+gmDDO8cMg t 5 5 5
+gmOj5O9DJ h 3 0 3
+gmegZBWgJ r 3 3
+gmfXIaT4A i 11 4 4
+gn8WBND4H h 2 0 2
+go0xSQfLk h 288 0 11
+goB3sP6dX hd 34 0 8
+goO4CR5a5 UPGfwQlyg
+gp_1uK0V_ t 2 2 2
+gs8fkdBrJ t 5 4 4
+gtV_q9O0c u
+guEjh1xBC h 64 0 8
+gu_hZcBax i 79 8 8
+gyllwhmrf n 1 1
+gz2GNo0P3 n
+gzMvlCzoy h 0 0 1
+h-WMdcVkj h 0 0 1
+h-a2VNFi7 n 1 1
+h-hTy4gSe IBOJSXyIO
+h02DaD_TZ s 0 1
+h2l1j4ZPx h 3 0 3
+h3RhazA8b r 1 1
+h4hqyw65c n
+h5dXD5qNm k 12 4 4
+h6SbrqVE2 n 5 1
+h8ExZFoYP h 3 0 1
+h8mCQWWyw r 1 1
+hAEBRpOYi n
+hARLpAKfF h 56 0 8
+hCBMyNvWQ r 6 2
+hCNxoV5bP n 2 1
+hCRNbwdHs h 4 0 1
+hCiK_Db5Q h 1 0 1
+hDJLnNv2L h 216 0 13
+hF4yQIlNK n 1 1
+hFKOWyH90 n 1
+hGbZJ7UI2 h 0 0 1
+hHnq0-2fU u
+hHxlSgBjJ i 0 1
+hI3CAEEuI i 35 4 4
+hIWhb6NbE h 2 0 2
+hKxMyHve4 h 32 0 8
+hL2FMNAyL n
+hMGgtAdXh i 3 2 2
+hMVdWIYaE h 0 0 1
+hMdIeP-mr yInBp8c2S
+hN0KfFRwv n 1
+hOGnY18UA n 2 1
+hO_tdxu25 i 3 3 3
+hPW97PUn2 h 0 0 1
+hPkqeyP9x k 8 5 5
+hQIMy4Ajx r 27 7
+hQxjPkbFc h 0 0 1
+hQz0GsjxF i 3 3 3
+hRAKaYUXp k 33 2 3
+hRpKuw8Un n
+hSQhDgLoC i 0 1
+hSzkdFtuM u
+hU6gP1PDz confirmed
+hU8j5_NfG i 0 1
+hULCAVRkB i 0 1
+hV0DzqaM3 n
+hXAC68oMJ i 12 4 4
+hYhGtVH9L h 9 0 5
+hZTT0WE1E i 3 2 2
+hZUs_JoY3 t 6 3 3
+hZh9ovDf3 h 1 0 1
+h_bmYbRZL u
+ha1cTchOQ h 1 0 1
+hcpFdlTRr n 1
+hcqR9XcNe r 10 7
+hctgGfDCt n
+hdzWTUQd- k 2 1 1
+he_LOQZWQ u
+hexpbFNmA t 2 2 1
+hfep80FNR h 24 0 6
+hhDqUiWv7 hd 2 0 2
+hhLzILJML i
+hhypB93LH h 3 0 3
+hkCa4eUw6 confirmed
+hkQ_4J3gY r 3 2
+hkgXmAopm h 4 0 3
+hmhENt2BD r 4 2
+hq2dFsmTg n
+hran_PP74 h 6 0 3
+hrrXhx0M5 r 5 2
+hryWWhw-j r 3 3
+hsb18FSm- h 1 0 1
+htDoVHuGa u
+htOhm1q2I s 0 1
+htmM3LOwn h 5 0 2
+htn_SnsG4 u
+htq3V-yaz i 3 3 3
+hvaiUwqx3 r 10 5
+hvz5vHfeh h 403 0 13
+hw51P-9_r n
+hxe1xo9gQ i 8 8 8
+hzhHzs7QT u
+i-iSWGWy6 h 56 0 10
+i-rVEBzBq i
+i0vBXCREK h 1 0 1
+i1OiQQl5A i 21 6 6
+i1YmNR5YC h 4 0 4
+i2kbtCUw1 r 5 4
+i4MJ7fZau nd 0 25
+i4xeOu9vB k 3 3 3
+i6xVASz3C n
+i71hqzVC- h 3 0 3
+i7dK8m5ui n
+i8vJ_44uW n
+i97ZzNFNw xl
+i9giOXsAE h 7 0 4
+iB9NVdEmJ h 24 0 4
+iBd_gPwSP h 16 0 7
+iBouwmhnZ confirmed
+iBp05d0B7 t 36 7 6
+iC-rprb3s h 1 0 1
+iCcSkAmzr n
+iDQTmXQJY h 0 0 1
+iDmXDBsv1 h 1 0 1
+iGiCGlJJ9 t 96 7 7
+iHF2fr7Li u
+iJcZxm5mV n
+iJqs2vBUu r 5 3
+iK8u2aExN i 20 7 7
+iKLlqA6Is h 1 0 1
+iKVvaXnHt h 3 0 3
+iNe5k5BNc n 1
+iNu4AbhV5 h 46 0 10
+iNvTAEspU h 18 0 6
+iOzw7B-iv h 7 0 3
+iPKlaIUXN n 1 1
+iPk7r6S3W h 55 0 7
+iSBaMSQZN n
+iT-nljKUq h 30 0 7
+iTTjsLnNR i
+iTVOGIcbi i 2 2 2
+iUntuNDOY h 0 0 1
+iUsppTfO4 t 3 2 2
+iVeShuJD1 h 4 0 1
+iXPSXi9C0 k 4 4 4
+iYs00r1DI h 1 0 1
+iaPyhCHr6 u
+ianBXJSSh a
+ibJHVoDOD i 0 1
+icBgrLNUf t 2 2 2
+ieKl2Ikme n 2 1
+iecK9JOre h 1 0 1
+iekfV1pqp i 6 3 3
+if8M9DXo_ n 1
+ifMmvj5c0 h 81 0 16
+igeAleXuW r 4 1
+igfnF9Wjp r 24 4
+ihYMnr3L_ h 48 0 48
+iiJX3wSh9 h 1 0 1
+ikV4Dnmbd i 0 1
+ikiH06R_s u
+ilKii_Dm8 u
+iltIJcHXX r 24 6
+im0jUm3HQ u
+imACSMtwb i 0 1
+immixrn3p h 4 0 3
+inPCcvfU0 i 2 2 2
+inUxHgj0F h 4 0 3
+io8UJz5T9 u
+iotyqxfK- n 1 1
+ipNZULrdD zGkL0Xx5r
+ipW8SnKhG n 1 1
+ipeoCSzvg n 1 1
+ir57wArl2 i 2 2 2
+irYTuaT96 h 1 0 1
+irbs0FOjg h 13 0 13
+irvDt13Gk t 6 3 3
+is73BleWf h 657 0 9
+it8RiKaY_ i 3 2 2
+iwdU0njnd n 1
+ix6pxf96V n
+ixojgFYkH n
+iy5Gd0zMY h 960 0 15
+iyfh07s90 t 6 3 3
+iztTrNlm4 i
+izwp71K5I h 1 0 1
+j-Lgw2QXd u
+j-r_9wsPu h 3 0 3
+j-u1dAtkG h 2 0 2
+j-y1Slzw_ h 0 0 1
+j1lD-6rWZ r 2 1
+j2Ci6be_P h 48 0 48
+j3j8W7gci hd 3 0 3
+j4MS-TumE i 0 1
+j5JNpTfXu i 0 1
+j5dkRlQCK u
+j5itunesm r 3 1
+j5mdwwgkm k 2 2 2
+j5refDPe8 i 0 1
+j65RGuANr h 1 0 1
+j6EefeFNY n 1
+j7WMzSBfd i 0 1
+j8V5mRqwC n
+j9HgoSJjm i 3 3 3
+j9Ltoq2_Y i 10 6 6
+jA_FPdIBj t 46 5 5
+jCSVvS6pT n
+jE8Q9_9oH h 10 0 1
+jE9qBGJJW h 3 0 3
+jEajJTidJ i 0 1
+jEwOw9dO8 n 1
+jExZMq1j0 h 1 0 1
+jFtl3gVUh i 0 1
+jLnTc92sm h 24 0 5
+jMQzw2amu i 3 2 2
+jO01i3jcd r 9 5
+jPhhEQrk- n 1
+jQOi1qjle h 288 0 11
+jQnCNg6D4 h 15 0 6
+jR4wcgXE3 n
+jRI0axZpK i 30 9 9
+jRaOHPT_y h 1 0 1
+jRzBNzZXJ i 2 2 2
+jShlTZFze h 15 0 11
+jTUBS8hUU r 24 1
+jTf9yAFTA h 2 0 2
+jU52n-dEq h 1 0 1
+jV7aGKikF h 2 0 1
+jV9eoKwMt n 1
+jWmaeK1Sh n 2 1
+jYXJFE5AI u
+jZzXexYSK h 27 0 7
+j__S-XnLd i 2 2 2
+japyfT6v2 i 18 5 5
+javHvjHo8 n 1
+jbC07O9tm h 3 0 3
+jc52h_nXs h 3 0 2
+jcXQ45m0P h 216 0 13
+jd4AHShPt n
+jerNesZ6C n 8 1
+jetjX9Lq2 r 216 4
+jfITt_ELj h 3 0 3
+jfuww1Kcr h 8 0 6
+jg--FT3Yg i 7 3 3
+jgYLdwnMq i 3 2 2
+jh7xKWh0F i 8 5 5
+jhgBb6TsC k 4 1 1
+ji0VonT0Q h 3 0 3
+jiZvFPC3u n 4 1
+jihGSRcna k 1 1 1
+jkQYvqhbY h 36 0 7
+jkXGOVEIe i 0 1
+jl55d2fBA h 0 0 1
+jmy63Cs8l h 1 0 1
+jnCR5ZmS2 h 1 0 1
+jpn1ELp9E t 2 2 2
+jpp7swp0U h 8 0 5
+jscZCQzAl h 3 0 3
+jtXfPxA5F i
+jtoMdD2i6 h 8 0 4
+juWC0qBlR n 1
+juyfC5xEt h 1 0 1
+jvA7BJSuo i 8 5 5
+jx-P6cEW_ t 2 2 2
+jyXZJ34dF i
+jz3NvgNGr i 3 3 3
+jzBNCBnPf h 898 0 13
+jzGlreCwq n 1
+k-DkCgKw4 h 12 0 6
+k-W0qBHkw n 3 1
+k-q4fUfmB i 4 2 2
+k02gPqnx- h 7 0 3
+k11HcM2vM i 0 1
+k4sKhlK4G hd 12 0 7
+k5Fpt3Fwv h 1 0 1
+k7oWZKicL h 3 0 2
+k8R1nSAHp r 8 6
+k9FLYTAmj t 4 3 3
+kA-a2mo5n n
+kBHKlfD5E i 4 4 4
+kBlRrRkvt i 0 1
+kCefD9Col confirmed
+kCwPssYSu u
+kD7HLR2xt k 2 1 1
+kDQHoiZ2M i 3 2 2
+kElVEdmyG n 4 1
+kF3TxYtvU h 4 0 4
+kGQqRsB46 n 1 1
+kG_eyy6wD i 287 11 11
+kGzIdtb1l i 0 1
+kHbsz85wT r 2 1
+kIFyBsK2W i 0 1
+kJZDD9-Y3 r 13 1
+kKT8EKkuP u
+kL_K3BYvt r 1 1
+kMIjKOGl1 i 118 8 8
+kMSWw7I05 i 0 1
+kOXvf0fGH i 0 1
+kO_0uO8-r h 1 0 1
+kOmsYKloD i 0 1
+kPS0kfsEp h 3 0 2
+kPV_uJOgc i 0 1
+kPbJWaQfu h 3 0 3
+kPcu2MaT7 i 40 5 5
+kQWfxS4wq r 4 2
+kQb23Yiib h 24 0 1
+kQrEwWQJW r 4 2
+kUiYPovsN n 1
+kVUYSa8UM i 0 1
+kVfOPa255 h 1 0 1
+kXzKVs3tu r 157 5
+kYz3XuFJ2 h 2 0 2
+kb7CJz2jG n
+kbpwN7GK3 i 3 3 3
+kbrSmWLhg r 27 4
+kdB9PjuFe n 1 1
+keVhxCMfr n
+kf-T9ibVA h 25 0 6
+kh-n2s8vc u
+kidAVnHXo n 1
+kj_D0WnNi n 1
+kkgK9vKvK h 6 0 4
+klA_Dt-5h h 0 0 1
+klQ9FyiZJ i 0 1
+klSMyMyx9 n 1
+km88bpx2G i
+knogoZdX3 i 2 2 2
+kp-jqci6x n
+kpMs6Lpgr r 4 2
+kpRGKvWBG h 6 0 4
+kpeDLZ7WB h 0 0 1
+kvNFUTIEN i
+kvYd-Rg6L h 2 0 2
+kvqp_pQV0 n 1
+kwJyEfTft h 52 0 1
+kwcyBdLxs i 9 9 9
+kwyAnhha6 h 1 0 1
+kxE9XDyO_ h 6 0 3
+kxHqVMuGs t 2 2 2
+kxQ2AsFW8 h 1 0 1
+kxU2Vly2l n
+kxXUlk-s3 confirmed
+ky2iJYrr0 h 13 0 5
+ky8145oIX n 1
+kyW2BBTy4 h 3 0 3
+kzNA4EvxZ r 2 2
+l-MU1oswA n 1
+l0jG3bNrx i 0 1
+l1Z1KplSZ h 9 0 5
+l29pjXKoe id 2 2 2
+l3jUXJGaY k 1 1 1
+l3w-jPUY3 e4HwWQXyy
+l42WdxdRU h 0 0 1
+l4NKvh2Dy n
+l9goYS-Cu n 1 1
+lBtsKlFL2 confirmed
+lCmgxHrHm h 8 0 4
+lF7-RakZu n 1
+lJhjP1aOd h 6 0 2
+lJmROMC1G i 4 3 3
+lJmXLlnzX n
+lM9X86g2S h 256 0 3
+lMp5gpGWY i 19 2 2
+lNg20wNxZ n 1
+lP2KgzYng x
+lPNNsS7ZF h 60 0 8
+lPvANjW8S h 4 0 4
+lRUlYVdG3 i
+lSQJhleKq t 435 10 10
+lSmcIll33 i 0 1
+lV1ib56Ay h 36 0 36
+lVKIhsqIr i 0 1
+lVbQd50q0 i 3 2 2
+lWhlHDe90 n
+lX-vxtoG1 n
+lZ9Lp0Kzq h 0 0 1
+lZphFi0u_ h 2 0 2
+l_8RiRvxu n 1
+l_9zmHkaI i 0 1
+l_qQutwBP h 96 0 10
+lalsQZdSv h 72 0 9
+lb65tY1we k 2 1 1
+lcKxrqUu2 h 0 0 1
+lce39h7p4 r 5 5
+lci857nLt h 1 0 1
+ldkM7nmxk h 17 0 5
+lf1RLC1wK i 2 2 2
+lfFKNtPG8 h 4 0 2
+lfi4w_WLG i 0 1
+li-T2V5uW k 1 1 1
+lkXahr4mJ n 1
+llPLGRnBj h 0 0 1
+lmVkQE01o i 4 3 3
+lmXQQ2GaI xl 5 0 2
+lmi4q9JAS u
+lnQhnyn72 h 12 0 4
+lnlJVyLy8 h 7 0 4
+lnxvGKjkf i 0 1
+lo5BltNyW n 1 1
+lpupOQi63 i 5 3 3
+lq2tF1MMp r 3 2
+lsJFOVMQi h 0 0 1
+ltXHS_DIW i 0 1
+lv_8fGN1S i
+lv_Su-dus h 6 0 4
+lvnZGJNRK h 288 0 11
+lvnxZ60D- h 1 0 1
+lxlKMnvcr n 1
+lyJ11Wl1N h 3 0 3
+lySm5w4yE i 0 1
+lyrEZC8In r 8 1
+lzlwIaxV6 h 5 0 2
+m0tqCVpt5 h 4 0 3
+m1v2E3j-U u
+m2wYVeJyD i 3 3 3
+m3JaN-Xnr h 2 0 1
+m3a1qXbfP n
+m4XrnNSG4 i 1 1
+m4bgNgbPP n 1 1
+m4kdBtkn5 i 0 1
+m5XvAwxE5 r 5 2
+m6ULSIcQC i 0 1
+m6tnq9v_X h 3 0 3
+m7XXW54rT confirmed
+m7ZoPt1uH h 2 0 1
+m8wxd7ToC h 3 0 3
+m99SmazO3 n 1
+mB3u8A_9d i 2 2 2
+mBFQygJy4 h 3 0 3
+mBVHNSYtT i 0 1
+mC9iPYTHK u
+mDTW4sebP i 10 2 2
+mDVNwXZO5 i 0 1
+mEW_UPCP7 h 24 0 4
+mFZ4bUx-_ h 0 0 1
+mGStbwODF h 3 0 3
+mHG8T0t_g n 1 1
+mHMJiFYsU oJQXlgbdh
+mHQIGJDAH i
+mI1ItflhY h 3 0 3
+mJ6nzQA6N n 1
+mK1psBz5A h 0 0 1
+mKHv6fexj t 2 2 2
+mKVo-MTI- h 0 0 1
+mKbizt1Zu h 8 0 5
+mKjV_-eWi i 3 2 2
+mKkzlzXNf id 0 1
+mKu7nL5O8 h 10 0 5
+mL00OL4V7 h 140 0 7
+mMXQJYHcv r 4 1
+mNQz4t_bh h 3375 0 13
+mP27E6KCF h 1 0 1
+mQI41rxQc n 2 2
+mQu4bo_ei i 0 1
+mRZxp_ZTm t 16 4 4
+mVskWHXkx r 5 3
+mX4DBTXrJ i 0 1
+mYEwDvXo2 t 2 2 2
+mZCXaLLNZ n
+mZs6u_yhU h 5 0 3
+m__jBIPt5 h 4 0 4
+maFtigrEa i 2 3 2
+mb7MUojeZ h 3 0 3
+mbL3dWKXa h 1 0 1
+mcPyWrrfM n 1
+mcRN8NiJd n
+mdQd3cM1S h 23 0 6
+mdtbyFlfi h 9 0 5
+me0peP3VS h 7 0 5
+meITEQsWj i 2156 8 8
+meIZOPr0H k 3 1 1
+meb1dQNc1 h 1 0 1
+meefwhqrn i
+mexjnZYj_ i 3 2 2
+mfWtjwBCZ r 3 3
+mgMlGWg_J n 1
+mgN4rncH7 h 64 0 1
+miCwAziRd i
+miEn1X1qW i 0 1
+miUvMmZKa n 4 1
+minEs8qDN r 2 1
+mkd4IMNKD h 48 0 48
+mmCnKSOoC n 1
+mpEYvDXqZ h 2 0 2
+mpu6xAAXz h 6 0 4
+mpz5m_0kK i 11 4 4
+mq-S5KuxP s 0 1
+mqk9G-oNt h 3 0 3
+mrCUx4l5q h 3 0 2
+mrIhcgACa h 68 0 5
+ms5pwcPBV h 1 0 1
+mtVMhg0JK u
+mu4LIwHW5 confirmed
+muYkEAN_4 h 2003 0 3
+mujkwjXfO i 0 1
+mwNt6uhAv h 39 0 8
+mzJX1D-pA u
+n-Iws6kS4 i 2 2 2
+n-Mq2nrli confirmed
+n02CCISvL i 0 1
+n06_EmXfA h 3 0 3
+n0fQ8ruey r 15 2
+n2Cmoza84 i 3 3 3
+n2N7wbSif h 2 0 2
+n2yTKXS3O 6NPNbZoSL
+n3p5HccDH u
+n5Sip-c09 a
+n5eYSj0g5 n 3 0 1
+n5ocxUU19 n 1
+n6HcoxUqb h 3 0 1
+n8_4H-fOH i
+n8apmY7a6 x
+n9Wvta56F n 1
+n9mZAYn6i n 1
+nD2CwZz4o n 1
+nDer_h_AM n 1
+nFT0TlE5_ h 1 0 1
+nGeBEh5qt n
+nGhWRKVE3 h 3 0 3
+nJsaZXo4y h 1 0 1
+nK0NFGJf8 n
+nK1xfN7rS h 2 0 1
+nKC57w3ga n
+nL6ozo3Fu h 2 0 2
+nMC1n24rY i 0 1
+nMSY8foDD h 9 0 5
+nMxY0MGnz i 0 1
+nNcL9Aihj t 4 3 3
+nNxsotwQ3 n 1
+nO1SfDWcw uGXUHEV8Y
+nO5CgAfPW h 1 0 1
+nPxVhnrjX n 1
+nQiO0TMGw n
+nRkvBFt5p CZTUnsVVD
+nTJfFx129 h 2 0 2
+nUPTjUs-k t 3 2 2
+nViRoDKxf h 27 0 14
+nVlAnmDZe h 16 0 1
+nXBrRcMRm i 3 2 2
+nYRQphBnJ _mDKTIR05
+nZFycsAvc n 1 1
+n_-ad6I1f i 0 1
+na3YfBt9k i 45 9 9
+nao7H0MQM i
+nbTFKk2Ep n 1
+nbUMM6lbE i 3 2 2
+nb_c_c-2s h 8 0 4
+nbn2DnCqh n 1
+nbwt_T40U h 8 0 4
+ncIdHdoEb r 2 1
+ncWor97ZS n 1
+neRqgG04c h 2003 0 3
+nhHvMl6wo h 48 0 48
+nj-uwKCxT r 6 2
+njLCvkedL n 1 1
+nkJnGEZaQ n 1 1
+nkQcfme27 i 24 6 6
+nlWXdncxi confirmed
+nlXGKZ-qS r 3 2
+nlgIu7x4j i 4 2 2
+nlonl6zqN i
+nmiOnvjq- t 24 25 24
+nn0z0p3uu t 5 3 3
+nnQoRbFqj confirmed
+nnbZ8CqCP h 13 0 7
+nngyiFzWK r 3 3
+nnhiKUugr i 0 1
+nohE-p8ux N0BDggGRY
+npHXTpS4W t 3 2 2
+npOzzyVWi h 50 0 8
+npS2k8XEK i 0 1
+nqQY2wCUw i 0 1
+nqVzFZuQ9 n 1
+nrONGI9yX t 3 2 2
+nrgseBVve h 56 0 8
+nrmA2QaRF h 0 0 1
+nsGaommig h 25 0 3
+nsRNtbH4y u
+nssLddGhp confirmed
+nsuMNdSkN hd 3 0 3
+nvNbvzRG6 h 1 0 1
+nvpHk-Z6G h 9 0 6
+nxvwg7JIr r 2 2
+nyWEhKxRK i 0 1
+o-x82OLFE confirmed
+o2LUejjiI i 43 6 6
+o4HYAXM6B h 2 0 2
+o4zrXVzM9 n
+o6QnoZmad i 8 2 2
+o7mvCgPFb r 28 7
+o8Cx2nlwZ xl 1 1
+o8Ew6mURh i 0 1
+o8Y6GgwRF k 161 8 9
+oAMDWOJZa i
+oAN8h8eCn u
+oAW9xYMot h 1 0 1
+oBVPZYfPx h 3 0 2
+oBWtbhlCB h 5 0 4
+oCdiMeFxq i 0 1
+oCq2XKSPi hd 1 0 1
+oD8T4mIwo r 5 3
+oDegueZ32 i 8 3 3
+oDlxk66wp r 8 4
+oFYQ6vOY_ id 3 3 3
+oH_7Dg-q- h 1 0 1
+oHjVEjcqz n
+oIUHFgdeO r 3 3
+oIXnnUjYd a
+oJOIfmbYS h 9 0 3
+oLwTyYMua h 34 0 7
+oM7S59n_9 h 4 0 3
+oQJDkxrqL t 6 3 3
+oQz9x_6Im t 2 2 1
+oRVbycp-R i 4 3 3
+oRs3Aehc4 i
+oS31lFzi3 h 1 0 1
+oSTkl3oO- h 3 0 3
+oUzJ1Pn_F r 6 3
+oW_w1jPNo h 6 0 3
+oXqNCG4AX r 15 4
+oYLPBIs-9 i 55 8 8
+oYXdV_UZh h 8 0 3
+oa-pYoyHO h 265 0 9
+oaAjXyt5P t 15 3 3
+obVuj4RkD h 8 0 2
+ocTRmwjNw h 4 0 3
+ocqPVWiu3 n 1 1
+od8O_SIzq h 0 0 1
+odyWngaRf h 4 0 3
+oe4W3reUJ HPUx3Pout
+oeEJwWk1L nuosurJeH
+oeOWE_vU7 h 1 0 1
+oh75mjugc confirmed
+ohSjHopnn h 30 0 6
+ohgTEQxq_ h 3 0 3
+oj-pBbEbj i 3 2 2
+ojqxJ5tRz i 0 1
+ok2Z-jC_Y h 2 0 2
+okRkIS5jc r 12 7
+okVcepSVN i
+okiz7vvXs t 5 3 3
+ol-gOE27x h 10 0 5
+olTh36Rvv h 17 0 6
+on0MqnGaG h 4 0 4
+oo0-EhI36 i 192 7 7
+oo3M9mMlY i 2 2 2
+oq6jNM9y4 n 1 1
+orDv0_GWt h 2 0 2
+orU9uKKvU i 0 1
+osUP5r3j- h 1 0 1
+osikmY4M9 sd 0 1
+ouE-2Gcqs h 0 0 1
+oujbWdKCk k 1 1 1
+ov_skptpL n 1
+owcnaeOLk seHY1kTC2
+owoJezPQq h 3 0 3
+oxNh6BLem h 21 0 6
+oy8Buw0Q8 n 1
+oz-7eQTNj h 12 0 1
+ozRbzbvyb h 58 0 21
+ozZO-u7OX n 9 0 2
+p07EysbV8 n
+p0IOfXavr u
+p0KmcDnI2 n 1
+p0YdWnu2A h 20 0 11
+p1oFL870K i
+p22IFRMkk h 64 0 8
+p2XVxa365 n
+p3ygAJ-Nf i 2 2 2
+p4aRee1WV i 9 4 4
+p5LmXuMMr r 1 1
+p7KIvmOST h 10 0 4
+p9nmHkOI0 n 1
+pA-6yc7E3 n 1
+pA4aKqIBR h 4 0 4
+pAGUh9xZq h 3 0 3
+pA_jL3k3w r 1 1
+pFIdNzh2Q h 1 0 1
+pIdb2_dDp n 4 1
+pJfU93OML t 10 5 4
+pK9ojrwJQ i 0 1
+pLXi0uke3 i
+pODrZ4zoT DAdgVZMuS
+pPJZUwwfC i 2 2 2
+pPplhrei- r 6 3
+pQBDm62Kh i 0 1
+pQW_U0rQ2 h 60 0 7
+pRJlRHzbr h 6 0 2
+pURr4bpOG n
+pUgIeg0fM h 27 0 7
+pWAR8JOAG n 1
+pWnq4WYcl n 1
+pXHNDvUf7 u
+pYf-NfO54 i 0 1
+pZi17EqNr h 1 0 1
+pZxV6qGA4 n
+p_zP7lHqr h 5 0 3
+paMcVcO2K h 5 0 3
+paNJClNIy n 1
+pavjuo97F k 3 1 1
+pbOX0Sszr i 0 1
+pbRpQWgHG n 5 2 2
+pdp4IORuV h 3 0 3
+pezNz1s2Y i 5 3 3
+pfBLoB8iV phiZf1oT6
+pfZUMJNfw n 1
+pfh6WgJjY h 3 0 3
+pg16-J1bf h 6 0 1
+pgF8pI5E5 h 1 0 1
+phJgB3ECv i 0 1
+phhn10jVP i 4 2 1
+phn5LPmqJ i 0 1
+phxMJvYIS n 1 1
+piTu8N3Rl xl 3 1
+pivSGeUwO h 1 0 1
+pj3yHtZ1T n
+pjFdZFA_j h 4 0 3
+pk4ZK-Ap0 h 60 0 9
+pkXLsQn98 r 8 2
+pkpZcQl2r h 3 0 2
+pkrPlm85W i
+pl2cxXlCg h 0 0 1
+plYke5Y04 h 15 0 6
+pmMVzLJ32 h 3 0 1
+poZeB4qp5 h 3 0 2
+pq5kj9DLM r 6560 16
+pq6A-Ggja u
+pqGVwvF79 h 992 0 9
+pqK5dX-80 h 24 0 7
+prUV_miN0 h 3 0 3
+prbN8QX9h i
+ps4y--4-F t 2 3 2
+ptSRqhF9r n 1
+puptZQEG8 h 24 0 6
+pv42Bv8zn i 0 1
+pw1XNNlDV u
+pwV3zuo0l h 243 0 11
+pwXFl5y_Q h 3 0 3
+pxCHW4ov0 r 30 3
+py6JKtzwE h 1 0 1
+pyTKhe_6q n 2 1
+pyXIt8ZEa n 1 1
+pyeVqy-Ik h 4 0 3
+pyksXZBoe t 42 5 5
+pz3pws01M n 1
+q-Hw8Zgvr h 10 0 1
+q-TGcI7vp h 10 0 5
+q0DYSUnG8 r 3 3
+q12KsD5ue t 3 3 3
+q1JUxhrSF hd 3 0 3
+q4DkGWTtC u
+q4anW146v i
+q5QI0WsCM r 8 7
+q5a_HVs5u h 8 0 2
+q6LfLVw3o n 3 3 3
+q6LjnwYw2 r 80 4
+q8670DPT5 i 0 1
+q94GcnBaN n 1
+q9ZVHgWk- h 1 0 1
+qBUsx_Lm8 i 0 1
+qCR2jGvzf i 6 6 6
+qDBh2I6WV i 0 1
+qDdSnQTFb n 1
+qE9G3at81 i 0 1
+qEQOxuuaV h 5 0 3
+qEUNlyOJQ i 0 1
+qEjvezuwg n
+qFsR5Fv7v n
+qGyIAX6Zc h 5 0 4
+qHyervCaJ i 0 1
+qKEImfUEB h 13 0 5
+qMMsLYxVd i 0 1
+qNLqYYjkf t 8 4 4
+qNXKZhx2t n
+qOUuVMkOF confirmed
+qQ6EFZwHd i 3 2 2
+qQUsEyf-k n
+qQiNjs9TQ r 20 7
+qRHraJaOH h 3 0 3
+qSww6g06u h 100 0 10
+qUUzkl1rJ h 4 0 4
+qUyQbCD1b r 9 2
+qWQ6UGQ_o n 1 1
+qYQyxQVvn n 1
+qYlpp7HLy i
+qZi0Z8PBR h 8 0 5
+q_0tyAZka h 2 0 1
+q_9XAb9aM r 1 1
+q_RUFkZOu h 20 0 6
+qb1pky9Ur n 1 1
+qbEKGKfvw h 8 0 3
+qd3G4aopx h 5 0 5
+qdJw71MPI i
+qde1rEDnT t 2 2 2
+qe87LfQuk h 50 0 6
+qeJxLeDCc h 17 0 7
+qf0RDoIXG s 0 1
+qf6DP_8eC h 2 0 2
+qh1bqsENk k 3 1 2
+qh87qPEmk h 8 0 3
+qi7BwQKeM h 8 0 1
+qitaKJfhc h 4 0 4
+qjrI7kDDT i 0 1
+qjtAKj0KD h 4 0 1
+qkDHB1VwZ h 0 0 1
+qkcjz4TCr h 5 0 2
+qm-ZoaeVu h 1 0 1
+qmkOo3zhi n 1
+qnMKk1NCa h 0 0 1
+qpKd8O6MU o1VN7L_dA
+qpUGQ-Eek h 1 0 1
+qq6j-1O0e h 4 0 4
+qqZp08Wjc t 438 10 10
+qrlSEF_oI h 12 0 1
+qtEY3mFgy n 4 1
+qtgycoIIt h 2 0 1
+qv7MNvJib t 3 2 2
+qvePIRwFY i 14 5 5
+qw0GdADaG i 5 2 2
+qx2lghUhu confirmed
+qy0EOrfMP n
+qyCF9QJ0l k 1 1 1
+qyCZfEOLm i 3 3 3
+r-7dk8dsF n 1
+r-8hcR9i4 h 5 0 4
+r-tZBQS8T k 69 4 5
+r08NRKFe6 hd 314 0 17
+r09JASAfX h 1 0 1
+r1CPPbOUt h 8 0 6
+r2dSDaHmE i 0 1
+r32RtuZIO i 24 7 7
+r33Y1VvrH n 1
+r3uPOnAcb h 4 0 4
+r4Ax6ZuRb h 8 0 4
+r4alAU3EU h 4 0 1
+r4e6z5hNF i 24 6 6
+r7A05HzCd h 7 0 7
+r9RmAncMU n
+r9t2wvS5m h 27 0 7
+rAsud27sH h 1 0 1
+rB-punbrW n
+rB82neC24 t 3 2 2
+rCH58m-Mz h 3 0 3
+rCtauX_3R confirmed
+rDBLF6pIQ i 0 1
+rDT6EpZRn iUUOOetrz
+rE529Ps5v h 1 0 1
+rESTI5mNX h 9 0 6
+rEhtUwxj_ h 44 0 6
+rFrr9uVsQ r 6 2
+rHw05Hsgv i 9 5 5
+rHy-f3fKn h 1 0 1
+rIUW70S0w i 50 6 6
+rK77V3YWK t 7 3 3
+rKqBL9atB h 6 0 3
+rLaYQjIIi h 3 0 2
+rLuzaBYEV n 1
+rMvxY2Gfk n 1
+rNbbt0HfK bS9RS-As3
+rOdh2R9_H t 5 5 5
+rPZ3VPqMa h 2 0 1
+rQ7-N7vH7 i 9 4 4
+rQcVW8kcb r 3 2
+rRHrFq22n h 8 0 6
+rRNCUYyig h 9 0 9
+rUFq0_N6P xl
+rUKkJlCm4 i 0 1
+rUep3mWJC n
+rUsr17QDb qK_NdZlp_
+rUyczTwCm r 25 4
+rVsXX8cal i 0 1
+rWE_ZCxxK h 6372 0 12
+rWJUBwi9d n
+rXKzdoUbn confirmed
+rZ5u9pYaB r 2 2
+rZLXU61QK DQ4jged7n
+rZwPWP3z8 r 10 1
+raaoPukzx h 2 0 2
+rbBVnrpOh h 1 0 1
+rcDtMm9gg n
+rdnoznFEA h 10 0 7
+reauzSUI2 h 9 0 5
+rfZ-y0p7v h 1 0 1
+rg419VfM4 h 16 0 6
+rgiuP67RR h 138240 0 1
+riyfW0Pdm t 11 4 4
+rkUDSHHCM confirmed
+rkpC9_iVG r 2 2
+rljdAJ8ZO n
+rmPNQyfdf n
+rmeALLgaH k 4 4 4
+rnyceYJfO t 4 3 3
+rp1l6Dcai i 7 7 7
+rpXScb1T_ i 0 1
+rps_9hv2A i 0 1
+rrcd4IFoy h 2 0 1
+rtLF-RCKH h 1 0 1
+rtUGdJ9K7 i 0 1
+rvX0ldEwU n 1 1
+rvpyUIiVF h 3 0 1
+ry31GQQ4t uoXTRuqEk
+ry9xfFWnE h 1 0 1
+rz5_7phXg h 15 0 5
+rzePHUNJF i 0 1
+rznUss_Lp i 17 2 2
+s-buifFjU n 1 1
+s05SHyCaB u
+s0Q-qalmc s 0 1
+s0TP7A7U2 r 5 5
+s0XtnbbD1 i 0 1
+s0zTzjueW i 17 9 9
+s12QkAq8i i 0 1
+s1ubFj4d8 i
+s1x6DfGWJ n 1 1
+s3duDIK_- h 3 0 3
+s5aNfcLkf n 1
+s5niFMN46 i 2 2 1
+s6mwwx-hk n
+s7uMVapIW t 5 2 2
+s82dfNIZb i 0 1
+s9OSOuUxW h 1 0 1
+s9m1-tUJH n 1
+s9vX2F3Ie n
+sAfvBFBNe h 0 0 1
+sBosVxwCC u
+sCU9a3W1L k 1 1 1
+sCXOxC6Uh h 0 0 1
+sDNMjj3Ud h 27 0 1
+sDO9SUVee hd 1 0 1
+sDm2KvWeK i 8 5 5
+sE3p0G0cA h 1 0 1
+sETujDegO n 1 1
+sFtI-oKB6 h 1 0 1
+sGMruNL3S n
+sH1Vv8RwE i 0 1
+sIuERfxNR h 1 0 1
+sJD5EERjV h 15 0 5
+sKCFb1BOx i 43 6 6
+sLNGZMJJP h 1 0 1
+sM8WvwP8B r 4 3
+sMhtnTqMZ n
+sOv1p8WOO h 1 0 1
+sQPz5dJQ3 i 0 1
+sQlgA1HKv h 6 0 3
+sQqaO4nqV n 3 2 2
+sS24PsWMg h 2 0 1
+sSLJxoVXw h 3 0 1
+sT0MNlZ3h n 1 1
+sTP7tDge5 h 24 0 6
+sTzrx5HqY i 0 1
+sVqJuKerb i 3 3 3
+sWLRkcMTS n
+sWQXr3ws_ i 0 1
+sWTUBuc_x h 36 0 36
+sWTzxGary n
+sZ3_7ddT9 i
+s_b0fJFtR i 0 1
+saydYZ0nm h 1 0 1
+sbWUUmW92 i 0 1
+sbnoTttz6 i 0 1
+scAaRgK-l i 0 1
+sd7bSbT6l h 0 0 1
+sdJS4xSOI n 1
+sdfIzbr3T h 3 0 3
+sdxk1k10A s 0 1
+sfCoTay9Z h 20 0 7
+sfSgtjQu8 n 1 2 1
+sgYnokd5u i 0 1
+shD2ba254 r 3 1
+shKx3EV2t r 2 2
+siO5gOkBH r 12 5
+sk-pgfbvm i
+smzGjN13J n 1
+snH8lWfCX h 42 0 11
+snQal8zeB h 3 0 2
+snT_tQz8J i 0 1
+snfPoMgQA n 16 1
+soxXckWty n 1
+spZ_97GFB i 3350 13 13
+sporbUnTb h 24 0 3
+sprHDfMGj h 2 0 1
+spwpFKeqx i 0 1
+sq2VXQmAQ h 3 0 2
+sqju1ksLZ r 9 4
+sqsniQSuf n
+sqyrS6FHG h 1 0 1
+ssZ6yaT8s n
+ssx-E_TRF h 30 0 6
+stQu3KJiz n 5 1
+sw3BiO1CY n
+sx41DmEcl n
+sy92_xQcm n 1
+sydQoIEWa u
+t-KXZaDPe zq_sLjQoB
+t-Y04IK7U h 7 0 3
+t-xK32OUi i 7 4 4
+t0Fps7I7h k 6 1 1
+t0KMyYpGf n 1
+t0unwS9Dq h 9 0 5
+t1H3qEgGo h 9 0 5
+t27E-17gt i
+t2lX0iEJt i 0 1
+t3VC01jjo h 2 0 1
+t3iDAd0r0 h 1 0 1
+t4JruRAr7 u
+t4X9vkC0n h 30 0 8
+t7DxE_Gxv i 3 3 3
+t7JYuOwD- h 10 0 5
+t90fSsJzG h 6 0 4
+t920pFUdy h 128 0 7
+tAX2b4ZMl h 3 0 3
+tB6dQ70do i 9 5 5
+tCUJ23YgW h 1 0 1
+tCl96pgJl n 1 1
+tDyS6QZ4x h 0 0 1
+tEEF5FCme i 193 7 7
+tEF-bevcN k 4 1 1
+tESA0hK55 i 32 6 6
+tGOqvih3Y i 7 3 3
+tHvy9NOKu u
+tIp23mo47 u
+tJtFqxgdf h 3 0 1
+tJuCJG2dA r 3 2
+tMjBLdU0V i 11 4 4
+tNAJD-nAr h 4 0 3
+tNJewnfjm u
+tODnLIEX7 h 26 0 3
+tOPXOgt9G n
+tPhL36yBc n 1
+tR-cJUpoC n 1
+tSt6MWCXV h 3 0 3
+tU6E3e9P1 h 4 0 4
+tUBD16fu7 h 3 0 2
+tUVvlxoqT h 1 0 1
+tUXVXdXkX h 3 0 3
+tYLbGdZjz s 0 1
+tZ2-2jeSC u
+tZHyQBmBm r 1 1
+tZhWVblBh r 5 3
+tZv9eloIn i 0 1
+t_C_XOC1- i
+t_Uko7NeA n
+t_nXp00i3 s 0 1
+t_vxyRIoO u
+taDCCuwqj JER3I8k3g
+tb2Y5eDJ3 h 9 0 5
+tbEeU0Vf0 r 5 3
+tdceQSjJo h 3 0 3
+tedKIRAf4 h 1444 0 9
+tfFeeeEzM i 290967 14 14
+tfL6dWxlO h 3 0 3
+tfneDSnwE h 1 0 1
+tga55znj_ h 3 0 3
+thVz6YAvs i 0 1
+tiZb0T7OE h 10 0 3
+ti_A3gdKm n
+tjQquAZ6h h 32 0 10
+tkzLN8AEt i
+tm16UfM3f h 12 0 5
+tnc64gM3D n
+tnh-By4RX h 4 0 3
+to_qiE1os i 3 3 3
+toiC9B3qm n 4 2 1
+toiX6e4TJ h 71 0 10
+tpSyDZtD3 r 4 4
+tpkQ-l7Yv t 4 3 2
+tqk0zxx4m h 1 0 1
+ts95gw8W9 h 14 0 4
+tuRHYpkSM i 10 6 6
+tubUNFB1M h 84 0 11
+tvP6npyfj h 415 0 11
+twQFw7n1Y i 14 4 4
+twff3CuvU n 1
+twlaw5i6Q h 12 0 3
+tx2jYMVk6 h 0 0 1
+txV5S9tYF n 1 1
+ty8aHgBkl h 1 0 1
+tyY4iDRhD h 4 0 4
+tymqlEeoU h 1 0 1
+tyy6Y5csr h 8 0 3
+u-NsX32yG i 5 4 4
+u-_UVgobq h 8832 0 17
+u1fuJic25 i 0 1
+u3fdUJkVi h 14 0 9
+u57i-TpcY t 3 2 2
+u5BkRpjlj h 8 0 2
+u6zUM4hxM r 12 6
+u9caKWDLD h 56 0 8
+u9eezraBa n 1 1
+u9rCTOsp8 h 1 0 1
+uA3xX0kQL h 3 0 3
+uAwvpNaCT h 3 0 3
+uB0wpXc8t h 1 0 1
+uBvq4Qt-a h 6 0 2
+uBznOdKbG u
+uDUVPMcxn h 15 0 7
+uDe20RBmr r 3 1
+uHAmWoY3p 0LHif0K9i
+uHeML0v1n h 2 0 1
+uIvEGGbdC i 0 1
+uMYtOXS8u h 1 0 1
+uNja-vSRT h 1 0 1
+uNuvZwRgw h 1 0 1
+uO5yUYV4g n 2
+uOLR9ADk4 h 1 0 1
+uPHtOJbVL i 0 1
+uPV2_23IL i 0 1
+uPqRvTJ2o i 8 2 2
+uRz8RNx1h n 1 2 1
+uT-3Lk2ny h 960 0 15
+uTrZfPFNj h 12 0 5
+uU0fx3UJ9 h 2 0 1
+uUAuXLg_4 u
+uUiL9tmU0 h 715 0 14
+uUyKAR6o6 n 2
+uVPaTqIeY i 0 1
+uVVONOHE6 h 0 0 1
+uY5XRPOga i 2 2 2
+uZSMHM4mw h 256 0 3
+uZbBITUG0 i 0 1
+uZo-KUAXz h 1035 0 12
+u_Svrl86Y i 4 3 3
+ua9mAGYnS h 12 0 4
+uaFOhgSjF h 1 0 1
+ub_i1Dcsk confirmed
+udSlgyDVk r 5 2
+udunU8WB4 h 2 0 2
+uef7JZsFC DNvOX8si8
+uf2HigwN0 h 1 0 1
+uhELStbpG s 0 1
+uhqjj5Xkl i 5 3 3
+uj6af9Y6C n 1 1
+ujdboinLu h 5 0 3
+ujtLikBnJ n 1 1
+ukXwYQnlH r 2 2
+uku85aJO1 r 4 4
+ulfaqJCC8 n 1
+umDIGTFal h 84 0 11
+unwrJ-DA5 h 2 0 2
+up8dsmS5F i 10 6 6
+uqJbLUDry h 3 0 2
+uqgDjdfeW i
+uqqEapNp6 h 4 0 4
+urAm16yvO i 10 5 5
+urS3Qvo0t i
+us-Qn9-wQ i
+us6wAFahS n 1
+usRM1jMDg i 0 1
+ut9qvZ0mY h 7 0 4
+utpM3zNGV i 2 2 2
+uu1ZyRyJ6 zd
+uu7FkdJ9C n 2 1
+uuE4uzXgc i 0 1
+uuJJiHyKt i 71 16 16
+uulFVOlUk r 9 4
+uv0e4Urmv k 21 5 5
+uvAFrMQX3 hd 9 0 6
+uvpKrV1QZ i 0 1
+uxKhcNBlU xl
+uyTOYezLR h 5 0 3
+uzCxp9AeT i 5 3 3
+uzmMMDJf5 h 10 0 7
+v-bLdoa4P n 1
+v-m8rBuxT confirmed
+v0xPe0Qp- k 2003 3 3
+v1XwCfAH9 h 1 0 1
+v2FcHpca8 n 1
+v2R2rHzA2 h 0 0 1
+v3YaUi3j6 u
+v4Bai8QB_ i 0 1
+v7pVSM59p h 2 0 1
+v87huZ_FM n 1
+v8Ij7YdAw n 1 0 1
+vBnAkYyL0 h 4 0 1
+vCA9cH771 k 2 2 2
+vDhPCreFY n
+vDw_4HS7I uK55P7v-n
+vEcWU72e8 i 9 6 6
+vFFeDrlcx h 0 0 1
+vFgKZr-Mk n
+vGHGlTwxS r 4 1
+vHCxTmY9Z h 124 0 10
+vHG8EZ15a uqRnwUoTK
+vI1N7K3GN h 30 0 10
+vIJQaGpuY n 5 2 2
+vI_PdoraL i 2 2 2
+vJ72DxW_p n 1
+vJH48YdoL h 90 0 7
+vLdh7VOsR h 0 0 1
+vMJ0R0_wC h 1 0 1
+vMgiR846O n 1
+vP8SnOaqU h 15 0 7
+vPm6L-BZM h 5 0 2
+vQC4WLkmS r 4 3
+vQkhYKg63 n 1
+vR5LKK8qt i 5 5 5
+vSqipZT4i h 2 0 2
+vTHVzAeTD i
+vV-mdKxnd n 6 1
+vVdbH9ARi h 12 0 3
+vX6eFKWir n 1 1
+vXMi_B_sC n 1
+vYwzx5lSB h 2 0 1
+vZO5uFCO0 i 8 5 5
+v_K7XHoEj n 1 1
+v_cUSxQmH t 9 3 3
+va0DPre8D i 0 1
+vbCabVlPk r 1 1
+vbPG5Q3sZ hd 1 0 1
+vd2oHJhHo n
+vdWp-UCtV h 0 0 1
+vdbTl-OhJ n 6 1
+veSq8mzuX n 1
+vefALTYoh r 12 5
+vemYur8kq i 44 5 5
+vg5TZdon0 h 1 0 1
+vhoqyasPG h 1 0 1
+vkAeUCZMc h 2 0 1
+vlmlAF_Lq h 9 0 5
+vm5nHmTpo h 1 0 1
+vmY2QSkxl h 288 0 11
+vmZCFNFu1 n 24 2 1
+vmb3cnw1o h 8 0 4
+vmtJNEThX i 9 4 4
+vnPDJChDY h 6 0 3
+vnsVePBfV h 12 0 5
+vpXmrCa5F i 19 6 6
+vs6BMZO6W k 24 1 1
+vsCnV60EB n 3 3 2
+vsP3PTwQ3 h 4 0 3
+vtuXFrmph i 0 1
+vvsOnKTuR u
+vwFCMEdfp i 4 2 2
+vxp3usy1w n
+vzTCEtk_j n
+w-BRgrcts r 8 4
+w-GZ-8dzR i 0 1
+w-xmTdVNk h 2933 0 14
+w0GrW2yG5 h 2800 0 1
+w0YIzYU_g i 0 1
+w1QIWOhZv r 2 1
+w1hq04WwL u
+w2QSYM4Bd i 2 2 2
+w3CaUvlqf h 3 0 3
+w4O7XGTJC h 0 0 1
+w4k60lbh1 h 3 0 3
+w6NRaSpy9 h 2 0 2
+w6NU83NiE n
+w6dnKGpUo n
+w7RoAbdif h 2 0 2
+w9CAim_Kf n 1
+wAn8H1bMp r 4 1
+wCaNeVr5I i 2 2 2
+wD_gcKdwF r 75 12
+wDrE02uO1 r 20 8
+wErr_zeKh i 4 2 2
+wF-Lphv2D i 0 1
+wGpSLu75e confirmed
+wIdUVY8si t 2 2 2
+wJVH2nlmR r 1 1
+wK1qG8Ies r 2 1
+wKHBoTvQc h 503 0 13
+wMEHd0p5w h 414 0 8
+wMmulbUDv t 64 6 6
+wOH6X-8Sh t 4 5 4
+wPaIDGLDf n 1 2 1
+wPepZEJn3 i 0 1
+wPhDGEV2Y confirmed
+wTksSxToO i 31 4 4
+wUXRysLNC i
+wUeVOET6E i 0 1
+wVHjFhDJd r 32 9
+wWO8AKJ3y t 10 3 3
+wWrc_JlDg u
+wXJNV8bMT n 1
+wau9gBN6l h 2189 0 13
+wbQBxygjo i 0 1
+wcHdLCpg7 n 1
+wcyE7PwkB n
+wdKMzt84T n 1 1
+wdjsE4R6V k 16 5 5
+wjGa2xM-A i 2 2 2
+wnnV7MYW9 h 731 0 8
+wo5ZHfne6 i 55 8 8
+woKHXk8Dm t 4 3 2
+woslNsigG h 4 0 3
+wq8rLO-Vy i 0 1
+wruP5KpdT i 0 1
+wuhr6Uh6v r 60 12
+wvU-jpXKl h 1 0 1
+ww1j5lGqx u
+ww4rK1f9O n
+wwHNgQ1sf h 3 0 3
+wz6CBpj54 h 4 0 1
+wzM8DqI_3 i 3 2 2
+x35MsL-i6 n 1
+x3b8P-teY i 18 2 2
+x401_ZNqA i
+x4J8nh2F- i 0 1
+x4RzKb4YL t 54 4 4
+x5oAtvTcA i 0 1
+x6ThP6vW0 u
+x7OR9-81g k 1 1 1
+x7_Y6V_1T t 2 2 1
+x7zBwNNeW aXRk-I_Q9
+x8C7jCBI- h 992 0 9
+x8IR021HD n
+xAFuBwg7h n
+xAGWakgDV i
+xBZJclqCB r 7 3
+xBlafx6q9 n
+xBzh_K-Q9 i 2 2 2
+xCnJs0FBr h 17 0 6
+xCu0DHMcd nd
+xDof0BAcC t 12 2 1
+xDsAh8QMS n 1
+xE28Mmkvg r 3 2
+xEeTiTHH- i
+xFocW-xlt h 4 0 4
+xGhT6OLtM h 2 0 2
+xGmnw5_iL i 12 4 4
+xGvMoerzB h 1 0 1
+xHDm-t-ku h 10 0 2
+xIaUZU696 h 3 0 3
+xJ1m0zWL1 h 10 0 5
+xJ3DOcdhE h 71 0 6
+xJZkYlLV1 i 6 3 3
+xJijyHDEr i 0 1
+xJm6-9Kx_ n 2 1
+xKM_OQ2Qd h 9 0 5
+xLBk7_ih- r 1 1
+xLaD47fkf i 0 1
+xMGiF5NRg i
+xNZvrwICs h 4 0 2
+xNxgRUN6Z h 3 0 3
+xO1Egctxn h 207 0 11
+xRFzl9XGu i
+xRJms3alF r 22 6
+xRYWZYXaC h 3 0 2
+xSDvQqcDL h 3 0 3
+xTBQtaZKM i
+xTf1NOpV- i 0 1
+xTylOkvjb i 3 2 2
+xWMuJQRMJ n 1 1
+xWbekLEUX h 1 0 1
+xWk_vJ0OK n 1 1
+xXAHBFbZ0 n 1
+xXU3nnNn7 h 2 0 1
+xY3Jn2afu h 3 0 3
+xY76_RvTr tvaGK2SAV
+xYJkqQMAy n 1
+xZ7ZVqIF5 LzLys1L4c
+xZdOtZv5o h 8 0 5
+x_-lhF2RN k 4 1 1
+x__SPpmrd k 4 1 1
+xaA9pECmD u
+xaRyZobpk i 0 1
+xagIzOBhD h 0 0 1
+xeFPuTlCI h 6 0 1
+xgk4tBOpE n 2 1
+xhETvOKQ0 h 3 0 3
+xhO78GdoL h 3 0 1
+xhSSo1fT8 h 7 0 7
+xiAiuyAgl i 0 1
+xiK2Uamfy i 75 8 8
+xj4c3hPJ5 h 2 0 2
+xkU3Z1Jz_ t 2 2 2
+xlRCrY772 r 6 1
+xlXfpHR1l h 296448 0 23
+xm--_GXLt n
+xpkEJDJUn h 3921 0 17
+xq8lOORG_ i
+xucvcCgKQ i 3 3 3
+xui1f7H1Q i 0 1
+xvEZmLQCz h 3 0 3
+xvrEcyPhL n 1
+xwZbj7tZA h 1 0 1
+xxJBeeAXo t 2 2 2
+y0N7dkvM0 i 26 5 5
+y1ANKiOg0 i 0 1
+y489QmgaU n 5 2 2
+y4XtD8a6o n
+y4Y0la-Yw n 1
+y6CEMHgGV h 1 0 1
+y6gN1y64W i
+y6m5lKsGy h 0 0 1
+y74BudyU0 h 1 0 1
+y7gahiYL- h 0 0 1
+y86Hn4GnE n 2 2 1
+y8WD7hfli n 1
+y8cTF4qGv i 0 1
+y8s8H_682 n 1
+y9e1fgczZ E7l3c5Wo_
+y9kBfij-G r 9 3
+yANsn2B_5 i 0 1
+yAhN864UX t 2 2 2
+yAisYF9HK n 1
+yBiQ2M3B7 u
+yCcxfuywk k 8 1 1
+yCpYwrTos n 1
+yE2JQKALU h 12 0 3
+yE2jQKmBS t 2 2 2
+yEk7cECyQ n 1
+yGXswme-g h 2 0 2
+yHRg9Z-TE t 2 2 2
+yHWOTV7Id h 20 0 8
+yHp1hHFpE h 1 0 1
+yIc6AkRYP h 4 0 2
+yJ8IAr--y i 0 1
+yJ8IQKu49 h 4 0 1
+yJBTMT_Og h 4 0 1
+yJelX9x2o h 3 0 3
+yKAGJeYw4 u
+yKH-0s032 i 0 1
+yKPQ38ys2 h 1 0 1
+yKky1Emk4 i 0 1
+yMPdstY5- k 49 4 5
+yMjQHcQ5P zd
+yPzvknAB9 r 12 5
+yR6lv4T1- r 24 4
+yRNvKDzy8 h 1 0 1
+yW9MBrECK h 1 0 1
+yX2Oy2_71 n 1
+yXbKxrOho i 0 1
+yXfrHD1w9 h 2 0 2
+yXiPM448g r 3 1
+y_lfKK7OY h 288 0 11
+y_rSbEIl8 r 30 7
+y_w-cDds4 r 5 2
+ybj7CczJE i 2 2 2
+yerOnaqP_ hd 18 0 9
+yfKWn96_l i 0 1
+ygbnlWIob h 11 0 3
+ygxOTJAKd h 3 0 3
+yhNTUqHNB i 0 1
+yhpilROBD n 4 1
+yhxGQF6_B n 1
+yinsmt4uJ h 793 0 11
+yjTC7K6nC n
+ykI4SnBwg t 2 2 1
+ykTCkmCdf confirmed
+ykpcb8XzG i 0 1
+yn3uMQSPo h 3 0 3
+ynI-enSsY n
+yoCyvS0Kf h 1 0 1
+ypNhlYlbs n
+ype1Qtfp0 i 2 2 2
+yqPAU1NlX h 2 0 2
+yqRdJQ-Wu h 1 0 1
+yqtz2a6JF i 0 1
+ysL_OQqDi n
+ysLizIjwb h 18 0 3
+yuZzBcC1S i 0 1
+yubqwlgKA i 15 6 6
+yulRQ5zWI n
+yvK1i3UHb i 79 8 8
+yw9av9P4b n 9 1
+ywGRh2fO1 h 0 0 1
+ywKyWqZJ4 h 3 0 3
+ywt-E4iM1 h 9 0 6
+ywvqU4Q4n n 1
+yx_-vMRmJ h 2 0 1
+yy-gND3CS i
+yyRVEln73 n
+yzv6NfPMF h 2 0 2
+z00jP5l_q n 1 1
+z2XuadN9V xl
+z3_cQS6pb r 4 3
+z4NKmHCf8 confirmed
+z4U4mJKYZ i 0 1
+z4cer6ev3 n 1
+z666FgGzd h 10 0 10
+z8h7cxwr7 h 10 0 5
+z8igwFgni i 0 1
+zACG_vEfj n 1
+zACQdfaxx r 1 1
+zB7Bs4-u_ i
+zCM_HJ8n2 i 0 1
+zD-xCxMJ6 i
+zDmtLclpE h 4 0 2
+zEHfWWdwF h 15 0 6
+zEonsxFde n 1
+zFNXNJHM0 TJokcXnV4
+zGL_cOAAn u
+zGxR_bqW4 i 29 5 5
+zHbqxr_O5 m1UOsZYy7
+zHlanlUyI h 16 0 7
+zHmr4rA5T h 1 0 1
+zIAf7oHku r 3 3
+zIk3KU-T2 hd 1 0 1
+zJhP5PhiF h 3 0 3
+zJxLabXEV a
+zLMpBfgTV u
+zLalA3C-m i 0 1
+zNKQBD50k n
+zNWCxAAVl n 1 1
+zPKHZO7-X h 2 0 1
+zPaHSWQ40 h 2 0 2
+zQkoecAZv n 1
+zRc68xh0F i
+zRsVAGP0e u
+zSE6Rkx4I r 76 7
+zSF9u6KwS h 1 0 1
+zScYeED-r n 1
+zTrmi9OVL h 18 0 4
+zVLK3zjcb h 4 0 4
+zW6qFH0UL h 1 0 1
+zWChtH8zF n 1 1
+zXVSPdAEp t 2 2 2
+zaFP_LhRU h 2 0 2
+zcfdTCzSe h 1 0 1
+zchWaxyrw a
+zefIwjIyN h 1 0 1
+zfBByajYH i 5 3 3
+zfgU_qDM4 r 36 5
+zg7E115jO h 3 0 3
+zhljIgjWG i
+zigptNJud i 235 8 8
+ziqP2PL72 i 0 1
+ziw84fUhs confirmed
+zlZG9L7OZ h 5 0 5
+zmUQ0UX9r i 5 3 3
+zn8-dlEDy confirmed
+znZQAZmhL r 1 1
+znw1xAhQO i 0 1
+zoEdQHGtc h 2 0 2
+zobljqGDl h 4 0 4
+zpvkTE5aH h 1 0 1
+zpwtViLhq h 4 0 4
+zqkIhliup n 1
+zqx5HTjX3 h 1 0 1
+zrpCV4QNd i
+zt2l7kw3m i 0 1
+zvKzr-rH0 t 3 2 2
+zxJO3Fw2W h 3 0 3
+zxMedapMf h 10 0 2
+zxnOcZL8F h 10 0 7

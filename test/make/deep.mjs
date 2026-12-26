@@ -1,6 +1,6 @@
 // Grows small random machines that go somewhere: a few variables, guarded actions, and promises that take several steps to break.
-// test/grow.mjs tries out what can be written; this tries out the search, the loops and fairness.
-import { dice, growSpec } from './grow.mjs'
+// test/make/small.mjs tries out what can be written; this tries out the search, the loops and fairness.
+import { dice, growSpec } from './small.mjs'
 
 const NAMES = ['x', 'y', 'z']
 const kinds = ({ pick, upto, chance }) => ({

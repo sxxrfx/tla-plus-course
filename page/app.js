@@ -59,7 +59,7 @@ function go() {
   if (same) { if (route[0] === 'practice') { stopPractice(C); practice(C, view, route[1]) } else words(C, view, ...route); header(); return }
   if (before[0] === 'lesson' && before[1] === route[1] && route[0] === 'lesson') { finishLesson(); stand(route[2]); return }
   render()
-  if (!(route[0] === 'lesson' && route[2])) scrollTo(0, 0)
+  if (!(route[2] && (route[0] === 'lesson' || route[0] === 'longer'))) scrollTo(0, 0)
   if (before.length) view.focus({ preventScroll: true })
 }
 function leave() { stopAll(); if (route[0] === 'practice') stopPractice(C); if (route[0] === 'lesson') { keepAnswers(C, +route[1]); keepPlace() } open = null }
@@ -101,14 +101,16 @@ function spy() {
 let waiting = 0
 addEventListener('scroll', () => { closePop(); if (!waiting && route[0] === 'lesson') waiting = requestAnimationFrame(() => { waiting = 0; if (route[0] === 'lesson') spy() }) }, { passive: true })
 addEventListener('pagehide', leave)
-document.addEventListener('visibilitychange', () => { if (document.hidden) keepPlace() })
-addEventListener('storage', e => {
-  if (e.key !== KEY && e.key !== null) return
-  C.again(); bar()
+// WebKit can stop telling a tab about the others once that tab was loaded again, so a tab also looks when the reader comes back to it
+document.addEventListener('visibilitychange', () => document.hidden ? keepPlace() : news())
+addEventListener('storage', e => { if (e.key === KEY || e.key === null) news() })
+function news() {
+  const more = C.again(); bar()
+  if (!more) return
   if (route[0] === 'lesson') lessonAgain(C, +route[1], view)
   else if (route[0] === 'practice') practiceAgain(C, view)
   else if (!(view.contains(document.activeElement) && document.activeElement.matches('textarea, input'))) render()
-})
+}
 
 /* The small window for a word or a sign */
 let pop = null, popFrom = null
@@ -159,8 +161,9 @@ function save(text, name) {
 }
 const tell = (html, bad) => { if (route[0] !== 'settings') location.hash = 'settings'; setTimeout(() => { $('.told', view).innerHTML = `<div class="msg${bad ? ' bad' : ''}">${html}</div>`; $('.told', view).scrollIntoView({ block: 'center' }) }) }
 const undo = '<div class="btns"><button class="btn" data-do="undo">Undo</button></div>'
+let chooser = null   // held here, or the browser may throw the field away while the reader still looks for the file
 function choose() {
-  const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'
+  const f = chooser = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'
   f.onchange = async () => {
     try {
       copy = await f.files[0].text()

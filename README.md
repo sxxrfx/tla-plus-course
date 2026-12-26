@@ -8,21 +8,22 @@ It is one page. After a build, open `dist/index.html` in a browser and it works 
 
 ## Build
 
-You need Node 26. The builder runs the tests first and writes nothing if one fails.
+You need Node 26.
 
 ```sh
-node tools/build.mjs
+node tools/build.mjs             # writes dist
+./check                          # proves everything that may have changed
 ```
 
-With Java and [tla2tools 1.7.4](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4), the page's checker can be compared with the real one, TLC:
+The answers of the real checker, TLC, are kept in `test/answers.txt`. With Java and [tla2tools 1.7.4](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4) it can be asked again:
 
 ```sh
 export TLA_JAR=~/tla2tools.jar
-node test/lessons.mjs            # every spec and answer in the lessons
-node test/corpus.mjs             # every spec of the first version
-node test/random.mjs 1 1000      # a thousand random specs
-node test/broken.mjs             # breaks the checker on purpose and sees whether the tests notice
+node test/ask.mjs                     # about specs that are new or changed
+node test/ask.mjs random 734000 1000  # about a thousand new random specs
 ```
+
+`node test/faults.mjs` breaks the course on purpose, one mistake at a time, and shows which test notices.
 
 ## The command line
 
