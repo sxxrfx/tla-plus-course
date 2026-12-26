@@ -10,11 +10,19 @@
 
 **Packed text.** The page's script and lessons are compressed, then written seven bits to a character, which is a tenth smaller than base64 and still a valid text file. The browser unpacks them itself. A better compressor would need its own unpacker in the page and saved less than that costs.
 
-**No font inside.** Macs have STIX Two Text. Other devices show their own serif. The font would have been a tenth of the page.
+**Large tiles outside the lessons, quiet pages inside.** The overview, my place, the end of a lesson and the checker's answers each say one thing in very large type on a colored tile. Violet is the course, lilac is how far the reader is, mint is a promise that holds and red is a broken one. The color never says it alone: the words say it too, and the bar where a run ends is marked. Reading pages have no colored background, because the text there is long.
+
+**No motion between Check and the answer.** The number and the words are there at once. Only the bars grow afterwards, and with "reduce motion" they simply stand there.
+
+**Drawings further down a lesson are made a moment later.** What the reader sees first is ready at once. The others follow one by one, from top to bottom, and all at once when the reader jumps to a later place. A lesson opens faster that way.
+
+**No font inside. Macs have STIX Two Text. Other devices show their own serif. The font would have been a tenth of the page.
 
 **The first screen is ready-made.** The builder puts the first screenful into the page as plain HTML, so text shows before the script has run.
 
 **A lesson is solved when its exercises are solved.** Nothing stores that separately, so it can't disagree with the exercises, and all tabs show the same.
+
+**Links to the old lessons still work.** The first version named a lesson in the address, like `#counter`. Such an address opens the same text under "The longer text", with a link to the new lesson above it.
 
 **The old progress is read once and left alone.** Lessons read and notes come over from `tla-course-v1`. Old ticks don't count as solved, because the exercises are new.
 

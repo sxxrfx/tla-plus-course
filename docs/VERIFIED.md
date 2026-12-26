@@ -1,6 +1,6 @@
 # What was checked
 
-Checked on 26 December 2026, at commit `f805684`. Later commits change only documents.
+Checked on 26 December 2026. The 11,700 random specs in the table ran at commit `f805684`. After that the look changed, and the checker got one new thing: it counts how many new states each step finds. So all other rows ran again on the finished version, with 900 new random specs, and nothing differed.
 
 **The promise:** the page never says a spec holds when it breaks, and never says it breaks when it holds. What it can't read it names, and then it gives no verdict.
 
@@ -15,18 +15,20 @@ For each spec both had to give the same verdict, the same number of states and a
 | Every spec, answer and wrong answer in the 36 lessons | 568 | 568 | 0 | 0 |
 | Every spec in `course/specs`, some also without `SYMMETRY` | 453 | 428 | 25 | 0 |
 | Written by hand, for rare parts of the language and for typing mistakes | 1,154 | 1,103 | 51 | 0 |
-| Made at random on this commit | 11,700 | 11,649 | 51 | 0 |
+| Made at random, at commit `f805684` | 11,700 | 11,649 | 51 | 0 |
+| Made at random, on the finished version | 900 | 898 | 2 | 0 |
 
 "No comparison" has three causes:
 
 - The page said that it can't read a part or that the spec is too big or too deep. For the course's own specs that is mostly `SYMMETRY`.
 - TLC stopped before the end or couldn't read the promise.
-- Both found a fault, but not the same one first. That happened 3 times.
+- Both found a fault, but not the same one first. That happened 5 times.
 
 Also compared: 4,000 random values, and all 9,245 pairs of signs written without brackets.
 
 - **Runs that never end** are held to a weaker rule: the page's must not be longer than TLC's. TLC doesn't look for the shortest one. In 2,283 random cases a much longer search found no shorter run than the page's.
 - **TLC is wrong in nine small cases**, and the page isn't copied from it there. `test/tlc-slips.mjs` lists them with a reason that needs no tool.
+- **The states of each step** are the bars in the chart. In each of these specs they add up to the number of states, no step is empty, and there are as many steps as the deepest state needs.
 - **The tests were tested.** The checker was broken on purpose in 40 ways, one at a time. All 40 were noticed.
 
 ## The lessons
@@ -45,7 +47,9 @@ Also compared: 4,000 random values, and all 9,245 pairs of signs written without
 
 ## The page
 
-`run.sh` of the skill `verify-tla-course` opened the finished `dist/index.html` in hidden windows, pressed the real buttons and typed. 124 steps passed and none failed. They cover the first screen, lessons, questions, exercises, map, practice, words, search, my place, settings, copies, the longer text, two tabs, a window of a phone's size and the command line. The pictures were looked at too.
+`run.sh` of the skill `verify-tla-course` opened the finished `dist/index.html` in hidden windows, pressed the real buttons and typed. 131 steps passed and none failed. They cover the first screen, lessons, questions, exercises, map, practice, words, search, my place, settings, copies, the longer text, two tabs, a window of a phone's size and the command line. Three old addresses such as `#counter` opened the right text, and all 115 of the first version are known to the page.
+
+The pictures were looked at too, in light and dark. Nothing was cut off in windows from 320 to 1920 points wide, or with very long names.
 
 `test/page.mjs` passed 78 checks on saved work: damaged, full, old and shared by two tabs.
 

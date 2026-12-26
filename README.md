@@ -2,7 +2,9 @@
 
 A course in [TLA+](https://lamport.azurewebsites.net/tla/tla.html), Leslie Lamport's language for describing how a machine or a program may move. It starts from school maths. In 36 lessons the reader moves a drawing step by step, sees the line of the spec that allowed the step, and writes a part of each spec. A small checker inside the page tries every state and draws the run that went wrong.
 
-It is one page. Open `dist/index.html` in a browser and it works without the internet. [docs/TRY-IT.md](docs/TRY-IT.md) has the rest.
+**Take the course at [sxxrfx.github.io/tla-plus-course](https://sxxrfx.github.io/tla-plus-course/).** Your work stays in your browser. Links to lessons of the first version still work.
+
+It is one page. After a build, open `dist/index.html` in a browser and it works without the internet. [docs/TRY-IT.md](docs/TRY-IT.md) has the rest.
 
 ## Build
 
@@ -42,6 +44,6 @@ It has the same commands as the page and answers in JSON. Its work is kept in `~
 | `test` | the tests |
 | `docs` | [how to write a lesson](docs/WRITING.md), [decisions](docs/DECISIONS.md), [sizes](docs/BUDGET.md) and [what was verified](docs/VERIFIED.md) |
 
-The code of the first version is in git history, at the tag `pre-v2-2026-12-25`.
+The code of the first version is in git history, up to commit `5db1dac`.
 
 [MIT](LICENSE). TLA+ and its tools are the work of Leslie Lamport and others. The course follows his [video lectures](https://lamport.azurewebsites.net/video/videos.html) and links to them.
