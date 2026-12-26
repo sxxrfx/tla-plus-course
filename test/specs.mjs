@@ -30,12 +30,14 @@ const used = (all, root) => {
   take(root)
   return files
 }
+// These twelve take as long as all other specs together several times over, so they are a part of their own.
+const LONG = new Set(['MCPaxosCommit', 'MCBadMajority', 'ScaleS7', 'ScaleS8', 'PSb2_Pool_8x4s'].map(n => n + ' without SYMMETRY').concat('Scale7 Scale8 PSl7_PaxosBooking PSl7_PaxosBooking_2up PSb2_Pool_8x4 PSfinal_SchedulerInd PSfinal_SchedulerInd_Guess'.split(' ')))
 const inCourse = once(() => Object.keys(folder).flatMap(sub => {
   const all = folder[sub]()
   return Object.keys(all).filter(f => f.endsWith('.cfg')).flatMap(f => {
     const name = f.slice(0, -4), id = path.join(sub, name), settings = all[f]
     const root = ROOTS[name] ?? Object.keys(all).filter(m => m.endsWith('.tla') && name.startsWith(m.slice(0, -4))).sort((a, b) => b.length - a.length)[0].slice(0, -4)
-    const one = (id, settings) => ({ id, get: () => ({ files: used(all, root), root, settings }), most: 400000 })
+    const one = (id, settings) => ({ id, get: () => ({ files: used(all, root), root, settings }), most: 400000, long: LONG.has(id) })
     return [one(id, settings), .../^SYMMETRY/m.test(settings) ? [one(id + ' without SYMMETRY', settings.replace(/^SYMMETRY.*$/m, ''))] : []]
   })
 }))

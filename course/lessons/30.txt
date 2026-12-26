@@ -140,4 +140,6 @@ Half == free = 3
 Half == free + inside >= 3
 @wrong Too strong
 Half == free + inside = 3 /\ free > 0
+@wrong Counts one place too few
+Half == free + inside = 2
 @end

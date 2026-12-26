@@ -1,29 +1,49 @@
-# Checks the course, builds it and puts it on GitHub Pages.
-name: Pages
+# Proves on a clean computer that the course can be built and passes its tests, and puts it on GitHub Pages.
+# Before a merge: the quick tests. After it: the site is published, and all tests run beside that, with the twelve largest specs.
+name: Course
 
 on:
+  pull_request:
+    paths-ignore: ['docs/**', '.claude/**', '**/*.md']
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '.claude/**', '**/*.md']
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# A newer push waits for its turn. It never stops an upload that has started, which could leave the site half changed.
+# A newer version of a pull request ends the run of the older one. A site that is being published is left alone, or it could end up half changed.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  tests:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # it is on the machine already, so this only chooses it
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: node tools/build.mjs
+      - run: node test/run.mjs ${{ github.event_name == 'pull_request' && 'work course checker' || '' }}
+
   site:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.site.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+      # it is on the machine already, so this only chooses it
       - uses: actions/setup-node@v7
         with:
           node-version: 26

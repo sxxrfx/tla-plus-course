@@ -75,7 +75,7 @@ Next == \E g \in Guests : Come(g) \/ Go(g)
 Right == Here = {g \in Guests : g \in came /\ g \notin left}
 @end
 
-A {set} is a collection of things. You need to know one thing about it: for each thing, is it in the set or not? Nothing else counts. There is no first and no last, and nothing is in it twice.
+A {set} is a collection of things. Each thing in it is an {element}. You need to know one thing about it: for each thing, is it in the set or not? Nothing else counts. There is no first and no last, and nothing is in it twice.
 
 @bench rack coats
 A coat rack with name tags. Hang up the same coat twice and see what happens.

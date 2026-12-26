@@ -86,9 +86,9 @@ export function valuesOf(seed) {
 const values = seed => [`values ${seed}`, () => { if (!kept().has(hash(valuesOf(seed)))) fail(`TLC never confirmed these values, so one of them has changed. Run node test/ask.mjs.`) }]
 export const SEEDS = Array.from({ length: 100 }, (_, i) => i + 1)
 
-/* What a lesson shows as the translation of a PlusCal program is what the real translator writes. */
+/* What a lesson shows as the translation of a PlusCal program is what the real translator writes. Where the reader has to write a part of it, our answer stands there. */
 export const plain = s => s.replace(/\\\*.*$/gm, '').replace(/\s+/g, ' ')
-export const programs = () => lessons().flatMap(l => Object.values(l.specs).filter(s => s.text.includes('--algorithm')).map(s => { const [files, root] = filesOf(l, s.name); return { id: `lesson ${l.id} ${s.name}`, root, text: files[root], untranslated: files[root].replace(/^\\\* BEGIN TRANSLATION[\s\S]*?^\\\* END TRANSLATION.*$/m, '') } }))
+export const programs = () => lessons().flatMap(l => Object.values(l.specs).filter(s => s.text.includes('--algorithm')).map(s => { const hole = l.blocks.find(b => b.k === 'ex' && !b.pick && b.cases.some(c => c.spec === s.name)), [files, root] = filesOf(l, s.name, hole?.answer); return { id: `lesson ${l.id} ${s.name}`, root, text: files[root], untranslated: files[root].replace(/^\\\* BEGIN TRANSLATION[\s\S]*?^\\\* END TRANSLATION.*$/m, '') } }))
 const translated = p => [`translation ${p.id}`, () => { if ((kept().get(hash(p.untranslated)) ?? fail(unknown)) !== hash(plain(p.text))) fail('this isn’t what the PlusCal translator writes') }]
 
 /* Promises about whole runs, where the truth needs no tool: the spec has one run, and in it x stays 0 for ever. So each plain part has the same
@@ -111,8 +111,9 @@ const slices = ['a search in slices', () => {
   for (;;) { const s = work.next(); if (s.done) { const r = check(files, root, settings); if (s.value.states !== r.states || seen.length < 10 || seen.some((n, i) => n < seen[i - 1])) fail(`${seen.length} slices, ${s.value.states} states`); return } seen.push(s.value.states) }
 }]
 
+export const long = () => SPECS.course().filter(s => s.long).map(against('course'))
 export default () => [
-  ...CASES.map(spoken), ...Object.entries(SPECS).flatMap(([kind, all]) => all().map(against(kind))), many, slices,
+  ...CASES.map(spoken), ...Object.entries(SPECS).flatMap(([kind, all]) => all().filter(s => !s.long).map(against(kind))), many, slices,
   ...Object.entries(ROWS).map(signs), ...SEEDS.map(values), ...programs().map(translated),
   ...SLIPS.map(p => [`still ${p}`, () => truth(p, true)]), ...Array.from({ length: 30 }, (_, i) => [`still ${i + 1}`, () => { const d = dice(i + 7); for (let n = 0; n < 100; n++) truth(...promise(d, 4)) }]),
 ]

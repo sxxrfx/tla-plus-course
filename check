@@ -1,0 +1,31 @@
+#!/bin/sh
+# Proves the course. A part runs again only when something it reads has changed since it last passed.
+#   ./check             what has changed
+#   ./check --fresh     everything
+# Without the tool `mission`, which remembers what passed, it runs everything.
+cd "$(dirname "$0")" || exit 2
+case $1 in '' | --fresh | --parts) ;; *) echo 'I only know --fresh.' >&2; exit 2 ;; esac
+command -v mission > /dev/null && mission=1
+# the programs from outside this folder: another one of them, and everything has to pass again
+TLA_TOOLS=${TLA_TOOLS:-$(ls -lL "$(command -v node)" "$(command -v in-front)" 2> /dev/null)}; export TLA_TOOLS
+
+# When nothing at all has changed, one question is enough.
+if [ "$mission" ] && [ "$1" != --parts ]; then
+  exec mission once $1 --env TLA_TOOLS --on check --on LICENSE --on checker --on course --on page --on test --on tools -- ./check --parts $1
+fi
+[ "$mission" ] && [ "$1" = --parts ] && fresh=$2
+
+# part NAME TURN PATH… -- COMMAND…
+part() {
+  name=$1; turn=$2; shift 2; on=; while [ "$1" != -- ]; do on="$on --on $1"; shift; done; shift
+  if [ "$mission" ]; then said=$(mission once $turn $fresh --env TLA_TOOLS --on check $on -- "$@" 2>&1); else said=$("$@" 2>&1); fi
+  if [ $? != 0 ]; then bad=1; echo "$said"; echo "FAILED  $name"; return; fi
+  case $said in *'nothing it depends on has changed'*) echo "same    $name" ;; *) echo "passed  $(echo "$said" | tail -1)" ;; esac
+}
+program='test/run.mjs test/make' core='page checker course tools'
+part work --quick $program $core test/work.mjs -- node test/run.mjs work
+part course --quick $program $core test/course.mjs test/specs.mjs -- node test/run.mjs course
+part checker --quick $program checker page/text.js course/lessons course/specs test/checker.mjs test/judge.mjs test/specs.mjs test/answers.txt -- node test/run.mjs checker
+if [ "$(uname)" = Darwin ]; then part app --quick LICENSE $core test/app -- test/app/run.sh; else echo 'left    app: its windows need a Mac'; fi
+part long --heavy $program checker page/text.js course/specs test/long.mjs test/checker.mjs test/judge.mjs test/specs.mjs test/answers.txt -- node test/run.mjs long
+exit ${bad:-0}

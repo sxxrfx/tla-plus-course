@@ -15,15 +15,14 @@ A new reader sees what the course is, a door they can break, and all 36 lessons.
 - Choose `Lessons` or the name of the course at the top.
 - Follow an address that no longer exists.
 
-## Driving it with drive
+## Driving it
 
 Preconditions: Empty data.
 
-- **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF start`. Every line starts with `ok`, and the command ends with 0.
+- **Run it.** `test/app/run.sh start`. The last line says how many steps ran and that 0 were wrong.
 - **Open.** The page opens. It shows the door, `Start lesson 1` and 36 lessons.
 - **Break the door.** Press `Push the bolt out` and `Open the door`. The page says the door is in trouble.
 - **Come back.** Go to an address that does not exist after a lesson was open. The first screen offers `Carry on`.
-- **Proof.** start-1.png, start-2.png and start-3.png in the folder you gave.
 
 ## Gotchas
 

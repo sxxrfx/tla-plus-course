@@ -1,26 +1,16 @@
-// Makes the course: dist/index.html, which is the whole course, and dist/longer.js, the older and longer text.
-// Nothing is written until every check has passed, and then both files are put in place at once.
-//   node tools/build.mjs            check, then build
-//   node tools/build.mjs --look     build without the checks, into work/look, to see a change quickly
-import { execFile } from 'node:child_process'
+// Makes the course: index.html, which is the whole course, and longer.js, the older and longer text. ./check says whether it works.
+//   node tools/build.mjs                 into dist
+//   node tools/build.mjs --to FOLDER     into another folder
 import fs from 'node:fs'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import { deflateRawSync } from 'node:zlib'
 import { homePage } from '../page/screens.js'
 import { open, texts as readTexts } from './texts.mjs'
 
 const HERE = path.resolve(import.meta.dirname, '..'), at = (...p) => path.join(HERE, ...p), read = (...p) => fs.readFileSync(at(...p), 'utf8')
-const [how, folder] = process.argv.slice(2), quick = !!how, OUT = path.resolve(folder ?? at(quick ? 'work/look' : 'dist'))
+const [how, folder] = process.argv.slice(2), OUT = path.resolve(folder ?? at('dist'))
 const fail = t => { console.error(t); process.exit(1) }
-if (how && !(how === '--look' && !folder || how === '--to' && folder)) fail('I only know --look and --to FOLDER. Nothing was built.')
-
-if (!quick) {
-  const runs = [['test/cases.mjs'], ['test/known.mjs'], ['test/lessons.mjs', '--quick'], ['test/page.mjs']].filter(([f]) => fs.existsSync(at(f)))
-  const done = await Promise.allSettled(runs.map(a => promisify(execFile)(process.execPath, a, { cwd: HERE })))
-  const bad = done.flatMap(d => d.status === 'rejected' ? [d.reason.stdout + d.reason.stderr] : [])
-  if (bad.length) fail(`Nothing was built, because these checks failed:\n${bad.join('\n')}`)
-}
+if (how && !(how === '--to' && folder)) fail('I only know --to FOLDER. Nothing was built.')
 
 // Joins the modules into one script. Each becomes a function that gives back what it exports, after the ones it needs.
 function join(root) {
@@ -94,6 +84,7 @@ const files = {
   'longer.js': `longer('${pack(JSON.stringify(pages))}')\n`,
 }
 
+// both files are put in place at once
 const fresh = OUT + '.new'
 fs.rmSync(fresh, { recursive: true, force: true }); fs.mkdirSync(fresh, { recursive: true })
 for (const [n, t] of Object.entries(files)) fs.writeFileSync(path.join(fresh, n), t)

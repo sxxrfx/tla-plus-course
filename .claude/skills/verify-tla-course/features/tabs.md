@@ -11,15 +11,14 @@ The course may be open in two tabs. What one tab stores, the other shows, and no
 
 - Open the page in a second tab.
 
-## Driving it with drive
+## Driving it
 
 Preconditions: Empty data that both tabs share.
 
-- **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF tabs`. Every line starts with `ok`, and the command ends with 0.
+- **Run it.** `test/app/run.sh tabs`. The last line says how many steps ran and that 0 were wrong.
 - **Seen.** Solve lesson 25 in the second tab. The first tab shows it without a press.
 - **Both.** Mark a paragraph in one tab and another in the other. Both tabs have all of them.
-- **Proof.** tabs-1.png in the folder you gave.
 
 ## Gotchas
 
-- Both windows are hidden, so their own timers are slow. The driver waits with its own clock.
+- WebKit tells a page nothing about other tabs once it was loaded again in the same window. So this feature always gets new windows.

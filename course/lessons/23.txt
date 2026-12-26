@@ -178,4 +178,12 @@ Tower == [][hr' = hr + 1]_hr
 Tower == [][hr' /= hr]_hr
 @wrong Looks at the wrong hand
 Tower == [][hr' = (hr % 12) + 1]_min
+@wrong Lets the clock jump over an hour
+Tower == [][hr' \in {(hr % 12) + 1, ((hr + 1) % 12) + 1}]_hr
+@wrong Lets any later hour come
+Tower == [][hr' > hr \/ (hr = 12 /\ hr' = 1)]_hr
+@wrong Lets the clock start again at any time
+Tower == [][hr' = hr + 1 \/ hr' = 1]_hr
+@wrong Also says when the hour has to come
+Tower == [][hr' = IF min = 45 THEN (hr % 12) + 1 ELSE hr]_vars
 @end

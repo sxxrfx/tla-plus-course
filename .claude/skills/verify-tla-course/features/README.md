@@ -2,23 +2,23 @@
 
 One file for each thing a reader can reach. Read this page first, then the file you need.
 
-## Baseline preconditions
+## Before you start
 
-- The course is built: `node tools/build.mjs`. The driver uses `dist/index.html`, the file a reader gets.
-- Every run starts with empty data in windows of its own. No browser of the user is touched.
-- `run.sh --doctor` says that the build is whole and not older than its source.
+- `test/app/run.sh` builds the course into a folder of its own, `work/tested`, and opens it there. It needs a Mac with Xcode’s command line tools.
+- Each feature starts with empty data in hidden windows. No browser of the user is touched.
+- The logic behind the screens is proven without a page: `node test/run.mjs`.
 
-## Driving conventions
+## How a feature is written
 
-- A journey is a file in `journeys/`. Each step starts with `//// ` and says what the reader does and sees.
+- All features are in `test/app/features.js`. A step has a name that says what must be so.
 - Buttons and fields are found by the name a screen reader would say.
 - `press` presses what lies on top at that place, so a covered button fails.
-- `[reload]` closes and opens the page. `[tab 2]` moves to a second tab with the same data.
+- `reload` opens the page again. `two` is a second tab with the same data.
+- A step waits for what must happen, never for a time. The page’s clock stands still until `tick` moves it.
 
-## Proof and skip reporting
+## What counts
 
-- `ok` means that the action and what came after it were both seen. An error in the page fails the step, even when the words are right.
-- Text files with the lines, the pictures and the saved files stay in the folder you gave.
+- A step passes when the action and what came after it were both seen. An error in the page fails the step, even when the words are right.
 - What can’t be driven is named under `Gotchas` in its file. Report it as not proven.
 
 ## Features

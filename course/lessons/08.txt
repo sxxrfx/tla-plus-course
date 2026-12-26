@@ -163,4 +163,8 @@ INVARIANT NotTooMany
 INIT Move
 NEXT Begin
 INVARIANT NotTooMany
+@wrong Only lets people come in
+INIT Begin
+NEXT Enter
+INVARIANT NotTooMany
 @end

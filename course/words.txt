@@ -129,12 +129,12 @@ say: [kind |-> "yes", from |-> "Ada"]
 
 model
 means: A spec with real sizes filled in, so that it can be checked: two buyers, one seat.
-lesson: 8
+lesson: 27
 say: Buyers = {"Ada", "Ben"}
 
 prime
 means: x′ is the value of x after the step. x without the mark is the value before.
-lesson: 6
+lesson: 4
 say: big' = 5
 not: `big = 5`. That asks if the jug is already full.
 

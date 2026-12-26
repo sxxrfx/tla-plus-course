@@ -1,5 +1,5 @@
 // Mistakes somebody could make, spread over the whole course. Every one of them must be noticed by the tests.
-//   node test/faults.mjs [WORDS]      plants them one after another, or only those with these words in their name, and tells which check noticed
+//   node test/faults.mjs [WORDS or PART] [2/4]     plants them one after another and tells which check noticed. With 2/4 only the second quarter of them
 import { execFile } from 'node:child_process'
 import path from 'node:path'
 import { promisify } from 'node:util'
@@ -74,7 +74,9 @@ export const FAULTS = [
   command('a wrong answer ends like a right one', 'r?.ok === false ? 1 : 0', '0'),
   command('the other specs in the folder are not found', ': settings(f), beside(f))', ': settings(f), {})'),
 
-  course('course/lessons/07.txt', 'an exercise takes a wrong answer', '@in opens breaks invariant: This lift can open its doors between the two upper floors. Your promise doesn’t notice.\n', ''),
+  course('course/lessons/07.txt', 'an exercise takes a wrong answer', '@in every holds: Look at this lift. Is somebody in danger? Your promise says something else.\n', ''),
+  course('course/lessons/23.txt', 'an exercise no longer tries a broken clock', '@in leaps breaks step: This clock goes from 3 to 7. Your rule doesn’t notice.\n', ''),
+  course('course/words.txt', 'a word names a lesson that doesn’t use it', 'x without the mark is the value before.\nlesson: 4', 'x without the mark is the value before.\nlesson: 6'),
   course('course/lessons/25.txt', 'our own answer to an exercise is wrong', ': SF_swing(GetOn(p)) /\\ WF_swing(GetOff(p))\n@hint', ': WF_swing(GetOn(p)) /\\ WF_swing(GetOff(p))\n@hint'),
   course('course/lessons/25.txt', 'a lesson needs one that comes later', '\nneeds 24\n', '\nneeds 26\n'),
   course('course/words.txt', 'a word says that it comes first in a lesson that isn’t there', 'means: One kind of step, with a name. It says when the step may happen and what it changes.\nlesson: 4', 'means: One kind of step, with a name. It says when the step may happen and what it changes.\nlesson: 44'),
@@ -130,7 +132,8 @@ export async function notice(fault, runAll) {
 }
 
 if (process.argv[1] === import.meta.filename) {
-  const { runAll } = await import('./run.mjs'), only = process.argv.slice(2).join(' '), some = FAULTS.filter(f => f.what.includes(only) || f.part === only)
+  const { runAll } = await import('./run.mjs'), words = process.argv.slice(2), [piece, of] = /^\d+\/\d+$/.test(words.at(-1)) ? words.pop().split('/') : [1, 1], only = words.join(' ')
+  const some = FAULTS.filter(f => f.what.includes(only) || f.part === only).filter((_, i) => i % of === piece - 1)
   let missed = 0
   for (const f of some) {
     const t = performance.now(), by = await notice(f, runAll)

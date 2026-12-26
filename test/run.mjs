@@ -3,7 +3,7 @@
 import { availableParallelism } from 'node:os'
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads'
 
-export const PARTS = ['work', 'course', 'checker']
+export const PARTS = ['work', 'course', 'checker', 'long']
 const checksOf = async (parts, only) => (await Promise.all(parts.map(async p => (await import(`./${p}.mjs`)).default()))).flat().filter(([name]) => !only || name.includes(only))
 
 /** Runs the checks of these parts. A planted fault ends it at the first check that notices. A check that needs longer than patience seconds counts as wrong. */

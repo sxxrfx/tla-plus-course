@@ -15,16 +15,15 @@ My place shows where to go on, which paragraphs the reader marked, which questio
 - Choose the number beside a paragraph to mark it.
 - Choose `Carry on` on the first screen.
 
-## Driving it with drive
+## Driving it
 
 Preconditions: Empty data.
 
-- **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF place`. Every line starts with `ok`, and the command ends with 0.
+- **Run it.** `test/app/run.sh place`. The last line says how many steps ran and that 0 were wrong.
 - **Mark.** Press the number 6.2. My place shows the paragraph.
 - **Back.** Follow it and press the number again. The mark is gone.
 - **Progress.** Point at a cell, or use the arrow keys, Home and End. The line below names the lesson and says if it is solved, ready or needs others first. Enter opens it.
 - **Carry on.** Read to paragraph 6.5, go to the first screen and press `Carry on`. Paragraph 6.5 is at the top.
-- **Proof.** place-1.png and place-2.png in the folder you gave.
 
 ## Gotchas
 

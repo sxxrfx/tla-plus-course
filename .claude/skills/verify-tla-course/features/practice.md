@@ -20,11 +20,11 @@ The reader writes their own specs. The checker says that a promise holds, shows 
 - Choose `Open in Practice` in a lesson or in the longer text.
 - Run `tools/tla-course.mjs check FILE.tla`.
 
-## Driving it with drive
+## Driving it
 
 Preconditions: Empty data. The spec `My first spec` is there.
 
-- **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF practice`. Every line starts with `ok`, and the command ends with 0.
+- **Run it.** `test/app/run.sh practice`. The last line says how many steps ran and that 0 were wrong.
 - **Breaks.** Write the spec `Lamp` and press `Check`. `Dim` is broken in state 4 and line 6 is marked.
 - **Chart.** Point at a bar, or use the arrow keys, Home and End. The line below gives its number. The last bar says `breaks here`, or `stuck here` when no step was possible.
 - **Long name.** A promise with a very long name breaks in state 40. No word leaves the tile, and forty steps share at most 24 bars.
@@ -32,7 +32,6 @@ Preconditions: Empty data. The spec `My first spec` is there.
 - **Refused.** Add `SYMMETRY Perms`. The page says that this is a gap in the checker and points at the settings.
 - **Stop.** Check two counters that grow for ever, then press `Stop`. The page claims nothing.
 - **Delete.** Press the × at `Lamp`, then `Undo`. It is back.
-- **Proof.** practice-1.png to practice-5.png in the folder you gave.
 
 ## Gotchas
 

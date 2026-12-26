@@ -11,7 +11,7 @@ import { filesOf, places } from '../page/text.js'
 import { lessons } from './specs.mjs'
 import { texts } from '../tools/texts.mjs'
 
-const COURSE = path.resolve(import.meta.dirname, '../course'), T = texts(), words = new Set(readWords(T.words).map(w => w.word)), films = readFilms(T.films), old = fs.readdirSync(path.join(COURSE, 'words')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5))
+const COURSE = path.resolve(import.meta.dirname, '../course'), T = texts(), dictionary = readWords(T.words), words = new Set(dictionary.map(w => w.word)), films = readFilms(T.films), old = fs.readdirSync(path.join(COURSE, 'words')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5))
 const problems = old.filter(f => f.startsWith('ps-')).flatMap(f => [...fs.readFileSync(path.join(COURSE, 'words', f + '.html'), 'utf8').matchAll(/id="(ps-[a-z0-9]+-[a-z0-9-]+)"/g)].map(m => m[1]))
 const all = list => { const bad = list.filter(Boolean); if (bad.length) throw new Error(bad.join('\n    ')) }
 
@@ -46,7 +46,11 @@ const exercise = (l, x) => () => {
     !ours.ok && `our own answer is refused: ${said(ours)}`, ...x.right.map(w => { const r = mark(w.text); return !r.ok && `a right answer is refused: ${w.why}: ${said(r)}` }), mark(x.start).ok && 'an empty answer is accepted',
     !x.wrong.length && 'there is no wrong answer to test', ...x.wrong.map(w => { const r = mark(w.text); return (r.ok && `a wrong answer is accepted: ${w.why}`) || (!r.head && `it doesn’t say what is wrong: ${w.why}`) || (r.line && r.line > w.text.split('\n').length && `it points at line ${r.line}, and there is none: ${w.why}`) }),
   ])
+  // each spec it is tried in is there for a reason: some wrong answer would be accepted without it.
+  // Where the answer is compared with ours in every state, the other specs only make the message better.
+  if (!x.same && !x.cases.some(c => /^Right ==/m.test(l.specs[c.spec].text))) all(x.cases.map(c => !x.wrong.some(w => judge(l, { ...x, cases: x.cases.filter(d => d !== c) }, w.text).ok) && `no wrong answer needs the spec ${c.spec}, so nobody would notice if it were gone`))
 }
+const named = () => all(dictionary.map(w => { const l = lessons()[w.lesson - 1]; return !l ? `“${w.word}” names lesson ${w.lesson}, and there is none` : !JSON.stringify([l.title, l.blocks]).toLowerCase().includes(w.word.toLowerCase()) && `“${w.word}” isn’t in lesson ${w.lesson}, which it names` }))
 // Every screen, before a browser sees it: no hole in its words, and no link that leads nowhere
 const screens = () => {
   const C = openCourse({ lessons: T.lessons, words: readWords(T.words), films, chapters: T.chapters.trim().split('\n') }, { getItem: () => null, setItem() { }, removeItem() { } })
@@ -63,5 +67,5 @@ const reachable = () => {
 
 export default () => [
   ...lessons().flatMap(l => [[`lesson ${l.id} points at things that are there`, points(l)], [`lesson ${l.id} has specs that do what it says`, claims(l)], [`lesson ${l.id} has sums with an answer`, sums(l)], [`lesson ${l.id} has machines that can take their first steps`, moves(l)], ...l.blocks.filter(b => b.k === 'ex' && !b.pick).map(x => [`lesson ${l.id} exercise ${x.id}`, exercise(l, x)])]),
-  ['every older text and problem belongs to a lesson', reachable], ['every screen has words and links without holes', screens],
+  ['every older text and problem belongs to a lesson', reachable], ['every word is in the lesson that it names', named], ['every screen has words and links without holes', screens],
 ]

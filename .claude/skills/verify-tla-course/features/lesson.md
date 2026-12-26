@@ -23,11 +23,11 @@ A lesson has text, a drawing, the spec beside it and buttons for the steps that 
 - Choose a lesson on the first screen, on the map, in search or in My place.
 - Choose `Next` at the end of a lesson.
 
-## Driving it with drive
+## Driving it
 
 Preconditions: Empty data.
 
-- **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF lesson`. Every line starts with `ok`, and the command ends with 0.
+- **Run it.** `test/app/run.sh lesson`. The last line says how many steps ran and that 0 were wrong.
 - **Step.** Press `Ada looks` in lesson 13. The run grows to state 2 and the line for looking is lit.
 - **Forbidden step.** Press a step that is off. The page names the line that forbids it.
 - **Check.** Press `Check every state`. The run that sells the ticket twice appears with its last state in red.
@@ -35,11 +35,10 @@ Preconditions: Empty data.
 - **Runs that never end.** In lessons 24, 25 and 26 the last state of the run says what stays wrong for ever.
 - **It holds.** The queue in lesson 25 says that it holds in 4 states, and its steps can be pressed.
 - **Three people.** A promise about Ada and Ben only is refused in lesson 18 with a drawing of Ada, Ben and Cem.
-- **Words inside.** The journey walks every machine of every lesson and measures each label in each state.
-- **All lessons.** The journey opens each lesson after a fresh start of the page. None throws, every line of a spec fits in its box, and every machine can be moved.
-- **Proof.** lesson-1.png to lesson-4.png, lesson-never-24.png to lesson-never-26.png, lesson-holds.png and lesson-three.png in the folder you gave.
+- **Words inside.** The feature `lessons` walks every machine of every lesson and measures each label in each state.
+- **All lessons.** The feature `lessons` opens each lesson. None throws, every line of a spec fits in its box, and every machine can be moved.
 
 ## Gotchas
 
 - A step that can’t happen is still a button, with `aria-disabled`, because pressing it gives the reason.
-- The replay timer of the first version kept running after the reader left. This journey watches for that.
+- The replay timer of the first version kept running after the reader left. This feature watches for that.

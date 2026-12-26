@@ -13,14 +13,14 @@ An agent can do everything with the course that a reader can. Every answer is JS
 
 - Run `node tools/tla-course.mjs COMMAND`.
 
-## Driving it with journeys/command-line.sh
+## Driving it
 
-Preconditions: A built course for `page` and `screenshot`, and the `webshot` command for `screenshot`.
+Preconditions: Node 26. `screenshot` also needs a built course and the `webshot` command.
 
-- **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF command-line`. Every line starts with `ok`, and the command ends with 0.
-- **All commands.** Run `journeys/command-line.sh OUT_FOLDER`. It runs every command and compares exit code and words.
-- **Lost work.** Run `node test/page.mjs`. It runs twelve commands at once, stops commands halfway and damages the file.
-- **Proof.** command-line.txt, command-line.png and command-line-copy.json in the folder you gave.
+- **Run it.** `node test/run.mjs work`. The last line says how many checks ran and that 0 were wrong.
+- **All commands.** They run inside the test program, on a disk that is only in memory. Exit code and words are compared.
+- **Lost work.** The disk stops after each single write, twelve commands take turns, and the file is damaged. The marks are still there each time.
+- **The real program.** One check starts `tools/tla-course.mjs` several times at once with a real file.
 
 ## Gotchas
 

@@ -15,16 +15,15 @@ The reader chooses colours, size of the text, moving drawings and how signs in s
 - Choose `Settings` at the top.
 - Run `tools/tla-course.mjs look NAME VALUE`.
 
-## Driving it with drive
+## Driving it
 
 Preconditions: Empty data.
 
-- **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF settings`. Every line starts with `ok`, and the command ends with 0.
+- **Run it.** `test/app/run.sh settings`. The last line says how many steps ran and that 0 were wrong.
 - **Colours.** Choose `Dark`, then `Light`. The colour of the page changes each time.
 - **Size.** Choose `Large`. The text grows.
 - **Signs.** Choose `As typed`. The spec in lesson 13 shows `/\` in place of ∧.
 - **Keep it.** Close and open the course. Every choice is still there.
-- **Proof.** settings-1.png and settings-2.png in the folder you gave.
 
 ## Gotchas
 

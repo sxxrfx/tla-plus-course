@@ -140,4 +140,6 @@ Arrives == <>(floor = 3)
 Arrives == lit ~> ~lit
 @wrong Wants it at once
 Arrives == [](lit => floor = 3)
+@wrong Is happy with floor 1 as well
+Arrives == lit ~> (floor = 3 \/ floor = 1)
 @end
