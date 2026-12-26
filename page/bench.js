@@ -39,13 +39,13 @@ function linesOf(spec, only) {
 
 /**
  * o: { spec, draw, run, code, words, hello, bad, good, end } from the lesson, or { trace, loop, names } for a run that is known.
- * With run=check the bench shows what the checker found. With run=A,B it plays those steps. Otherwise the reader moves.
+ * With run=check the bench shows the bad run the checker found. With run=A;B it plays those steps. Otherwise, and when there is no bad run, the reader moves.
  */
 export function bench(host, lesson, o) {
   const spec = lesson.specs[o.spec], files = o.trace ? null : filesOf(lesson, o.spec), where = places(spec.text), wanted = !!o.found
   const wants = DRAWINGS[o.draw]?.wants, g = o.trace ? null : graph(...files, { wants }), names = o.names ?? g.names
   const lines = o.trace || o.code === 'none' ? [] : linesOf(spec, o.code), promise = g?.promises[0]
-  let hist, i = 0, loop = null, kind = null, lit = null, note = null, timer = 0
+  let hist, played = !!o.run, i = 0, loop = null, kind = null, lit = null, note = null, timer = 0
 
   const pic = !!DRAWINGS[o.draw]
   host.innerHTML = `<div class="top2${pic && lines.length ? '' : ' one'}">${pic ? '<div class="draw"></div>' : ''}${lines.length ? `<div class="codebox"><div class="lines${o.words ? ' plain' : ''}">${o.words
@@ -60,7 +60,7 @@ export function bench(host, lesson, o) {
     i = 0; loop = kind = lit = note = null
     if (o.trace) { hist = o.trace; loop = o.loop ?? null; kind = o.kind; return }
     hist = [start()]
-    if (o.run === 'check') found(answer(...files, { wants }))
+    if (o.run === 'check') { const r = found(answer(...files, { wants })); played = r.trace.length > 0; if (!played) note = [tell(r), 'good'] }
     else if (o.run) for (const label of o.run.split(';')) { const now = hist.at(-1), step = g.steps[now.g].find(s => s.label === label); if (!step) throw new Error(`${o.spec} can't do ${label}`); hist.push(move(now, step)) }
   }
   function found(r) {
@@ -79,7 +79,7 @@ export function bench(host, lesson, o) {
       for (const el of $$('.ln', host)) { const n = +el.dataset.l; el.classList.toggle('hot', hot.includes(n)); el.classList.toggle('wrong', red.includes(n)) }
       const p = $('.gloss', host); if (p) p.textContent = lines.filter(l => hot.includes(l.n) && l.says).map(l => l.says).join(' ')
     }
-    if (g && !o.run) {
+    if (g && !played) {
       const can = g.steps[now.g] ?? []
       $('.acts', host).innerHTML = g.actions.flatMap(a => {
         const to = can.filter(s => s.label === a.label), text = esc(named(spec, a.label))
@@ -90,7 +90,7 @@ export function bench(host, lesson, o) {
     const last = i === hist.length - 1
     const [t, cls] = note ?? (bad ? [wanted ? `${o.found} That took ${count(i, 'step')}.` : kind === 'stuck' && last ? o.bad ?? 'No step is possible here, and the machine has not finished.' : o.bad ?? (promise ? `This state breaks ${promise.name}.` : ''), wanted ? 'good' : 'bad']
       : last && loop !== null ? [o.bad ?? (loop === hist.length - 1 ? 'From here on nothing happens, for ever.' : `From here the run goes back to state ${loop + 1}, again and again.`), 'bad']
-        : i === 0 ? [o.hello ?? (o.run || o.trace ? 'This is the start.' : 'Choose a step.'), ''] : ended ? [o.end ?? 'No step is possible now.', '']
+        : i === 0 ? [o.hello ?? (played || o.trace ? 'This is the start.' : 'Choose a step.'), ''] : ended ? [o.end ?? 'No step is possible now.', '']
           : [o.good ?? (!promise || o.trace ? '' : wanted ? 'Not yet.' : promise.state ? `${promise.name} holds in this state.` : ''), ''])
     const p = $('.say', host); p.innerHTML = prose(t); p.className = 'say ' + cls
     $('.run', host).innerHTML = `<div aria-hidden="true"><span></span><span></span>${names.map(v => `<span class="v">${v}</span>`).join('')}</div>` + hist.map((h, k) => `<button data-k="${k}" class="${k > i ? 'later ' : ''}${wrongAt(k) && !wanted ? 'bad' : ''}"${k === i ? ' aria-current="step"' : ''}><span class="st">${esc(named(spec, h.step))}</span><span class="no">state ${k + 1}</span>${names.map(v => `<span class="v${k && h.say[v] !== hist[k - 1].say[v] ? ' ch' : ''}">${esc(show(h.say[v] ?? 'no value'))}</span>`).join('')}</button>`).join('')
@@ -99,7 +99,7 @@ export function bench(host, lesson, o) {
     if (cur.offsetLeft - lead < r.scrollLeft) r.scrollLeft = cur.offsetLeft - lead
     else if (cur.offsetLeft + cur.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollLeft = cur.offsetLeft + cur.offsetWidth - r.clientWidth
     const c = (k, label, off) => `<button class="btn" data-c="${k}"${off ? ' disabled' : ''}>${label}</button>`, focus = document.activeElement?.dataset?.c
-    $('.ctl', host).innerHTML = c('back', 'Back', !i) + c('next', 'Next step', last) + (hist.length > 2 ? c('play', timer ? 'Pause' : 'Play') : '') + c('again', 'Start again', !i && hist.length === 1) + (g && !o.run && g.promises.length + (kind ? 1 : 0) ? c('check', 'Check every state') : '') + (o.trace ? '' : c('open', 'Open in Practice'))
+    $('.ctl', host).innerHTML = c('back', 'Back', !i) + c('next', 'Next step', last) + (hist.length > 2 ? c('play', timer ? 'Pause' : 'Play') : '') + c('again', 'Start again', !i && hist.length === 1) + (g && !played && g.promises.length + (kind ? 1 : 0) ? c('check', 'Check every state') : '') + (o.trace ? '' : c('open', 'Open in Practice'))
     if (focus && host.contains(document.activeElement) === false) $(`[data-c="${focus}"]`, host)?.focus({ preventScroll: true })
     o.onstate?.(now.say)
   }
@@ -128,7 +128,7 @@ export function bench(host, lesson, o) {
     else if (d.l) { lit = [+d.l]; note = null; draw() }
     else if (d.k) { pause(); to(+d.k); $(`[data-k="${d.k}"]`, host).focus() }
     else if (d.c === 'back' || d.c === 'next') { pause(); to(i + (d.c === 'next' ? 1 : -1)) } else if (d.c === 'play') play()
-    else if (d.c === 'again') { pause(); reset(); if (!o.run && !o.trace) hist = [start()]; to(0) }
+    else if (d.c === 'again') { pause(); reset(); to(0) }
     else if (d.c === 'open') host.dispatchEvent(new CustomEvent('practice', { bubbles: true, detail: { spec, draw: o.draw } }))
     else if (d.c === 'check') { pause(); const r = found(answer(...files, { wants })); if (r.trace.length) i = 0; lit = null; note = [tell(r) + (r.trace.length ? ' Follow the run below.' : ''), r.verdict === 'holds' ? 'good' : wanted ? 'good' : 'bad']; draw() }
   })
