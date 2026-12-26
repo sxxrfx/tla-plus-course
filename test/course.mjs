@@ -46,6 +46,9 @@ const exercise = (l, x) => () => {
     !ours.ok && `our own answer is refused: ${said(ours)}`, ...x.right.map(w => { const r = mark(w.text); return !r.ok && `a right answer is refused: ${w.why}: ${said(r)}` }), mark(x.start).ok && 'an empty answer is accepted',
     !x.wrong.length && 'there is no wrong answer to test', ...x.wrong.map(w => { const r = mark(w.text); return (r.ok && `a wrong answer is accepted: ${w.why}`) || (!r.head && `it doesn’t say what is wrong: ${w.why}`) || (r.line && r.line > w.text.split('\n').length && `it points at line ${r.line}, and there is none: ${w.why}`) }),
   ])
+  // a sign that TLA+ doesn't have, in each line in turn: the message names that line. Settings have no line numbers.
+  const rows = x.answer.split('\n'), inText = l.specs[x.cases[0].spec].text.includes('%%')
+  if (inText) all(rows.map((_, k) => { const r = mark(rows.map((t, i) => i === k ? '? ' + t : t).join('\n')); return (!r.open || r.line !== k + 1) && `a sign that can’t be read in line ${k + 1}: ${said(r)}` }))
   // each spec it is tried in is there for a reason: some wrong answer would be accepted without it.
   // Where the answer is compared with ours in every state, the other specs only make the message better.
   if (!x.same && !x.cases.some(c => /^Right ==/m.test(l.specs[c.spec].text))) all(x.cases.map(c => !x.wrong.some(w => judge(l, { ...x, cases: x.cases.filter(d => d !== c) }, w.text).ok) && `no wrong answer needs the spec ${c.spec}, so nobody would notice if it were gone`))

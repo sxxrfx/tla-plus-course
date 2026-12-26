@@ -82,8 +82,8 @@ export const FAULTS = [
   course('course/words.txt', 'a word says that it comes first in a lesson that isn’t there', 'means: One kind of step, with a name. It says when the step may happen and what it changes.\nlesson: 4', 'means: One kind of step, with a name. It says when the step may happen and what it changes.\nlesson: 44'),
   course('page/judge.js', 'another machine than ours is taken as the same', 'if (x.same) {', 'if (false) {'),
   course('page/judge.js', 'an answer that can’t be read points at the wrong line', 'at - 1 - gap', 'at - gap'),
-  course('page/bench.js', 'a drawing is asked for something it doesn’t know', "p.draw(g.states[i].see, '', g.states[i].bad, { small: true })", "p.draw(g.states[0].see, '', g.states[i].bad, { small: true })"),
 
+  app('page/bench.js', 'every small drawing shows the first state', "p.draw(g.states[i].see, '', g.states[i].bad, { small: true })", "p.draw(g.states[0].see, '', g.states[i].bad, { small: true })"),
   app('page/bench.js', 'the wrong line is named when a step can’t happen', 'l.n === at[0] - 1', 'l.n === at[0]'),
   app('page/bench.js', 'the drawing shows the state before', 'picture?.draw(now.see, now.step', 'picture?.draw(hist[Math.max(0, i - 1)].see, now.step'),
   app('page/bench.js', 'Play stands still', 'if (i + 1 >= hist.length - 1) pause(); to(i + 1) }', 'if (i + 1 >= hist.length - 1) pause(); to(i) }'),

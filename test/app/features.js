@@ -117,6 +117,9 @@ feature('lesson',
   ['a paragraph can be marked, and stays marked', async () => { await press('Mark paragraph 13.1', '.body'); same('marked', [$('.pn[data-p="1"]').getAttribute('aria-pressed'), stored().marks], ['true', ['13.1']]) }],
   ['and after closing and opening the course', reload, async () => { await go('lesson/13'); same('marked', $('.pn[data-p="1"]').getAttribute('aria-pressed'), 'true') }])
 feature('lesson, runs',
+  ['where every state is drawn, each drawing shows its own', async () => {
+    for (const n of [1, 18]) { await go('lesson/' + n); const all = await until('the drawings', () => { const a = $$('.states .draw'); return a.length && a.every(x => x.innerHTML) && a }); settle(); same('different drawings in lesson ' + n, new Set(all.map(x => x.innerHTML)).size, all.length) }
+  }],
   ['a run that never ends says at its end why it is bad', async () => {
     for (const [n, says] of [[24, ['nothing happens any more', 'Up and down, up and down']], [25, ['Ada never gets on']], [26, ['Ben has only parcel 1']]]) {
       await go('lesson/' + n); const seen = []
@@ -199,7 +202,7 @@ feature('search',
   ['nothing found is said, and Escape closes it', async () => { key('/'); await type('Search the lessons and the words', 'qqqq', '.over'); await see('Nothing fits “qqqq”.', '.over'); key('Escape'); ok('closed', !$('.over')) }])
 
 feature('place',
-  ['a marked paragraph is found again in My place, and leads back', async () => { await go('lesson/6'); await press('Mark paragraph 6.2', '.body'); await go('place'); await picture('place'); await press(/6\.2$/); await see('The two jugs'); await press('Mark paragraph 6.2', '.body'); await go('place'); await see('Choose the number next to a paragraph') }],
+  ['a marked paragraph is found again in My place, and leads back', async () => { await go('lesson/6'); await press('Mark paragraph 6.2', '.body'); await go('place'); await picture('place'); await press(/6\.2$/); await see('The two jugs'); same('it leads to the paragraph', location.hash, '#lesson/6/2'); await press('Mark paragraph 6.2', '.body'); await go('place'); await see('Choose the number next to a paragraph') }],
   ['the progress shows every lesson, and the pointer and the keys name each one', async () => {
     const c = $('.progress .chart'), note = c.nextElementSibling, them = $$('a', c); same('36', them.length, 36); await see('0 of 36', '.progress'); them[24].dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); same('the pointer', note.innerText, '25 Fair turns, needs others first')
     c.dispatchEvent(new PointerEvent('pointerout', { bubbles: true })); c.focus(); key('Home'); ok('the keys', note.innerText.startsWith('1 States and steps')); key('ArrowRight'); ok('and the next', note.innerText.startsWith('2 '))
