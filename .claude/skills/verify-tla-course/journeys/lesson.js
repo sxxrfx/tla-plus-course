@@ -33,7 +33,7 @@ await go('lesson/25'); await until('the queue', () => document.querySelectorAll(
 const go1 = all(/./, '[data-i=q] .acts', 'button').find(x => x.getAttribute('aria-disabled') === 'false'); await press(name(go1), '[data-i=q] .acts'); ok('it moved', all(/./, '[data-i=q] .run', 'button').length === 2); await shot('lesson-holds'); return text('[data-i=q] .say')
 //// a wedding of three has three people in the drawing
 await go('lesson/18'); await until('two boxes', () => document.querySelectorAll('.ex textarea').length === 2); const e = [...document.querySelectorAll('.ex')].at(-1); e.id = 'last'; await type('Your answer', 'Same == ~(at["Ada"] = "married" /\\ at["Ben"] = "home") /\\ ~(at["Ben"] = "married" /\\ at["Ada"] = "home")', '#last'); await press('Check', '#last')
-await until('an answer', () => document.querySelector('#last .res.no svg')); ok('Cem is there', document.querySelector('#last .res svg').textContent.includes('Cem')); document.querySelector('#last .res').scrollIntoView({ block: 'center' }); await sleep(300); await shot('lesson-three'); return text('#last .res .head')
+await until('an answer', () => document.querySelector('#last .res.no svg')); ok('Cem is there', document.querySelector('#last .res svg').textContent.includes('Cem')); document.querySelector('#last .res').scrollIntoView({ block: 'center' }); await shot('lesson-three'); return text('#last .res .head')
 //// a line of the spec says what it means
 await go('lesson/13'); await see('The last ticket'); const l = document.querySelector('.bench button.ln'); await press(name(l), '.bench'); await see(/\w/, '.bench .gloss'); return text('.bench .gloss')
 //// an underlined word opens a small window, and Escape closes it

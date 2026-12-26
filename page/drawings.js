@@ -145,7 +145,11 @@ export const DRAWINGS = {
   },
   wedding: {
     name: 'Two people at a wedding',
-    draw: ({ at }, step, bad) => [floor, shape('arch', 'M-70 0V-120a70 70 0 0 1 140 0V0', 230, 260, 'line'), ['Ada', 'Ben'].map((p, i) => { const s = at[p], x = s === 'home' ? i ? 420 : 40 : s === 'thinks' ? i ? 350 : 110 : i ? 262 : 198; return [person(p, x, 260, p), card('c' + p, x + (i ? 1 : -1) * (s === 'yes' || s === 'married' ? 22 : 0), 160, s === 'home' ? 'at home' : s, s === 'married' ? 'on' : '')] }), at.Cem && [person('Cem', 230, 260, 'Cem'), card('cCem', 230, 130, at.Cem === 'home' ? 'at home' : at.Cem, at.Cem === 'married' ? 'on' : '')], ring('ring', 230, 200, 214, 84, bad)],
+    draw: ({ at }, step, bad) => {
+      const three = !!at.Cem, side = i => i ? 1 : -1
+      const place = (s, i) => three ? 80 + 150 * i : 230 + side(i) * ({ home: 190, thinks: 120 }[s] ?? 32)
+      return [floor, shape('arch', 'M-70 0V-120a70 70 0 0 1 140 0V0', 230, 260, 'line', !three), Object.keys(at).map((p, i) => { const s = at[p], x = place(s, i); return [person(p, x, 260, p), card('c' + p, x + (three || s === 'home' || s === 'thinks' ? 0 : side(i) * 22), 160, s === 'home' ? 'at home' : s, s === 'married' ? 'on' : '')] }), ring('ring', 230, 200, 214, 84, bad)]
+    },
   },
   registrar: {
     name: 'Two people, a registrar, and letters between them',

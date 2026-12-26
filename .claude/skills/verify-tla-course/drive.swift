@@ -31,7 +31,8 @@ const text = sel => tidy(within(sel).innerText ?? document.body.innerText)
 const see = (t, sel) => until('the words ' + t, () => t instanceof RegExp ? t.test(text(sel)) : text(sel).includes(t))
 const gone = (t, sel) => until(t + ' to go away', () => !text(sel).includes(t))
 const go = async route => { location.hash = route; await sleep(150) }
-const shot = name => tell('shot', name)
+// a hidden page doesn't move its drawings, so they are put where they were going before the picture is taken
+const shot = name => { for (const a of document.getAnimations()) try { a.finish() } catch {} return tell('shot', name) }
 const give = file => tell('give', file)
 const files = () => tell('files', '')
 """
