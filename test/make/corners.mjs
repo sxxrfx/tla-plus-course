@@ -1,9 +1,4 @@
-// Rarely used parts of the language, each in a small spec. test/broken.mjs and test/known.mjs use the answers TLC gave to them.
-//   node test/corners.mjs [FIRST]    the page's checker against TLC itself, all of them or from this one on
-import { ours, rest } from './ours.mjs'
-import { judge, tell } from './judge.mjs'
-import { tlc, warm, pool } from './tlc.mjs'
-
+// Rarely used parts of the language, each in a small spec. test/answers.txt has what TLC said to them.
 const COUNT = `Init == x = 0\nNext == x' = (x + 1) % 3\n`, TWO = `VARIABLE y\nvars == <<x, y>>\nInit == x = 0 /\\ y = 0\nA == x < 2 /\\ x' = x + 1 /\\ UNCHANGED y\nB == y < 2 /\\ y' = y + 1 /\\ UNCHANGED x\nNext == A \\/ B\n`
 const plain = 'INIT Init\nNEXT Next\n', free = 'CHECK_DEADLOCK FALSE\n'
 const inv = p => [plain + 'INVARIANT P\n' + free, `${COUNT}P == ${p}`]
@@ -153,16 +148,3 @@ export const CORNERS = [
         [s, `${top}VARIABLE y\nInit == x = 0 /\\ y = 0\nNext == x' = x /\\ (${p}) /\\ y' = y`], [s + 'INVARIANT Can\n', `${top}Init == x = 0\nNext == x' = x\nCan == ENABLED (x' = 1 /\\ (${p}))`], [s.replace(plain, 'SPECIFICATION Spec\n'), `${top}Spec == x = 0 /\\ (${p}) /\\ [][x' = x /\\ (${p})]_x /\\ WF_x(x' = x /\\ (${p}))`]]
     }),
 ].map((c, i) => c.raw ? { id: `corner ${i + 1}`, root: 'G', settings: c.settings, files: c.files } : (([settings, body, more = {}]) => ({ id: `corner ${i + 1}`, settings, root: 'G', files: { G: `---- MODULE G ----\nEXTENDS Integers, Sequences, FiniteSets, TLC\nVARIABLE x\n${body}\n====\n`, ...more } }))(c))
-
-if (process.argv[1] === import.meta.filename) {
-  warm()
-  const tally = {}, some = CORNERS.slice(+(process.argv[2] ?? 1) - 1)
-  await pool(some, 5, async ({ id, files, root, settings }) => {
-    const [a, b] = await Promise.all([ours(files, root, settings, { most: 5000, seconds: 20 }), tlc(files, root, settings, { seconds: 20, memory: 200 })]), sort = judge(a, b)
-    tally[sort] = (tally[sort] ?? 0) + 1
-    if (sort !== 'same') console.log(`${sort}  ${files.G.split('\n').slice(1, -2).join('\n        ')}\n${tell({ id, ours: a, theirs: b })}`)
-  })
-  rest()
-  console.log(`${some.length} corners of the language: ${JSON.stringify(tally)}`)
-  process.exitCode = tally.DIFFERENT ? 1 : 0
-}

@@ -97,7 +97,8 @@ function store(box, say) {
       const raw = JSON.stringify(next)
       try { if (held) throw 0; box.setItem(KEY, raw); last = raw; unsaved = []; say(null) } catch { unsaved.push(f); say(held ?? 'full') }
     },
-    again() { now = read() },
+    /** Reads what another tab has saved. Gives back true when there was something new. */
+    again() { const was = now; now = read(); return now !== was },
   }
 }
 
@@ -189,7 +190,7 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
     heads, lesson, chapters, films, words, does, solvedOne, ready, solved, missed,
     word: w => words.find(x => x.word === w),
     get now() { return S.now }, get trouble() { return trouble }, get canUndo() { return !!before },
-    calm() { trouble = null }, onchange(f) { told = f }, again() { S.again() },
+    calm() { trouble = null }, onchange(f) { told = f }, again: () => S.again(),
     /** Checks a spec in short turns, so the page stays alive. on({ states }) is told how far it is. */
     run(id, on) {
       job?.stop()

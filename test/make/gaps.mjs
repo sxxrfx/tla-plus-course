@@ -1,7 +1,7 @@
 // Grows small random specs full of functions that have no value in some place, sets without an end, and constants given
 // by the settings. TLC works a value out only where it is asked for, so such a spec may hold, break or make no sense.
 import { grow as other } from './deep.mjs'
-import { dice } from './grow.mjs'
+import { dice } from './small.mjs'
 
 export function growGaps(seed) {
   const { pick, upto, chance } = dice(seed)
