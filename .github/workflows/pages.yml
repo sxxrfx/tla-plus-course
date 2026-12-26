@@ -1,5 +1,5 @@
 # Proves on a clean computer that the course can be built and passes its tests, and puts it on GitHub Pages.
-# Before a merge: the quick tests. After it: the site is published, and all tests run beside that, with the twelve largest specs.
+# Before a merge: the quick tests. After it: the site is published, and all tests run beside that, with the largest specs.
 name: Course
 
 on:

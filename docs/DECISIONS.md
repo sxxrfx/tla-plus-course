@@ -32,7 +32,7 @@
 
 **The page's clock stands still in the tests.** A step in a hidden window waits for what must happen, never for a time. That is quicker, and it doesn't fail on a busy computer.
 
-**The twelve largest specs are a part of their own.** They take three quarters of the checker's time and need nothing but the checker, so a change in a lesson or a screen never waits for them. On GitHub they run after a merge.
+**The 26 largest specs are a part of their own.** They take nearly nine tenths of the checker's time and need nothing but the checker, so a change in a lesson or a screen never waits for them. On GitHub they run after a merge.
 
 **Fairness.** Lesson 25 is new. The fairness pilot of the first version was never judged, so only two of its habits are used, where they are clearer: a run that goes wrong comes before the rule that forbids it, and a question comes before its answer. The pilot itself is the longer text of lesson 25, with every word kept.
 

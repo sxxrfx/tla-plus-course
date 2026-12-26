@@ -30,14 +30,15 @@ const used = (all, root) => {
   take(root)
   return files
 }
-// These twelve take as long as all other specs together several times over, so they are a part of their own.
-const LONG = new Set(['MCPaxosCommit', 'MCBadMajority', 'ScaleS7', 'ScaleS8', 'PSb2_Pool_8x4s'].map(n => n + ' without SYMMETRY').concat('Scale7 Scale8 PSl7_PaxosBooking PSl7_PaxosBooking_2up PSb2_Pool_8x4 PSfinal_SchedulerInd PSfinal_SchedulerInd_Guess'.split(' ')))
+// These take nearly nine tenths of the checker's time together, so they are a part of their own. The slowest come first, so that no thread begins with one of them at the end.
+export const LONG = `MCPaxosCommit without SYMMETRY, MCBadMajority without SYMMETRY, PSl7_PaxosBooking, PSl7_PaxosBooking_2up, ScaleS8 without SYMMETRY, Scale8, ScaleS7 without SYMMETRY, Scale7, PSfinal_SchedulerInd_Guess, PSb2_Pool_8x4,
+PSb2_Pool_8x4s without SYMMETRY, PSl9_BookingCrash, PSfinal_SchedulerInd, PSl9_BookingLive_WFSpec, PSl9_BookingLive_SFSpec, Scale6, PSl9_BookingLive, ScaleS6 without SYMMETRY, PSl9_BookingLive_NoTMRetrySpec, QuickSort, OneDecree, PSl7_PaxosBooking_oneup, OneDecreeForget, Scale5, ScaleS5 without SYMMETRY, PSb2_Pool_7x3`.split(/,\s+/)
 const inCourse = once(() => Object.keys(folder).flatMap(sub => {
   const all = folder[sub]()
   return Object.keys(all).filter(f => f.endsWith('.cfg')).flatMap(f => {
     const name = f.slice(0, -4), id = path.join(sub, name), settings = all[f]
     const root = ROOTS[name] ?? Object.keys(all).filter(m => m.endsWith('.tla') && name.startsWith(m.slice(0, -4))).sort((a, b) => b.length - a.length)[0].slice(0, -4)
-    const one = (id, settings) => ({ id, get: () => ({ files: used(all, root), root, settings }), most: 400000, long: LONG.has(id) })
+    const one = (id, settings) => ({ id, get: () => ({ files: used(all, root), root, settings }), most: 400000, long: LONG.includes(id) })
     return [one(id, settings), .../^SYMMETRY/m.test(settings) ? [one(id + ' without SYMMETRY', settings.replace(/^SYMMETRY.*$/m, ''))] : []]
   })
 }))

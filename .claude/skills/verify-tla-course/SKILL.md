@@ -18,7 +18,7 @@ It prints a line for each part, and what is wrong. It ends with 1 if something i
 | `course` | what the 36 lessons claim, and that each exercise takes right answers and refuses wrong ones | the same |
 | `checker` | the checker says what TLC said | `checker`, the lessons, the specs |
 | `app` | what only a real page can show | everything but the tests of the core |
-| `long` | the twelve largest specs, apart because they take longest | `checker` and the specs |
+| `long` | the 26 largest specs, apart because they take longest | `checker` and the specs |
 
 The course is one web page and a command line. There is no server. The page is opened in hidden WebKit windows with empty data, so it never touches the screen, the pointer or the reader’s own work.
 

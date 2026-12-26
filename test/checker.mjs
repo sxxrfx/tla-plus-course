@@ -6,7 +6,7 @@ import * as V from '../checker/value.js'
 import { judge, tell } from './judge.mjs'
 import { CASES } from './make/cases.mjs'
 import { dice, Wide, WIDE } from './make/small.mjs'
-import { hash, kept, lessons, parse, question, SPECS } from './specs.mjs'
+import { hash, kept, lessons, LONG, parse, question, SPECS } from './specs.mjs'
 import { filesOf } from '../page/text.js'
 
 const fail = t => { throw new Error(t) }
@@ -111,7 +111,7 @@ const slices = ['a search in slices', () => {
   for (;;) { const s = work.next(); if (s.done) { const r = check(files, root, settings); if (s.value.states !== r.states || seen.length < 10 || seen.some((n, i) => n < seen[i - 1])) fail(`${seen.length} slices, ${s.value.states} states`); return } seen.push(s.value.states) }
 }]
 
-export const long = () => SPECS.course().filter(s => s.long).map(against('course'))
+export const long = () => LONG.map(id => SPECS.course().find(s => s.id === id)).map(against('course'))
 export default () => [
   ...CASES.map(spoken), ...Object.entries(SPECS).flatMap(([kind, all]) => all().filter(s => !s.long).map(against(kind))), many, slices,
   ...Object.entries(ROWS).map(signs), ...SEEDS.map(values), ...programs().map(translated),
