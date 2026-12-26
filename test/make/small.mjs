@@ -233,7 +233,7 @@ export function growSpec(seed) {
   const claim = () => chance(0.5) ? state(2) : `${state(1)} \\/ ${state(2)}`
   for (let i = 0, n = d.upto(3); i < n; i++) { lines.push(`Inv${i} == ${claim()}`); settings.push(`INVARIANT Inv${i}`) }
   const step = () => { const primed = w.make('bool', vars.map(([k, v]) => [k, chance(0.5) ? v : v + "'"]), 2); return primed }
-  // TLC 1.7.4 answers wrongly when a part of a promise about runs mentions no variable (test/tlc-slips.mjs), so each part mentions one
+  // TLC 1.7.4 answers wrongly when a part of a promise about runs mentions no variable (SLIPS in test/checker.mjs), so each part mentions one
   // TLC takes a promise apart and works out each constant piece before it starts, so a random claim is wrapped to stay in one piece
   const plain = () => { const [k, v] = pick(vars); return `${v} ${pick(['=', '#'])} ${w.make(k, [], 0)}` }
   const P = () => chance(0.4) ? `(${pick([plain, plain, () => `${plain()} /\\ ${plain()}`, () => `${plain()} \\/ ${plain()}`, () => `~(${plain()})`, () => `(${plain()}) => (${plain()})`])()})`
