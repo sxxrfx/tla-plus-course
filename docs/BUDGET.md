@@ -22,7 +22,7 @@ The times and the memory are the middle of nine runs each, with the lowest and h
 
 **Disk.** 390 kB of the 589 kB is `longer.js`, the older text with its 61 problems. It was to be kept, so its size is a floor. Without it the course is 199 kB. The first version is measured as the installed Mac app. This one needs no app.
 
-**Lines of code.** They grew, from 5,459 to 6,905. The first version sent specs to TLC. This one has its own checker (2,598 lines), and tests (1,467 lines), most of which hold it against TLC. The page, its look and its drawings are 2,026 lines. Both counts take every program, script, style and test in the repository, and the first one also its page template. Lessons and specs are not counted.
+**Lines of code.** They grew, from 5,459 to 6,989. The first version sent specs to TLC. This one has its own checker (2,605 lines), and tests (1,985 lines), many of which hold it against TLC. The page, its look and its drawings are 2,006 lines. Both counts take every program, script, style and test in the repository, and the first one also its page template. Lessons and specs are not counted.
 
 ## What made it small
 

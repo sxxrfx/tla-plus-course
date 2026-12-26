@@ -70,11 +70,36 @@ Each line is one test or more. The names are printed when something is wrong.
 | Nothing is wider than the window from 320 to 1920 points | `app` |
 | All 115 old addresses open the same text | `app` |
 
-The app is opened in hidden windows. @@APP@@ The page's own clock is held still, and each step waits for what must happen, never for a time.
+The app is opened in hidden windows. One program opens it once and does 24 features with about 100 steps. The page's own clock is held still, and each step waits for what must happen, never for a time.
 
 ## Are the tests any good?
 
-@@FAULTS@@
+102 mistakes were planted in the code, one at a time, and the new tests noticed all 102. `test/faults.mjs` holds them.
+
+The old tests met 69 of them before they were taken out. They noticed 58 and missed 11. The other 33 were planted for the new tests only: 32 on the screens and 1 in the lessons.
+
+| Where | Planted | New tests noticed | Tried with the old tests | Old tests noticed |
+| --- | --- | --- | --- | --- |
+| The checker | 41 | 41 | 41 | 40 |
+| Saved work and the command line | 21 | 21 | 21 | 14 |
+| Lessons and exercises | 8 | 8 | 7 | 4 |
+| Screens | 32 | 32 | 0 | not tried |
+
+What the old tests missed:
+
+- A list that doubles with every step fills the memory.
+- A changed spec keeps its old verdict.
+- A verdict is given to a text that was changed meanwhile.
+- A found paragraph leads to another one.
+- A spec without a name points one line too far.
+- Work isn't on the disk yet when the old work is replaced.
+- The new work is written into the old file.
+- A lock that a crash left behind stays for ever.
+- A word names a lesson that doesn't use it.
+- A word says that it comes first in a lesson that isn't there.
+- An answer that can't be read points at the wrong line.
+
+The new tests missed three of the 102 at first: the last one above, a small drawing that always shows the first state, and a marked paragraph that leads to the start of its lesson. Each now has a test.
 
 ## Faults that the new tests found
 
@@ -85,7 +110,21 @@ The app is opened in hidden windows. @@APP@@ The page's own clock is held still,
 
 ## How long it takes
 
-@@TIMES@@
+Measured on the same Mac on 27 December 2026. Waiting for a free processor isn't counted.
+
+| What | Old tests | New tests | Faster |
+| --- | --- | --- | --- |
+| All tests, nothing changed | 1,196.8 s | 0.26 s | 4,600 times |
+| All tests after a small change, one line in `page/core.js` | 1,196.8 s | 12.1 s | 99 times |
+| All tests from nothing, with the build | 1,241.3 s | 118.7 s | 10 times |
+
+The old tests remembered nothing, so a small change cost the whole set. Two of their parts were never timed: the cases where TLC is wrong, and new random specs with TLC. So the old times are a little too low.
+
+What the rest is made of:
+
+- **Nothing changed:** reading every file the tests depend on, to see that it is the same.
+- **A small change:** 5 of the 12 seconds are the hidden windows. The page has to draw, close and open again in them.
+- **From nothing:** 103 of the 119 seconds are the 26 largest specs, on four processors at once. A change in `checker/` costs almost as much, because each of its answers has to be worked out again. TLC's own answers are kept, so TLC doesn't run.
 
 ## Not proven
 

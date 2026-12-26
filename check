@@ -20,7 +20,7 @@ part() {
   name=$1; turn=$2; shift 2; on=; while [ "$1" != -- ]; do on="$on --on $1"; shift; done; shift
   if [ "$mission" ]; then said=$(mission once $turn $fresh --env TLA_TOOLS --on check $on -- "$@" 2>&1); else said=$("$@" 2>&1); fi
   if [ $? != 0 ]; then bad=1; echo "$said"; echo "FAILED  $name"; return; fi
-  case $said in *'nothing it depends on has changed'*) echo "same    $name" ;; *) echo "passed  $(echo "$said" | tail -1)" ;; esac
+  case $said in *'nothing it depends on has changed'*) echo "same    $name" ;; *) echo "passed  $(echo "$said" | grep ' 0 wrong, ' | tail -1)" ;; esac
 }
 program='test/run.mjs test/make' core='page checker course tools'
 part work "" $program $core test/work.mjs -- node test/run.mjs work
