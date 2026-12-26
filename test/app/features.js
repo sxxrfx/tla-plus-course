@@ -32,8 +32,11 @@ const all = (text, sel, kind = 'a, button, [role=button], summary, input[type=ra
 /** Presses what is on top at that place, as a finger would, so a covered button fails. */
 const push = async el => {
   if (el.disabled) throw new Error(name(el) + ' is switched off')
+  // the page closes its small window when it moves, so the press waits until the page stands still
+  const was = el.getBoundingClientRect(), still = new Promise(r => { addEventListener('scroll', r, { once: true, capture: true }); real(r, 300) })
   el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
-  const r = el.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+  const r = el.getBoundingClientRect(); if (r.top !== was.top || r.left !== was.left) await still
+  const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
   if (!top || !(el.contains(top) || top.contains(el))) throw new Error(`${name(el)} is covered by ${top?.outerHTML.slice(0, 80) ?? 'the edge of the window'}`)
   if (el.matches('button, a, input')) el.focus()
   window.pressed_ = el.contains(top) ? top : el; const from = location.hash; await tell('press')
@@ -104,7 +107,7 @@ feature('lesson',
     await go('lesson/13'); const b = '.bench', many = $$(b + ' .run button').length, was = $(b + ' .draw').innerHTML, step = can($(b))[0], label = name(step); await push(step)
     same('one more state', $$(b + ' .run button').length, many + 1); ok('it is the one shown', $(b + ' .run button:last-of-type').hasAttribute('aria-current')); ok('its name', text(b + ' .run button:last-of-type').startsWith(label)); ok('a line is lit', $(b + ' .ln.hot')); ok('the drawing changed', $(b + ' .draw').innerHTML !== was); await picture('lesson')
   }],
-  ['a step that can’t happen says which line forbids it', async () => { const no = $$('.bench .acts button').find(x => x.getAttribute('aria-disabled') === 'true'); await push(no); await see(/can’t happen now, because line \d+ is false/, '.bench .say'); same('and that line is lit', $$('.bench .ln.hot b').map(x => x.innerText), [/line (\d+)/.exec(text('.bench .say'))[1]]); await picture('lesson-forbidden') }],
+  ['a step that can’t happen says which line forbids it', async () => { const no = $$('.bench .acts button').find(x => x.getAttribute('aria-disabled') === 'true'); await push(no); await see(/can’t happen now, because line \d+ is false/, '.bench .say'); same('and that line is lit', $$('.bench .ln.hot b').map(x => x.innerText), [/line (\d+)/.exec(text('.bench .say'))[1]]); same('Ada has looked already, so this line is false', [name(no), tidy($('.bench .ln.hot').innerText)], ['Ada looks', '9 ∧ b ∉ saw ∪ owners']); await picture('lesson-forbidden') }],
   ['Back, Next step and the arrow keys move along the run', async () => { const at = () => $('.bench .run [aria-current]').dataset.k; await press('Back', '.bench .ctl'); same('Back', at(), '0'); await press('Next step', '.bench .ctl'); same('Next step', at(), '1'); $('.bench [data-k="1"]').focus(); key('ArrowLeft'); same('left', at(), '0'); key('ArrowRight'); same('right', [at(), document.activeElement.dataset.k], ['1', '1']) }],
   ['Check every state finds the run that breaks the promise', async () => { await press('Check every state', '.bench .ctl'); await see(/Follow the run below/, '.bench .say'); await push($$('.run button', $('.bench')).at(-1)); const end = $$('.run button', $('.bench')).at(-1); ok('the last state is the bad one', end.classList.contains('bad') && end.hasAttribute('aria-current')); ok('and the broken line is marked', $('.bench .ln.wrong')); await picture('lesson-broken') }],
   ['Play moves by itself, and nothing is left behind when the reader leaves', async () => { await press('Start again', '.bench .ctl'); await press('Check every state', '.bench .ctl'); await press('Play', '.bench .ctl'); tick(1150); same('it moved', $('.bench [aria-current]').dataset.k, '1'); ok('it can be stopped', all('Pause', '.bench .ctl').length); await go('words'); tick(5000); ok('gone', !$('.bench') && !held.size) }],
@@ -119,6 +122,7 @@ feature('lesson, runs',
       await go('lesson/' + n); const seen = []
       for (const b of $$('.bench')) { $$('.ctl button', b).find(x => x.innerText === 'Check every state')?.click(); $$('.run button', b).at(-1).click(); seen.push(tidy($('.say', b).innerText)); if ($('.loop', b)) ok('where it goes back to', /nothing more happens|back to state \d/.test($('.loop', b).innerText)) }
       for (const s of says) ok(`lesson ${n} says “${s}”`, seen.some(x => x.includes(s)))
+      if (n === 25) same('off the swing it is empty again, as in the first state', $('.bench .loop').innerText, 'back to state 1')
     }
   }],
   ['a machine whose promise holds says so, and can still be moved', async () => { await go('lesson/25'); const q = $$('.bench')[3]; ok('it holds', /It holds in every state. There are 4 states/.test($('.say', q).innerText)); await push(can(q)[0]); same('it moved', $$('.run button', q).length, 2) }],
@@ -170,9 +174,13 @@ feature('practice',
   ['a run that gets stuck says so, and doesn’t claim that a promise broke', async () => { const t = $('.text textarea'); await type('Spec', t.value.replace("lit' = (lit + 1) % 4", "lit < 2 /\\ lit' = lit + 1"), '.write'); await press('Check', '.write'); await see('is stuck', '.answer'); await see('stuck here', '.answer'); ok('no promise broke', !text('.answer .tile').includes('breaks')) }],
   ['a repaired spec holds, with the number of states, also in the list', async () => { await type('Spec', $('.text textarea').value.replace("lit < 2 /\\ lit' = lit + 1", "lit' = (lit + 1) % 3"), '.write'); await press('Check', '.write'); await see('3 states', '.answer'); await see(/Lamp ?It holds/, '.files') }],
   ['a part of TLA+ that this checker can’t do is refused by name', async () => { await type('What to check', 'INIT Init\nNEXT Next\nINVARIANT Dim\nSYMMETRY Perms', '.write'); await press('Check', '.write'); await see(/SYMMETRY/, '.answer'); await see('This is a gap in this checker', '.answer'); await push($('.answer .where')); const t = document.activeElement; same('its line is chosen', t.value.slice(t.selectionStart, t.selectionEnd), 'SYMMETRY Perms') }],
+  ['the chart counts the new states of each step', async () => {
+    await type('Spec', "---- MODULE Lamp ----\nEXTENDS Naturals\nVARIABLES a, b\nInit == a = 0 /\\ b = 0\nNext == (a < 3 /\\ a' = a + 1 /\\ b' = b) \\/ (b < 3 /\\ b' = b + 1 /\\ a' = a)\n====", '.write'); await type('What to check', 'INIT Init\nNEXT Next\nCHECK_DEADLOCK FALSE', '.write'); await press('Check', '.write'); await see('16 states', '.answer')
+    same('as many as there are ways to share the steps', $$('.answer .chart [aria-label]').map(x => +/(\d+) new/.exec(x.getAttribute('aria-label'))[1]), [1, 2, 3, 4, 3, 2, 1])
+  }],
   ['a very long name stays inside its tile', async () => {
     const long = 'TheLampIsNeverBrighterThanSomebodyWouldLikeItToBeAtNight'; await type('Spec', `---- MODULE Lamp ----\nEXTENDS Naturals\nVARIABLE lit\nInit == lit = 0\nNext == lit' = (lit + 1) % 40\n${long} == lit < 39\n====`, '.write'); await type('What to check', `INIT Init\nNEXT Next\nINVARIANT ${long}`, '.write'); await press('Check', '.write'); await see('State 40', '.answer')
-    ok('forty steps, at most 24 bars', $$('.answer .chart > *').length <= 24); same('outside their tile', outside('practice'), []); await picture('practice-long')
+    ok('forty steps, at most 24 bars', $$('.answer .chart > *').length <= 24); same('a bar for two steps', $('.answer .chart [aria-label]').getAttribute('aria-label'), 'After 0 to 1 steps: 2 new states'); same('outside their tile', outside('practice'), []); await picture('practice-long')
   }],
   ['a very large spec can be stopped', async () => { await type('Spec', '---- MODULE Lamp ----\nEXTENDS Naturals\nVARIABLES a, b\nInit == a = 0 /\\ b = 0\nNext == (a\' = a + 1 /\\ b\' = b) \\/ (b\' = b + 1 /\\ a\' = a)\n====', '.write'); await type('What to check', 'INIT Init\nNEXT Next', '.write'); await press('Check', '.write'); await see(/states so far/, '.answer'); await press('Stop', '.answer'); await see('Stopped', '.answer') }],
   ['deleted specs can be put back, the last one first', async () => { await press('New spec'); await type('Name', 'Door', '.write'); await press('Delete Door', '.files'); await press('Delete Lamp', '.files'); await gone('Lamp', '.files ul'); await see('Deleted “Lamp”', '.files'); await press('Undo', '.files'); await see('Deleted “Door”', '.files'); await press('Undo', '.files'); await see('Door', '.files ul'); await see('Lamp', '.files ul') }],

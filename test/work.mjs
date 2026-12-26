@@ -104,6 +104,8 @@ const page = {
   },
   'search finds lessons, words and paragraphs, and leads there'() {
     const C = open(), r = C.does.search(' Fair '), none = C.does.search('qqqq'), p = r.places[0], [, n, i] = p.to.split('/')
+    // every place it leads to really has the word
+    for (const q of ['fair', 'state', 'lock']) for (const { to, at } of C.does.search(q).places) { const [, n, i] = to.split('/'); is(`${q} in ${at}`, plainProse(C.lesson(+n).blocks.filter(b => b.k === 'p')[i - 1].text).toLowerCase().includes(q), true) }
     is('lessons', r.lessons.some(h => h.text === '25 Fair turns' && h.to === 'lesson/25')); is('words', r.words.some(h => h.to === 'words/fairness'))
     is('places', [C.lesson(+n).blocks.filter(b => b.k === 'p')[i - 1].text.toLowerCase().includes('fair'), p.at, /fair/i.test(p.text), p.text.length < 160], [true, `${n}.${i}`, true, true])
     is('nothing', [none.lessons, none.words, none.places, C.does.search(' ').lessons], [[], [], [], []]); is('a number', C.does.search('13').lessons[0].to, 'lesson/13')

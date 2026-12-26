@@ -161,8 +161,9 @@ function save(text, name) {
 }
 const tell = (html, bad) => { if (route[0] !== 'settings') location.hash = 'settings'; setTimeout(() => { $('.told', view).innerHTML = `<div class="msg${bad ? ' bad' : ''}">${html}</div>`; $('.told', view).scrollIntoView({ block: 'center' }) }) }
 const undo = '<div class="btns"><button class="btn" data-do="undo">Undo</button></div>'
+let chooser = null   // held here, or the browser may throw the field away while the reader still looks for the file
 function choose() {
-  const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'
+  const f = chooser = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'
   f.onchange = async () => {
     try {
       copy = await f.files[0].text()

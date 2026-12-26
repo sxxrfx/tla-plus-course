@@ -1,5 +1,5 @@
 // Opens the built course in hidden windows and does what test/app/features.js says. One program, three readers at a time, each with empty data of its own.
-//   windows PAGE FEATURES.js [--pictures FOLDER] [NAME…]
+//   windows PAGE FEATURES.js [--pictures FOLDER] [--stop] [NAME…]     --stop ends at the first thing that is wrong
 import AppKit
 import WebKit
 
@@ -103,6 +103,7 @@ final class Picture: WKScriptMessage { let text: String; init(_ t: String) { tex
         NSApplication.shared.setActivationPolicy(.prohibited)
         var a = Array(CommandLine.arguments.dropFirst())
         if let i = a.firstIndex(of: "--pictures"), i + 1 < a.count { Reader.pictures = URL(fileURLWithPath: a[i + 1]); try? FileManager.default.createDirectory(at: Reader.pictures!, withIntermediateDirectories: true); a.removeSubrange(i...i + 1) }
+        var stop = false; if let i = a.firstIndex(of: "--stop") { stop = true; a.remove(at: i) }
         guard a.count > 1, let script = try? String(contentsOfFile: a[1], encoding: .utf8) else { print("windows PAGE FEATURES.js [--pictures FOLDER] [NAME…]"); exit(2) }
         let began = Date(), page = URL(fileURLWithPath: a[0]), only = a.dropFirst(2)
         let readers = (1...3).map { Reader(page, script, $0) }
@@ -114,7 +115,7 @@ final class Picture: WKScriptMessage { let text: String; init(_ t: String) { tex
         if todo.isEmpty { bad.append("There is no such feature.") }
         await withTaskGroup(of: Void.self) { group in
             for r in readers { group.addTask { @MainActor in
-                while !todo.isEmpty { let (n, f) = todo.removeFirst(), t = Date(); bad += await r.play(f, n); steps += f.steps.count; times.append((f.name, Date().timeIntervalSince(t))) }
+                while !todo.isEmpty && !(stop && !bad.isEmpty) { let (n, f) = todo.removeFirst(), t = Date(); bad += await r.play(f, n); steps += f.steps.count; times.append((f.name, Date().timeIntervalSince(t))) }
             } }
         }
         readers.forEach { $0.leave() }

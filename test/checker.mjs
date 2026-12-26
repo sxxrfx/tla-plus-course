@@ -1,5 +1,5 @@
 // The checker: it says what TLC said, about every spec TLC was ever asked about, and each failing run it shows is a real one.
-import { check, explore, firstStates, nextStates, prepare, stateKey } from '../checker/run.js'
+import { check, explore, firstStates, nextStates, prepare } from '../checker/run.js'
 import { load } from '../checker/mean.js'
 import { INFIX, PREFIX, readExpression, Unreadable } from '../checker/read.js'
 import * as V from '../checker/value.js'
@@ -18,8 +18,10 @@ function sound(r, { files, root, settings }) {
   if (r.levels && (r.levels.length !== r.depth || r.levels.some(n => !n) || r.levels.reduce((a, b) => a + b, 0) !== r.states)) fail(`${r.states} states, ${r.depth} deep, but by steps ${r.levels}`)
   if (!r.trace.length) return
   // the run: it begins where the spec begins, every step is one the spec allows, and it goes wrong at its end and not before
-  const model = prepare(files, root, settings), keys = r.trace.map(x => x.state.includes(undefined) ? null : stateKey(x.state)), last = keys.length - 1
-  const can = (i, k) => i < 0 ? firstStates(model).some(s => stateKey(s) === k) : k === keys[i] || nextStates(model, r.trace[i].state).some(x => stateKey(x.state) === k)
+  const model = prepare(files, root, settings), key = s => s.includes(undefined) ? null : s.map(v => V.show(v)).join('\n'), keys = r.trace.map(x => key(x.state)), last = keys.length - 1
+  // some other step may have no sense, and then it can't be asked whether this one was possible
+  const some = f => { try { return f() } catch (x) { if (x instanceof V.Broken) return true; throw x } }
+  const can = (i, k) => some(() => i < 0 ? firstStates(model).some(s => key(s) === k) : k === keys[i] || nextStates(model, r.trace[i].state).some(x => key(x.state) === k))
   const whole = r.verdict === 'breaks'   // a line without a value may stand in the way of asking again
   for (const [i, k] of keys.entries()) if (whole && k && !can(i - 1, k)) fail(`the run it shows takes a step to state ${i + 1} that the spec doesn’t allow`)
   if (r.kind === 'run' && !(r.loop <= last && can(last, keys[r.loop]))) fail(`the run it shows doesn’t go round: from its end there is no step back to state ${r.loop + 1}`)

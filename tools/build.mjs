@@ -11,9 +11,9 @@ import { homePage } from '../page/screens.js'
 import { open, texts as readTexts } from './texts.mjs'
 
 const HERE = path.resolve(import.meta.dirname, '..'), at = (...p) => path.join(HERE, ...p), read = (...p) => fs.readFileSync(at(...p), 'utf8')
-const quick = process.argv.includes('--look'), OUT = quick ? at('work/look') : at('dist')
+const [how, folder] = process.argv.slice(2), quick = !!how, OUT = path.resolve(folder ?? at(quick ? 'work/look' : 'dist'))
 const fail = t => { console.error(t); process.exit(1) }
-if (process.argv.slice(2).some(a => a !== '--look')) fail('I only know --look. Nothing was built.')
+if (how && !(how === '--look' && !folder || how === '--to' && folder)) fail('I only know --look and --to FOLDER. Nothing was built.')
 
 if (!quick) {
   const runs = [['test/cases.mjs'], ['test/known.mjs'], ['test/lessons.mjs', '--quick'], ['test/page.mjs']].filter(([f]) => fs.existsSync(at(f)))
