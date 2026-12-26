@@ -11,7 +11,7 @@ problems ps-l9-jobs
 @spec weak
 @set SPECIFICATION Spec
 @set PROPERTY Turns
-@expect breaks run
+@expect breaks run 2
 @label GetOn $1 gets on
 @label GetOff $1 gets off
 VARIABLE swing
@@ -70,10 +70,10 @@ Turns == \A p \in Kids : []<>(swing = p)
 
 There is one swing in the park, and two children want it. When one gets off, the swing is empty, and either of them may get on.
 
-Let Ada swing, get off, and swing again. How long can you keep Ben waiting?
+Let Ben swing, get off, and swing again. How long can you keep Ada waiting?
 
 @bench weak swing code=GetOn,GetOff
-Two children and one swing. Ben says it isn’t fair.
+Two children and one swing. Ada says it isn’t fair.
 
 = What fair means here
 
@@ -95,10 +95,10 @@ Every step that `SF` forces is forced at least as much as `WF` would force it. S
 Now every step of the swing gets weak fairness. Is that enough for both children?
 
 @bench weak swing Fair run=check
-found: Ada gets on and off, for ever. Ben never gets on.
+bad: Ben gets on and off, for ever. Ada never gets on.
 The checker looks for a run that is fair and still leaves somebody out.
 
-Why does weak fairness allow that? Look at “Ben gets on”. It is possible while the swing is empty. Then Ada gets on, and it isn’t possible any more. So it is never possible *all the time*, and weak fairness asks for nothing.
+Why does weak fairness allow that? Look at “Ada gets on”. It is possible while the swing is empty. Then Ben gets on, and it isn’t possible any more. So it is never possible *all the time*, and weak fairness asks for nothing.
 
 It is possible *again and again*, though. That is the case for strong fairness.
 
@@ -107,12 +107,12 @@ Getting on is strongly fair now. Getting off needs only the weak kind: a child o
 
 = Somebody has to make it true
 
-`SF` is easy to write. But a spec only asks. In the real park somebody must see to it, or Ben waits for ever in a “correct” design. The usual way is a queue.
+`SF` is easy to write. But a spec only asks. In the real park somebody must see to it, or Ada waits for ever in a “correct” design. The usual way is a queue.
 
 @bench queue swing code=GetOn,GetOff,Fair run=check
 The first in line gets on. Whoever gets off goes to the end.
 
-With a queue the weak kind is enough. When Ben is first in line, nobody can jump in front, so Ben’s step stays possible until it happens. That is why you should always look for the *weakest* fairness that works. Every `SF` in a spec is a job for the people who build it.
+With a queue the weak kind is enough. When Ada is first in line, nobody can jump in front, so Ada’s step stays possible until it happens. That is why you should always look for the *weakest* fairness that works. Every `SF` in a spec is a job for the people who build it.
 
 @ask why: Why don’t we just write `SF` everywhere, to be on the safe side?
 - The checker can’t do it | It can. It only takes a little longer.

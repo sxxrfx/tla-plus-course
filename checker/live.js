@@ -146,8 +146,41 @@ export function* liveness(watch, { formula, top }, starts) {
   walk(at, best.entry)
   round.pop()
   const run = { lead: lead.slice(0, -1).map(n => nodes[n].i), round: [best.entry, ...round].map(n => nodes[n].i) }
-  confirm(run, formula, fair, states)
-  return run
+  const breaks = confirm(formula, fair, states)
+  if (!breaks(run)) throw new Error('the checker found a run and then could not confirm it')
+  const short = shorten(run, breaks)
+  return shortest(starts, steps, short.lead.length + short.round.length, breaks) ?? short
+}
+
+// Tries every run up to this length, the short ones first, and gives up when there are too many.
+function shortest(starts, steps, most, breaks) {
+  let tries = 3000
+  const longer = (path, n) => {
+    const last = path.at(-1)
+    if (path.length < n) { for (const j of steps[last]) if (j !== last && tries > 0) { const found = longer([...path, j], n); if (found) return found } return null }
+    for (let k = n - 1; k >= 0; k--) if ((k === n - 1 || steps[last].includes(path[k])) && tries-- > 0) { const run = { lead: path.slice(0, k), round: path.slice(k) }; if (breaks(run)) return run }
+    return null
+  }
+  for (let n = 1; n <= most && tries > 0; n++) for (const i of starts) { const found = longer([i], n); if (found) return found }
+  return null
+}
+
+// Leaves out standing still, detours and turns that the run doesn't need. After each cut the run is read again.
+function shorten(run, breaks) {
+  for (let tries = 2000; ;) {
+    const { lead, round } = run, all = [...lead, ...round], n = all.length, at = lead.length, cuts = []
+    for (let p = at; p < n; p++) if (round.length > 1) cuts.push({ lead: all.slice(0, p), round: [all[p]] })
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (all[p] !== all[q]) continue
+      if (q < at) cuts.push({ lead: [...all.slice(0, p), ...all.slice(q, at)], round })
+      else if (p < at) cuts.push({ lead: all.slice(0, p), round: [...all.slice(q), ...all.slice(at, q)] })
+      else cuts.push({ lead, round: [...all.slice(at, p), ...all.slice(q)] }, { lead: all.slice(0, p), round: all.slice(p, q) })
+    }
+    const size = r => r.lead.length + r.round.length
+    const better = cuts.filter(r => size(r) < n).sort((a, b) => size(a) - size(b)).find(r => tries-- > 0 && breaks(r))
+    if (!better) return run
+    run = better
+  }
 }
 
 function components(members, out) {
@@ -181,8 +214,8 @@ function components(members, out) {
   return found
 }
 
-// reads the promise again on the run that was found, straight from its meaning, before anyone is told about it
-function confirm({ lead, round }, formula, fair, states) {
+// reads the promise again on a run, straight from its meaning, before anyone is told about it
+const confirm = (formula, fair, states) => ({ lead, round }) => {
   const all = [...lead, ...round], n = all.length, next = p => p + 1 < n ? p + 1 : lead.length
   const value = f => {
     switch (f.k) {
@@ -197,5 +230,5 @@ function confirm({ lead, round }, formula, fair, states) {
       }
     }
   }
-  if (value(formula)[0] || !fair.every(f => value(f)[0])) throw new Error('the checker found a run and then could not confirm it')
+  return !value(formula)[0] && fair.every(f => value(f)[0])
 }

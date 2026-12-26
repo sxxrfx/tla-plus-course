@@ -80,7 +80,7 @@ All == <>(got = <<1, 2, 3, 4>>)        \* In the end Ben has all four parcels.
 
 @spec tired
 @from arrives
-@expect breaks run
+@expect breaks run 2
 Fair == WF_vars(ASend) /\ WF_vars(BSend) /\ WF_vars(BGet) /\ WF_vars(AGet)
 @end
 
@@ -121,7 +121,7 @@ That needs fairness, and you can work out which kind. Ada and Ben can send at an
 @bench arrives flags code=Fair run=check swap=tired
 left: Strong for getting
 right: Weak for all
-found: Every parcel is sent, and every parcel is lost.
+bad: Every parcel is sent, and every parcel is lost.
 The strong kind says that the road isn’t bad every single time. Then all four arrive.
 
 @ask road: Why does one flag work here, when {lesson 17} needed a whole book of old letters?

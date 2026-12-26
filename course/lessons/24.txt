@@ -11,7 +11,7 @@ longer temporal
 @spec lazy
 @set SPECIFICATION Spec
 @set PROPERTY Arrives
-@expect breaks run
+@expect breaks run 2
 @label Press Somebody presses the button
 @label Up Up
 @label Down Down
@@ -40,7 +40,7 @@ Arrives == lit ~> (floor = 3)          \* The promise: whenever the button is li
 
 @spec wanders
 @from lazy
-@expect breaks run
+@expect breaks run 3
 Spec == Init /\ [][Press \/ Move]_vars /\ WF_vars(Move)  \* The last part says: the lift doesn’t stand still for ever while it could move.
 @end
 
@@ -102,13 +102,13 @@ To write the second kind you speak about the rest of the run. Think of the run a
 The promise for our lift is `lit ~> (floor = 3)`. Now let the checker look for a run that breaks it.
 
 @bench lazy hail none run=check
-found: The button is lit, and then nothing happens any more.
+bad: The button is lit, and then nothing happens any more.
 The checker shows a run with an end that repeats for ever.
 
 This is what you learned in {lesson 23}: a machine may stop at any time. So `Spec` alone never makes anything happen. You have to ask for it. The next lift has one more part in its spec, `WF_vars(Move)`. It means that the lift doesn’t stand still for ever while it can move. {lesson 25} is about that part.
 
 @bench wanders hail Spec run=check
-found: Up and down, up and down. It is always about to come.
+bad: Up and down, up and down. It is always about to come.
 Now the lift must move. The checker finds another run that never ends.
 
 It moves, and it still doesn’t come. This one is harder to see, because the lift is busy all the time. The mistake is in the machine: it may turn round before it has been to floor 3.

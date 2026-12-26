@@ -1,6 +1,7 @@
 // Holds one answer of the page's checker against TLC's answer to the same question.
 //   same       both say the same thing, with the same number of states and equally long failing runs
-//              (TLC says a spec with no first state holds; the page says there is nothing to check)
+//              (a run that never ends may be shorter than TLC's, which isn't always the shortest;
+//              TLC says a spec with no first state holds; the page says there is nothing to check)
 //   declined   the page said it can't read the spec, or stopped before the end
 //   lost       TLC stopped before the end or can't read the promise, so there is nothing to compare
 //   cut        both say the same, but TLC couldn't print the last state of its own failing run
@@ -17,7 +18,7 @@ export function judge(a, b) {
   if (a.verdict === 'breaks') {
     if (a.kind !== b.kind) return 'DIFFERENT'
     if (['invariant', 'step', 'stuck', 'start'].includes(a.kind) && Math.max(a.long, 1) !== Math.max(b.long, 1)) return a.long === b.long + 1 && a.long === b.depth ? 'cut' : 'DIFFERENT'
-    return 'same'
+    return a.kind === 'run' && a.long > b.long ? 'DIFFERENT' : 'same'
   }
   return a.verdict !== 'holds' || a.states === b.states ? 'same' : 'DIFFERENT'
 }
