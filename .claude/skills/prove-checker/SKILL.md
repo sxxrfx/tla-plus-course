@@ -23,18 +23,18 @@ The second needs Java and `tla2tools.jar` 1.7.4 (<https://github.com/tlaplus/tla
 
 ## How it works
 
-No verifier runs on this JavaScript, so the real code is tested against a second checker written by other people. For each spec three things must be the same: the verdict, the number of states, and the length of the shortest failing run. `test/judge.mjs` decides that, and says what each word in the output means.
+No verifier runs on this JavaScript, so the real code is tested against a second checker written by other people. For each spec three things must be the same: the verdict, the number of states, and the length of the shortest failing run. A run that never ends may be shorter here than TLC's, because TLC doesn't look for the shortest one. `test/judge.mjs` decides that, and says what each word in the output means.
 
 | What | Which specs | How many |
 | --- | --- | --- |
-| `test/corners.mjs` | written by hand, for the rare parts of the language and for mistakes in the writing | 510 |
-| `test/random.mjs` | small random ones: values, steps, promises (`grow.mjs`), and from seed 1,000,000 on machines that run deeper (`deep.mjs`) | as many as you ask for |
+| `test/corners.mjs` | written by hand, for the rare parts of the language and for mistakes in the writing | 779 |
+| `test/random.mjs` | small random ones: values, steps, promises (`grow.mjs`), from seed 1,000,000 on machines that run deeper (`deep.mjs`), and from 2,000,000 on functions that have no value in some place (`gaps.mjs`) | as many as you ask for |
 | `test/lessons.mjs` | every spec, answer and wrong answer in the 36 lessons | all |
 | `test/corpus.mjs` | every spec in `course/specs` | 402 |
 | `test/values.mjs`, `test/grouping.mjs` | random values, and every pair of signs without brackets | 40 values a module, 9,245 pairs |
-| `test/cases.mjs` | faults found once, each with the answer it must give | 36 |
-| `test/known.mjs` | TLC's kept answers to corners and random specs, so no Java is needed | about 2,500 |
-| `test/broken.mjs` | the checker with one deliberate mistake at a time (`test/faults.mjs`). Each must be noticed | 29 |
+| `test/cases.mjs` | faults found once, each with the answer it must give | 40 |
+| `test/known.mjs` | TLC's kept answers to corners and random specs, so no Java is needed | about 3,400 |
+| `test/broken.mjs` | the checker with one deliberate mistake at a time (`test/faults.mjs`). Each must be noticed | 35 |
 
 ## What a pass doesn't say
 
@@ -72,5 +72,5 @@ Look at what has changed since with `git diff SYNC -- checker/ page/judge.js`. M
 ## When a change is meant
 
 - The checker learns to read something new: add specs that use it to `corners.mjs`, run that file, then `node test/known.mjs --save corners`.
-- The random specs change: `node test/known.mjs --save 1 1000` and `--save 1100000 1000` ask TLC again. This takes some minutes.
+- The random specs change: `node test/known.mjs --save 1 1000`, `--save 1100000 1000` and `--save 2300000 700` ask TLC again. This takes some minutes.
 - Kept answers come from TLC. Never write one by hand.

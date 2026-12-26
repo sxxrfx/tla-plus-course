@@ -6,13 +6,15 @@ import path from 'node:path'
 import { FAULTS } from './faults.mjs'
 
 const HERE = path.resolve(import.meta.dirname, '..')
-// a broken checker may also never end, and that is noticed too
+// a broken checker may also never end, and that is noticed too: after ten times as long as the whole checker takes on this machine
+const takes = {}
 const run = (fault, ...args) => new Promise(done => {
   const p = spawn(process.execPath, ['--import', './test/fault.mjs', ...args], { cwd: HERE, env: { ...process.env, FAULT: fault } })
   let out = ''
   p.stdout.on('data', d => { out += d }); p.stderr.on('data', d => { out += d })
-  const timer = args[0] === 'test/random.mjs' ? null : setTimeout(() => { out += 'never ends'; p.kill('SIGKILL') }, 20000)
-  p.on('close', code => { clearTimeout(timer); done({ failed: code !== 0, out }) })
+  const began = performance.now(), limit = fault === 'none' ? 300000 : Math.max(20000, 10 * takes[args])
+  const timer = args[0] === 'test/random.mjs' ? null : setTimeout(() => { out += 'never ends'; p.kill('SIGKILL') }, limit)
+  p.on('close', code => { clearTimeout(timer); if (fault === 'none') takes[args] = performance.now() - began; done({ failed: code !== 0, out }) })
 })
 const TESTS = [['cases', 'test/cases.mjs'], ['kept answers', 'test/known.mjs', '--first'], ['lessons', 'test/lessons.mjs', '--quick']]
 

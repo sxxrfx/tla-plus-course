@@ -1,8 +1,8 @@
 // Thousands of small random specs, through the page's checker and through the real TLC.
-//   node test/random.mjs FIRST HOW_MANY    from a million on they are machines (test/deep.mjs)
+//   node test/random.mjs FIRST HOW_MANY    from a million on they are machines (test/deep.mjs), from two million on functions with gaps (test/gaps.mjs)
 import fs from 'node:fs'
 import path from 'node:path'
-import { grow } from './deep.mjs'
+import { grow } from './gaps.mjs'
 import { ours, rest } from './ours.mjs'
 import { judge, tell } from './judge.mjs'
 import { tlc, warm, pool, WORK } from './tlc.mjs'

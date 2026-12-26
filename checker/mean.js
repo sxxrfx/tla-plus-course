@@ -17,16 +17,37 @@ const broken = message => { throw new Broken(message) }
 const push = (v, up) => ({ v, up })
 const hop = (e, n) => { while (n-- > 0) e = e.up; return e }
 
+// TLC works out every value of a function as soon as it meets the function, except inside the f of f[x]: there it
+// works out only the value at x. So a function without a value in some place can still be looked up in the others.
+let looking = false
+const within = (late, f) => { const was = looking; looking = late; try { return f() } finally { looking = was } }
+
+// the open state goes on changing, and something worked out later speaks about the state as it is now
+const still = (s, t) => [typeof t === 'string' ? s.slice() : s, Array.isArray(t) ? t.slice() : t]
+
+// what never changes is worked out once, unless it has no value everywhere
+const once = (memo, work) => {
+  if (memo.has) return memo.v
+  if (looking && memo.failed) return work()
+  try { memo.v = within(false, work) } catch (x) {
+    if (!looking || !(x instanceof Broken)) throw x
+    memo.failed = true
+    return work()
+  }
+  memo.has = true
+  return memo.v
+}
+
 // an argument, worked out where it is used, because x' of an argument means the argument in the next state
 class Lazy {
   constructor(code, e, level) { this.code = code; this.e = e; this.level = level }
   get(s, t) {
-    if (this.level === 0) {
+    if (this.level === 0 && !(looking && typeof t === 'string')) {
       if (this.state === 1) return this.v
       if (this.state === 2) throw this.v
       try { this.v = this.code.ev(this.e, s, t); this.state = 1; return this.v } catch (x) { this.v = x; this.state = 2; throw x }
     }
-    if (this.level > 1 || t === PRIMED || t === STARTING) return this.code.ev(this.e, s, t)
+    if (this.level !== 1 || t === PRIMED || t === STARTING) return this.code.ev(this.e, s, t)
     if (this.for !== s) { this.v = this.code.ev(this.e, s, t); this.for = s }
     return this.v
   }
@@ -192,11 +213,17 @@ const COMPILE = {
     return code(n, vals, 0, { ev: (e, s, t) => new V.Fn(names, vals.map(c => c.ev(e, s, t))) })
   },
   functions: (n, cx) => { const a = compile(n.a, cx), b = compile(n.b, cx); return code(n, [a, b], 0, { ev: tag(n.at, (e, s, t) => new V.Functions(needSet(a.ev(e, s, t)), needSet(b.ev(e, s, t)))) }) },
-  field: (n, cx) => { const f = compile(n.f, cx); return code(n, [f], 0, { ev: tag(n.at, (e, s, t) => needFunction(f.ev(e, s, t)).get(n.name)) }) },
+  field: (n, cx) => { const f = compile(n.f, cx); return code(n, [f], 0, { ev: tag(n.at, (e, s, t) => needFunction(f.ev(e, s, t)).whole().get(n.name)) }) },
   apply: (n, cx) => {
     const f = compile(n.f, cx), args = n.args.map(a => compile(a, cx))
     const arg = args.length === 1 ? args[0].ev : (e, s, t) => V.row(args.map(c => c.ev(e, s, t)))
-    return code(n, [f, ...args], 0, { ev: tag(n.at, (e, s, t) => { const g = needFunction(f.ev(e, s, t)); return g.get(arg(e, s, t)) }) })
+    return code(n, [f, ...args], 0, { ev: tag(n.at, (e, s, t) => {
+      const was = looking
+      let g
+      looking = true
+      try { g = needFunction(f.ev(e, s, t)) } finally { looking = was }
+      return g.get(arg(e, s, t), was)
+    }) })
   },
   function: (n, cx) => {
     const b = bounds(n.bounds, cx, n.self), body = compile(n.a, b.cx), free = body.refs.size ? new Set([...body.refs].filter(r => r < cx.depth)) : NONE
@@ -204,16 +231,25 @@ const COMPILE = {
       ev: tag(n.at, (e, s, t) => {
         const sets = b.sets.map(x => needSet(x.ev(e, s, t)))
         const domain = sets.length === 1 ? sets[0] : new V.Product(sets)
-        // the open state goes on changing, and the function speaks about the state as it is now
-        const now = typeof t === 'string' ? s.slice() : s, then = Array.isArray(t) ? t.slice() : t
-        const f = new V.LazyFn(domain, k => body.ev(b.fill(n.self ? push(f, e) : e, k), now, then))
+        if (!looking && !n.self && sets.every(V.listed)) { const keys = domain.list(); return V.Fn.of(keys, keys.map(k => body.ev(b.fill(e, k), s, t))) }
+        const [now, then] = still(s, t)
+        const f = new V.LazyFn(domain, (k, late) => {
+          const was = looking
+          looking = late
+          try { return body.ev(b.fill(n.self ? push(f, e) : e, k), now, then) } finally { looking = was }
+        }, looking || !!n.self)
         return f
       }),
     })
   },
   filter: (n, cx) => {
     const b = bounds([n.bound], cx), body = compile(n.a, b.cx)
-    return code(n, [b.sets[0], inner(body, cx)], 0, { ev: tag(n.at, (e, s, t) => V.filter(needSet(b.sets[0].ev(e, s, t)), v => bool(body, b.fill(e, v), s, t))) })
+    return code(n, [b.sets[0], inner(body, cx)], 0, { ev: tag(n.at, (e, s, t) => {
+      const set = needSet(b.sets[0].ev(e, s, t)), late = looking
+      if (V.listed(set)) return V.filter(set, v => bool(body, b.fill(e, v), s, t))
+      const [now, then] = still(s, t)
+      return V.filter(set, v => within(late, () => bool(body, b.fill(e, v), now, then)))
+    }) })
   },
   map: (n, cx) => {
     const b = bounds(n.bounds, cx), body = compile(n.a, b.cx)
@@ -338,8 +374,8 @@ const COMPILE = {
     if (op === '~') return code(n, [a], 0, { ev: (e, s, t) => !bool(a, e, s, t), tem: e => ({ k: 'not', f: tem(a, e) }) })
     if (op === '-') return use(n, '-.', n.at, [a], cx)
     if (op === 'SUBSET') return code(n, [a], 0, { ev: tag(n.at, (e, s, t) => new V.Pow(needSet(a.ev(e, s, t)))) })
-    if (op === 'UNION') return code(n, [a], 0, { ev: tag(n.at, (e, s, t) => new V.Few(needSet(a.ev(e, s, t)).list().flatMap(x => needSet(x).list()))) })
-    if (op === 'DOMAIN') return code(n, [a], 0, { ev: tag(n.at, (e, s, t) => { const f = needFunction(a.ev(e, s, t)), d = f.domain(); if (V.countable(d)) f.whole(); return d }) })
+    if (op === 'UNION') return code(n, [a], 0, { ev: tag(n.at, (e, s, t) => V.union(needSet(a.ev(e, s, t)))) })
+    if (op === 'DOMAIN') return code(n, [a], 0, { ev: tag(n.at, (e, s, t) => needFunction(a.ev(e, s, t)).domain()) })
     if (op === 'UNCHANGED') {
       if (a.level > 1) stop('UNCHANGED already speaks about the next state, so nothing in it can be primed.', n.at)
       return primes(code(n, [a], 2, {
@@ -554,7 +590,7 @@ function use(n, name, at, args, cx, entry = lookup(cx, name), instance = null) {
       })
     }
     case 'later': {
-      if (!args.length) return code(n, [], 0, { ev: () => entry.v ??= entry.by.code.ev(null, null, null) })
+      if (!args.length) return code(n, [], 0, { ev: () => once(entry, () => entry.by.code.ev(null, null, null)) })
       const put = args.map((a, i) => handOver(a, wants[i], cx, at))
       return code(n, args, 0, { ev: (e, s, t) => entry.by.code.ev(put.reduce((x, p) => push(p(e), x), null), s, t) })
     }
@@ -636,9 +672,9 @@ function use(n, name, at, args, cx, entry = lookup(cx, name), instance = null) {
       if (!args.length && !instance && !free.size && entry.depth === 0 && entry.kind === 'define' && c.level < 2) {
         const memo = entry.memo ??= {}
         c.ev = (e, s, t) => {
-          if (c.level === 0) { if (!memo.has) { memo.v = entry.code.ev(null, s, t); memo.has = true } return memo.v }
+          if (c.level === 0) return once(memo, () => entry.code.ev(null, s, t))
           if (typeof t === 'string') return entry.code.ev(null, s, t)
-          if (memo.for !== s) { memo.v = entry.code.ev(null, s, t); memo.for = s }
+          if (memo.for !== s || memo.late && !looking) { memo.v = entry.code.ev(null, s, t); memo.for = s; memo.late = looking }
           return memo.v
         }
       }

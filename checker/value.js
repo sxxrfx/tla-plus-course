@@ -82,7 +82,8 @@ export class SetV {
   size() { return this.list().length }
   has(v) {
     if (this.sorted === false && this.items.length < 9) return this.items.some(x => equal(v, x))
-    const xs = this.list()
+    let xs
+    try { xs = this.list() } catch (x) { if (this.sorted === false && x instanceof Broken) return this.items.some(x => equal(v, x)); throw x }
     let lo = 0, hi = xs.length - 1
     while (lo <= hi) {
       const mid = (lo + hi) >> 1, c = compare(v, xs[mid])
@@ -185,8 +186,8 @@ export class Functions extends SetV {
   like(b) { return inTurn([this.from, this.to], [b.from, b.to]) }
   has(v) {
     if (v instanceof Named && !v.kind) return false
-    const f = needFunction(v)
-    return equal(f.domain(), this.from) && f.whole().vals.every(x => this.to.has(x))
+    const f = needFunction(v).whole()
+    return equal(f.domain(), this.from) && f.vals.every(x => this.to.has(x))
   }
   list() {
     if (this.items) return this.items
@@ -250,13 +251,28 @@ export class Rows extends Endless {
   like(b) { return compare(this.base, b.base) }
 }
 
-export const cup = (a, b) => lazily(v => a.has(v) || b.has(v), () => new Few([...a.list(), ...b.list()]).list(), () => countable(a) && countable(b))
+// TLC writes these sets out at once when their members already are, and works out any other set where it is asked for
+export const listed = s => s instanceof Few || s instanceof Range
+const some = (s, test) => s instanceof Few ? new Few(s.items.filter(test), s.sorted) : new Few(s.list().filter(test), true)
+const together = items => { const s = new Few(items); s.list(); return s }
+export const cup = (a, b) => {
+  if (listed(a) && !(a.items ?? a.list()).length) return b
+  if (listed(a) && listed(b)) return b.size() ? together([...a.items ?? a.list(), ...b.list()]) : a
+  const [c, d] = listed(b) ? [b, a] : [a, b]  // the written out one is asked first
+  return lazily(v => c.has(v) || d.has(v), () => together([...a.list(), ...b.list()]).list(), () => countable(a) && countable(b))
+}
 export const cap = (a, b) => {
+  if (listed(a)) return some(a, x => b.has(x))
+  if (listed(b)) return some(b, x => a.has(x))
   const [c, d] = countable(a) || !countable(b) ? [a, b] : [b, a]
   return lazily(v => a.has(v) && b.has(v), () => c.list().filter(x => d.has(x)), () => countable(c))
 }
-export const minus = (a, b) => lazily(v => a.has(v) && !b.has(v), () => a.list().filter(x => !b.has(x)), () => countable(a))
-export const filter = (a, test) => countable(a) ? new Few(a.list().filter(test), true) : lazily(v => a.has(v) && test(v), () => a.list(), () => false)
+export const minus = (a, b) => listed(a) ? some(a, x => !b.has(x)) : lazily(v => a.has(v) && !b.has(v), () => a.list().filter(x => !b.has(x)), () => countable(a))
+export const filter = (a, test) => listed(a) ? new Few(a.list().filter(test), true) : lazily(v => a.has(v) && test(v), () => a.list().filter(test), () => countable(a))
+export const union = s => {
+  if (s instanceof Few && s.items.every(x => x instanceof Few)) return together(s.items.flatMap(x => x.items))
+  return lazily(v => s.list().some(x => needSet(x).has(v)), () => together(s.list().flatMap(x => needSet(x).list())).list(), () => s.list().every(x => countable(needSet(x))))
+}
 
 // keys is null for a row, whose names are 1, 2, 3 and so on
 export class Fn {
@@ -293,17 +309,17 @@ export class Fn {
   }
 }
 
-// a function that works out its values only when somebody asks
+// A function that works out its values only when somebody asks. "late" says that functions inside its values may wait too.
 export class LazyFn {
-  constructor(set, rule) { this.set = set; this.rule = rule; this.memo = new Map() }
+  constructor(set, rule, late) { this.set = set; this.rule = rule; this.late = late; this.memo = new Map() }
   domain() { return this.set }
   shape() { return this.whole().shape() }
-  get(k) {
+  get(k, late = this.late) {
     if (this.done) return this.done.get(k)
-    const id = key(k)
+    const id = (late ? '?' : '') + key(k)
     if (this.memo.has(id)) return this.memo.get(id)
     if (!this.set.has(k)) throw new Broken(`This function has nothing at ${show(k, 40)}.`)
-    const v = this.rule(k)
+    const v = this.rule(k, late)
     this.memo.set(id, v)
     return v
   }
@@ -316,7 +332,7 @@ export class LazyFn {
     if (this.done) return this.done.swap(k, change)
     if (!this.set.has(k)) return this
     const v = change(this.get(k)), want = key(k)
-    return new LazyFn(this.set, x => key(x) === want ? v : this.get(x))
+    return new LazyFn(this.set, (x, late) => key(x) === want ? v : this.get(x, late), this.late)
   }
   get keys() { return this.whole().keys }
   get vals() { return this.whole().vals }

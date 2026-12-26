@@ -30,4 +30,10 @@ export const FAULTS = [
   at('mean.js', 'UNCHANGED can’t take apart a list it is handed', 'keep: (e, s, t, k) => { const v = lazy(e); return v instanceof Lazy ? keep(v.code, v.e, s, t, k) : k() },', ''),
   at('mean.js', 'names marked LOCAL can be seen from outside', 'return this.local.has(name) ? undefined : this.names.get(name)', 'return this.names.get(name)'),
   at('order.js', 'names are not put in the order TLC meets them', 'return [...line, ...text]', 'return [...text, ...line]'),
+  at('live.js', 'a run that never ends is longer than it has to be', 'return shortest(starts, steps, short.lead.length + short.round.length, breaks) ?? short', 'return run'),
+  at('mean.js', 'a function without a value somewhere is let through', 'if (!looking && !n.self && sets.every(V.listed))', 'if (false)'),
+  at('mean.js', 'a function is worked out everywhere, also where only one place is asked for', 'looking = true\n      try', 'looking = false\n      try'),
+  at('mean.js', 'a constant without a value is let through', 'if (world.bare)', 'if (false)'),
+  at('value.js', 'a function without a value somewhere is equal to itself', "if (a === b) { if (typeof a === 'object') settle(a); return 0 }", 'if (a === b) return 0'),
+  at('value.js', 'members of two sets put together are never compared', 's.list(); return s }', 'return s }'),
 ]
