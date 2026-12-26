@@ -32,27 +32,27 @@ function ownLine(lesson, spec, r) {
   return gap >= 0 ? at - 1 - gap : null
 }
 
-/** { ok, head, say, line, run: { spec, trace, loop, kind } } */
+/** { ok, open, head, say, line, run: { spec, trace, loop, kind }, levels }. open: nothing is known yet. levels: how many new states each step reached. */
 export function judge(lesson, x, text) {
   if (x.pick) { const o = x.pick[text]; return { ok: !!o?.right, head: o?.right ? 'Yes, that one' : 'No', say: o?.why } }
-  if (!text.trim() || text.replace(/\s/g, '') === x.start.replace(/\s/g, '')) return { ok: false, head: 'Nothing is written yet', say: x.start.includes('==') ? 'Write your answer after the two equals signs.' : 'Write the missing lines.' }
-  let states = 0
+  if (!text.trim() || text.replace(/\s/g, '') === x.start.replace(/\s/g, '')) return { ok: false, open: true, head: 'Nothing is written yet', say: x.start.includes('==') ? 'Write your answer after the two equals signs.' : 'Write the missing lines.' }
+  let good = null
   for (const c of x.cases) {
     const files = filesOf(lesson, c.spec, text), r = answer(...files, limits(x)), rows = text.split('\n').length
     let line = ownLine(lesson, c.spec, r)
     if (!(line >= 1 && line <= rows)) line = null
-    if (r.verdict === c.verdict && (!c.kind || r.kind === c.kind || r.name === c.kind)) { if (r.verdict === 'holds') states ||= r.states; continue }
+    if (r.verdict === c.verdict && (!c.kind || r.kind === c.kind || r.name === c.kind)) { if (r.verdict === 'holds') good ??= r; continue }
     const run = r.trace.length ? { spec: c.spec, trace: r.trace, loop: r.loop, kind: r.kind, names: r.names } : null
-    if (r.verdict === 'unreadable') return { ok: false, head: 'This can’t be read yet', say: r.message, line }
-    if (r.verdict === 'senseless') return { ok: false, head: r.trace.length > 1 ? `The checker stops at state ${r.trace.length}` : 'The checker can’t go on', say: r.message, line, run }
-    if (r.verdict === 'breaks') return { ok: false, head: r.name === 'Right' ? 'That isn’t it yet' : tell(r), say: c.verdict === 'holds' ? c.say ?? '' : '', run }
+    if (r.verdict === 'unreadable') return { ok: false, open: true, head: 'This can’t be read yet', say: r.message, line }
+    if (r.verdict === 'senseless') return { ok: false, open: true, head: r.trace.length > 1 ? `The checker stops at state ${r.trace.length}` : 'The checker can’t go on', say: r.message, line, run }
+    if (r.verdict === 'breaks') return { ok: false, head: r.name === 'Right' ? 'That isn’t it yet' : tell(r), say: c.verdict === 'holds' ? c.say ?? '' : '', run, levels: r.levels }
     return { ok: false, head: r.verdict === 'holds' ? 'It misses a mistake' : tell(r), say: c.say ?? (c.verdict === 'breaks' ? 'This spec is broken on purpose, and your line doesn’t notice.' : '') }
   }
   if (x.same) {
     const d = difference(lesson, x, text)
     if (d) return { ok: false, head: d.head, say: x.same.say ?? 'Follow the run below to its last state.', run: d.run }
   }
-  return { ok: true, head: 'It works', say: states > 1 ? `${plural(states, 'state')}, and everything holds in each one.` : '' }
+  return { ok: true, head: 'It works', say: good?.states > 1 ? `${plural(good.states, 'state')}, and everything holds in each one.` : '', levels: good?.levels }
 }
 
 // Walks through our answer's machine and stops at the first state where the reader's machine moves in another way.

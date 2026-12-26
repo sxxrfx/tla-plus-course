@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TLA+ Course</title>
 <meta name="description" content="Learn TLA+ from school maths up, with a checker that runs inside the page.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4fa6'/%3E%3Cpath d='M8 24V9h16v15M8 24h16M20 17h7' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b1166'/%3E%3Cpath d='M8 24V9h16v15M8 24h16M20 17h7' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E">
 <style>%%LOOK%%</style>
 <script>try{var s=JSON.parse(localStorage['tla-course-2']||'0'),t=s&&s.look&&s.look.theme;if(t&&t!='auto')document.documentElement.dataset.look=t}catch(e){}if(location.hash||s)document.documentElement.classList.add('wait')</script>
 </head>
@@ -18,7 +18,7 @@
 <script>
 // Seven bits in each character; the few that a page or a script would swallow are 128 higher. tools/build.mjs writes it.
 const unpack=s=>{const b=new Uint8Array(s.length*7>>3);let a=0,n=0,k=0;for(let i=0;i<s.length;i++){a=a<<7|s.charCodeAt(i)&127;n+=7;if(n>7)b[k++]=a>>(n-=8)}return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};
-(async()=>{try{const [look,code]=(await unpack(document.getElementById('pack').textContent)).split('\0');document.head.append(Object.assign(document.createElement('style'),{textContent:look}));(0,eval)(code)}catch(e){document.documentElement.className='';document.querySelector('.bar').textContent='The course could not start in this browser. '+e;throw e}})()
+(async()=>{try{const [look,texts,code]=(await unpack(document.getElementById('pack').textContent)).split('\0');document.head.append(Object.assign(document.createElement('style'),{textContent:look}));(0,eval)(code)(JSON.parse(texts))}catch(e){document.documentElement.className='';document.querySelector('.bar').textContent='The course could not start in this browser. '+e;throw e}})()
 </script>
 </body>
 </html>

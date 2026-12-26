@@ -30,7 +30,8 @@ const key = async (k, more = {}) => { document.activeElement.dispatchEvent(new K
 const text = sel => tidy(within(sel).innerText ?? document.body.innerText)
 const see = (t, sel) => until('the words ' + t, () => t instanceof RegExp ? t.test(text(sel)) : text(sel).includes(t))
 const gone = (t, sel) => until(t + ' to go away', () => !text(sel).includes(t))
-const go = async route => { location.hash = route; await sleep(150) }
+// a lesson is ready when its last machine can be moved
+const go = async route => { location.hash = route; await sleep(150); await until('the lesson to be ready', () => !document.querySelector('.lesson[aria-busy]')) }
 // a hidden page doesn't move its drawings, so they are put where they were going before the picture is taken
 const shot = name => { for (const a of document.getAnimations()) try { a.finish() } catch {} return tell('shot', name) }
 const give = file => tell('give', file)

@@ -154,7 +154,9 @@ export function* explore(model, { most = Infinity, every = 200 } = {}) {
   if (watch) watch.states = states
   let made = 0
   const path = i => { const out = []; for (; i >= 0; i = parents[i]) out.unshift({ state: states[i], via: vias[i] }); return out }
-  const result = more => ({ names: model.names, states: states.length, made, depth: depth.length ? depth.at(-1) + 1 : 0, ...more })
+  // how many of the states are how many steps from the start
+  const levels = () => { const n = []; for (const d of depth) n[d] = (n[d] ?? 0) + 1; return n }
+  const result = more => ({ names: model.names, states: states.length, made, depth: depth.length ? depth.at(-1) + 1 : 0, levels: levels(), ...more })
   const fail = (kind, p, trace) => result({ verdict: 'breaks', kind, name: p?.name ?? null, at: p?.at ?? null, module: p?.module, trace })
   const inside = s => model.constraints.every(c => yes(c, s))
   const add = (s, k, parent, v) => {

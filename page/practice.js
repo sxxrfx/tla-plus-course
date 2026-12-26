@@ -1,6 +1,7 @@
 // Practice: the reader's own specs, and the checker beside them.
 import { $, count, esc, SYMBOLS } from './show.js'
 import { bench } from './bench.js'
+import { found, large } from './tiles.js'
 
 let id = null, gone = [], work = null, late = 0, seen = null, parted = '' // seen is the spec as this tab last read or wrote it
 const now = C => C.now.specs.find(s => s.id === id)
@@ -22,6 +23,7 @@ function save(C) {
   }
   seen = now(C)
 }
+const plain = (head, say = '') => `<div class="res"><div class="tile"><h3 class="loud">${head}</h3><p>${say}</p></div></div>`
 const same = s => s.text === seen.text && s.set === seen.set
 /** Another tab has saved something. What is being typed here stays. */
 export function practiceAgain(C, view) {
@@ -66,14 +68,14 @@ function numbers(bad) {
 export function run(C, view) {
   save(C)
   const s = now(C), out = $('.answer', view); if (!s) return
-  if (!s.text.trim()) { out.innerHTML = '<div class="res"><div class="head"><h3>Nothing is written yet</h3></div></div>'; return }
-  out.innerHTML = `<div class="res"><div class="head"><h3>Checking</h3><p data-n></p></div><div class="busy"><i></i></div>${btn('Stop', 'halt')}</div>`
+  if (!s.text.trim()) { out.innerHTML = plain('Nothing is written yet'); return }
+  out.innerHTML = `<div class="res busy"><div class="tile"><div data-n>${large('Checking')}</div>${btn('Stop', 'halt')}</div></div>`
   work = C.run(id, r => {
     if (!out.isConnected) return
-    if (!r.done) { $('[data-n]', out).textContent = `${count(r.states, 'state')} so far`; return }
+    if (!r.done) { $('[data-n]', out).innerHTML = large(count(r.states, 'state')) + '<p>so far</p>'; return }
     work = null
     const root = /-{4,} *MODULE +(\w+)/.exec(s.text)?.[1] ?? 'Spec', set = r.module === '.cfg', mine = set || !r.module || r.module === root, line = r.at && mine ? r.at[0] : null, text = line && (set ? s.set : s.text).split('\n')[line - 1]
-    out.innerHTML = `<div class="res ${r.ok ? 'ok' : 'no'}"><div class="head"><h3>${esc(r.head)}</h3><p>${esc(r.say)}${r.at && !mine ? ` Look at line ${r.at[0]} of ${esc(r.module)}.` : ''}</p></div>${text ? `<button class="where" data-line="${line}"${set ? ' data-set' : ''}><b>Line ${line}${set ? ' of What to check' : ''}</b>${esc(text.trim())}</button>` : ''}${r.unsupported ? '<p class="hint">This is a gap in this checker, and may be fine TLA+. The TLA+ tools can check it.</p>' : ''}${r.trace.length ? '<div class="bench"></div>' : ''}</div>`
+    out.innerHTML = `<div class="res">${found(r, r.at && !mine ? `<p>Look at line ${r.at[0]} of ${esc(r.module)}.</p>` : '')}${text ? `<button class="where" data-line="${line}"${set ? ' data-set' : ''}><b>Line ${line}${set ? ' of What to check' : ''}</b>${esc(text.trim())}</button>` : ''}${r.unsupported ? '<p class="hint">This is a gap in this checker, and may be fine TLA+. The TLA+ tools can check it.</p>' : ''}${r.trace.length ? '<div class="bench"></div>' : ''}</div>`
     if (r.trace.length) { const b = bench($('.bench', out), { specs: { it: { text: s.text, labels: {} } } }, { spec: 'it', trace: r.trace, loop: r.loop, kind: r.kind, names: r.names, bad: r.verdict === 'senseless' ? r.message : undefined }); b.to(b.length - 1) }
     numbers(r.ok || set ? null : line); files(C, view)
   })
@@ -81,7 +83,7 @@ export function run(C, view) {
 export function practiceClick(C, view, b) {
   const d = b.dataset
   if (d.do === 'run') run(C, view)
-  else if (d.do === 'halt') { work?.stop(); work = null; $('.answer', view).innerHTML = '<div class="res"><div class="head"><h3>Stopped</h3><p>Nothing is known about the states I had not seen.</p></div></div>' }
+  else if (d.do === 'halt') { work?.stop(); work = null; $('.answer', view).innerHTML = plain('Stopped', 'Nothing is known about the states I had not seen.') }
   else if (d.do === 'new') { save(C); id = C.does.newSpec().id; location.hash = `practice/${id}` }
   else if (d.do === 'putback') { const last = gone.pop(); C.does.putBack(last); id = last.spec.id; practice(C, view); location.hash = `practice/${id}` }
   else if (d.del) { save(C); gone.push(C.does.remove(d.del)); work?.stop(); work = null; practice(C, view) }

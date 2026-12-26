@@ -2,18 +2,19 @@
 import { $, $$, cap, code, count, esc, look, prose, SYMBOLS } from './show.js'
 import { openCourse, readFilms, readWords, KEY } from './core.js'
 import { bench, drawing, stopAll } from './bench.js'
-import { keepAnswers, lessonAgain, lessonClick, lessonPage, wireLesson, writing } from './lesson.js'
+import { finishLesson, keepAnswers, lessonAgain, lessonClick, lessonPage, wireLesson, writing } from './lesson.js'
 import { mapPage, pick, spotOf } from './map.js'
 import { practice, practiceAgain, practiceClick, practicePage, run, stopPractice } from './practice.js'
 import { homePage, place, placePage, settingsPage, words, wordsPage } from './screens.js'
 import { longerLinks, longerName, longerPage, longerClick, wireLonger } from './longer.js'
 import { filesOf } from './text.js'
+import { point, pointKey } from './tiles.js'
 import { graph } from '../checker/graph.js'
 import TEXTS from 'texts'
 
 const C = openCourse({ lessons: TEXTS.lessons, words: readWords(TEXTS.words), films: readFilms(TEXTS.films), chapters: TEXTS.chapters.trim().split('\n') }, box())
 const view = $('main'), root = document.documentElement
-let route = [], open = null, copy = null
+let route = [], open = null, copy = null, seen = false
 
 function box() { try { localStorage.getItem(KEY); return localStorage } catch { return { getItem() { throw 0 }, setItem() { throw 0 } } } }
 
@@ -24,18 +25,21 @@ const links = () => NAV.map(([k, t]) => `<a href="#${k}"${(NAMES[route[0]] ?? ro
 const SCREENS = {
   home: { page: () => homePage(C), wire: () => {
     const hook = $('[data-hook]', view); if (hook) bench(hook, C.lesson(1), { spec: 'loose', draw: 'door', code: 'none', hello: 'Can you get this door into trouble? Try the buttons.', bad: 'Trouble. The door is open and the bolt sticks out. A checker finds this for you.' })
-    minis()
+    overview()
   } },
   map: { page: () => mapPage(C), title: 'Map', wire: n => { const id = C.heads[n - 1] ? +n : place(C)?.[0] ?? 1; pick(C, view, id); if (n) scrollTo(0, spotOf(id).y - innerHeight / 2) } },
-  lesson: { page: n => lessonPage(C, +n, l => longerLinks(C, l)), title: n => C.heads[n - 1].title, wire: (n, at) => { open = wireLesson(C, view, +n); stand(at) } },
+  lesson: { page: n => lessonPage(C, +n, l => longerLinks(C, l)), title: n => C.heads[n - 1].title, wire: (n, at) => { open = wireLesson(C, view, +n, spot(at)); stand(at) } },
   longer: { page: id => longerPage(C, id), title: () => 'The longer text', wire: (id, at) => wireLonger(C, view, id, at) },
   practice: { page: practicePage, title: 'Practice', wire: id => practice(C, view, id) },
   words: { page: () => wordsPage('words'), title: 'Words', wire: w => words(C, view, 'words', w) },
   symbols: { page: () => wordsPage('symbols'), title: 'Signs', wire: w => words(C, view, 'symbols', w) },
-  place: { page: () => placePage(C, longerName), title: 'My place', wire: minis },
+  place: { page: () => placePage(C, longerName), title: 'My place', wire: overview },
   settings: { page: () => settingsPage(C), title: 'Settings', wire() { } },
 }
-function minis() {
+// the solved lessons light up one after another, the first time the reader sees them
+function overview() {
+  if (!seen) $('.progress', view)?.classList.add('fresh')
+  seen = true
   for (const el of $$('[data-mini]', view)) {
     const l = C.lesson(+el.dataset.mini), b = l.blocks.find(b => b.draw && (b.spec || b.specs)), d = b && drawing(el, b.draw)
     if (d) d.draw(graph(...filesOf(l, b.spec ?? b.specs[0]), { most: 1 }).states[0].see, '', false, {})
@@ -50,7 +54,7 @@ function go() {
   closePop(); closeOver()
   const before = route; route = next
   if (same) { if (route[0] === 'practice') { stopPractice(C); practice(C, view, route[1]) } else words(C, view, ...route); header(); return }
-  if (before[0] === 'lesson' && before[1] === route[1] && route[0] === 'lesson') { stand(route[2]); return }
+  if (before[0] === 'lesson' && before[1] === route[1] && route[0] === 'lesson') { finishLesson(); stand(route[2]); return }
   render()
   if (!(route[0] === 'lesson' && route[2])) scrollTo(0, 0)
   if (before.length) view.focus({ preventScroll: true })
@@ -78,8 +82,9 @@ function bar() { const b = BAR[C.trouble]; $('.bar').innerHTML = b ? `<p>${b[0]}
 C.onchange(bar)
 
 /* Where the reader is in a lesson */
+const spot = at => at && document.getElementById(/^\d/.test(at) ? 'p' + at : at)
 function stand(at) {
-  const el = at && document.getElementById(/^\d/.test(at) ? 'p' + at : at)
+  const el = spot(at)
   if (el) el.scrollIntoView(); else if (at) scrollTo(0, 0)
   spy()
 }
@@ -201,6 +206,10 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter' && t.matches('textarea') && !e.shiftKey) { const lead = /^[ ]*/.exec(t.value.slice(t.value.lastIndexOf('\n', t.selectionStart - 1) + 1, t.selectionStart))[0]; if (lead) { e.preventDefault(); document.execCommand('insertText', false, '\n' + lead) } }
   else if ((e.key === 'Enter' || e.key === ' ') && t.matches('.node')) { e.preventDefault(); pick(C, view, +t.dataset.n) }
 })
+/* Charts: the part under the pointer, or reached with the arrow keys, says its exact value */
+view.addEventListener('pointerover', e => { const c = e.target.closest('.chart'); if (c) point(c, e.target.closest('.chart [aria-label]')) })
+for (const gone of ['pointerout', 'focusout']) view.addEventListener(gone, e => { const c = e.target.closest('.chart'); if (c && !c.contains(e.relatedTarget)) point(c) })
+view.addEventListener('keydown', e => { if (e.target.matches('.chart') && pointKey(e.target, e.key)) e.preventDefault() })
 view.addEventListener('input', e => {
   if (e.target.matches('.field input')) words(C, view, route[0], route[1])
   else if (e.target.matches('.ex textarea')) writing(C, +route[1], e.target)

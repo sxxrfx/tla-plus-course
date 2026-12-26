@@ -20,7 +20,7 @@ The reader chooses colours, size of the text, moving drawings and how signs in s
 Preconditions: Empty data.
 
 - **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF settings`. Every line starts with `ok`, and the command ends with 0.
-- **Colours.** Choose `Blackboard`, then `Paper`. The colour of the page changes each time.
+- **Colours.** Choose `Dark`, then `Light`. The colour of the page changes each time.
 - **Size.** Choose `Large`. The text grows.
 - **Signs.** Choose `As typed`. The spec in lesson 13 shows `/\` in place of ∧.
 - **Keep it.** Close and open the course. Every choice is still there.

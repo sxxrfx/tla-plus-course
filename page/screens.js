@@ -1,6 +1,7 @@
 // The screens that only show things: the list of lessons, words and signs, my place, and settings.
-import { $, cap, code, count, esc, plainProse, prose, SYMBOLS } from './show.js'
+import { $, cap, code, esc, plainProse, prose, SYMBOLS } from './show.js'
 import { film } from './lesson.js'
+import { progress } from './tiles.js'
 
 const btn = (label, doing, more = '') => `<button class="btn ${more}" data-do="${doing}">${label}</button>`
 const ids = (C, a, what) => a.map(n => `<a href="#lesson/${n}" aria-label="${what} lesson ${n}, ${esc(C.heads[n - 1].title)}" title="${esc(C.heads[n - 1].title)}">${n}</a>`).join('') || '<span>nothing</span>'
@@ -14,11 +15,11 @@ export function place(C) {
   const next = (at || C.solved().length) && C.heads.find(l => C.ready(l.id))
   return next ? [next.id, 0] : null
 }
-export const carry = (C, [n, p]) => `<section class="carry"><div><h2>${C.heads[n - 1].title}</h2><p>${p > 1 ? `You stopped at paragraph ${n}.${p}.` : 'This lesson is next.'}</p><a class="btn main" href="#lesson/${n}${p > 1 ? '/' + p : ''}">Carry on</a></div><div class="draw" data-mini="${n}"></div></section>`
+export const carry = (C, [n, p]) => `<section class="tile violet carry"><h2 class="loud">${C.heads[n - 1].title}</h2><div><p>${p > 1 ? `You stopped at paragraph ${n}.${p}.` : 'This lesson is next.'}</p><a class="btn main" href="#lesson/${n}${p > 1 ? '/' + p : ''}">Carry on</a></div><div class="draw" data-mini="${n}"></div></section>`
 export function homePage(C) {
   const at = place(C)
-  return `<div class="page">${at ? carry(C, at) : C.solved().length === C.heads.length ? `<div class="carry"><div><h2>You have solved every lesson</h2><p>Now describe something you know well: a queue at work, a booking page, a game.</p><a class="btn main" href="#practice">Write your own spec</a></div></div>`
-    : `<div class="enter"><div><h1>Find the mistake before you build it</h1><p class="lead">This course teaches TLA+, a language for describing how a machine or a program may move. A checker then tries every move and shows you what goes wrong. School maths is enough.</p><a class="btn main" href="#lesson/1">Start lesson 1</a></div><div class="slot"><div class="bench" data-hook></div></div></div>`}
+  return `<div class="page">${at ? `<div class="tiles">${carry(C, at)}${progress(C)}</div>` : C.solved().length === C.heads.length ? `<div class="tiles"><section class="tile violet carry"><h2 class="loud">You have solved every lesson</h2><div><p>Now describe something you know well: a queue at work, a booking page, a game.</p><a class="btn main" href="#practice">Write your own spec</a></div></section>${progress(C)}</div>`
+    : `<div class="enter"><div class="tile violet"><h1 class="loud">Find the mistake before you build it</h1><p class="lead">This course teaches TLA+, a language for describing how a machine or a program may move. A checker then tries every move and shows you what goes wrong. School maths is enough.</p><a class="btn main" href="#lesson/1">Start lesson 1</a></div><div class="slot"><div class="bench" data-hook></div></div></div>`}
     ${contents(C)}</div>`
 }
 
@@ -37,17 +38,16 @@ export function placePage(C, longerName) {
   const at = place(C), para = m => { const [n, p] = m.split('.').map(Number), b = C.lesson(n)?.blocks.filter(b => b.k === 'p')[p - 1]; return b && { n, p, text: plainProse(b.text) } }
   const marks = C.now.marks.map(para).filter(Boolean).sort((a, b) => a.n - b.n || a.p - b.p), missed = C.missed(), notes = Object.entries(C.now.notes)
   const item = (to, text, more) => `<li><a href="#${to}"><span>${esc(text)}</span><small>${more}</small></a></li>`, short = t => t.length > 130 ? t.slice(0, t.lastIndexOf(' ', 130)) + ' …' : t
-  return `<div class="page"><h1>My place</h1><div class="place">${at ? carry(C, at) : ''}
+  return `<div class="page"><h1>My place</h1><div class="tiles">${at ? carry(C, at) : ''}${progress(C)}</div><div class="place">
     <section><h2>Paragraphs you marked</h2>${marks.length ? `<ul>${marks.map(m => item(`lesson/${m.n}/${m.p}`, short(m.text), `${m.n}.${m.p}`)).join('')}</ul>` : '<p class="empty">Choose the number next to a paragraph, and you will find it again here.</p>'}</section>
     <section><h2>Questions to try again</h2>${missed.length ? `<ul>${missed.map(q => item(`lesson/${q.lesson}/q-${q.id}`, q.ask, `lesson ${q.lesson}`)).join('')}</ul>` : '<p class="empty">Nothing here. A question you got wrong waits here until you get it right.</p>'}</section>
-    <section><h2>Solved</h2><p class="empty">${C.solved().length ? `${count(C.solved().length, 'lesson')} of ${C.heads.length}.` : 'No lesson yet.'}</p></section>
     ${notes.length ? `<section><h2>Notes from the old course</h2>${notes.map(([k, t]) => `<p class="empty"><a href="#longer/${esc(k)}">${esc(longerName(k))}</a></p><pre>${esc(t)}</pre>`).join('')}</section>` : ''}</div></div>`
 }
 
 const seg = (C, k, all) => `<div class="seg" role="group">${all.map(([v, t]) => `<button data-look="${k}" data-v="${v}" aria-pressed="${String(C.now.look[k]) === String(v)}">${t}</button>`).join('')}</div>`
 export const settingsPage = C => `<div class="page"><div class="set"><h1>Settings</h1>
   <h2>How it looks</h2>
-  <div class="line1"><span>Colours</span>${seg(C, 'theme', [['auto', 'Like my computer'], ['light', 'Paper'], ['dark', 'Blackboard']])}</div>
+  <div class="line1"><span>Colours</span>${seg(C, 'theme', [['auto', 'Like my computer'], ['light', 'Light'], ['dark', 'Dark']])}</div>
   <div class="line1"><span>Size of the text</span>${seg(C, 'size', [[16.5, 'Small'], [18.5, 'Medium'], [21, 'Large']])}</div>
   <div class="line1"><span>Drawings move</span>${seg(C, 'motion', [[true, 'Yes'], [false, 'No']])}</div>
   <div class="line1"><span>Signs in specs<small>With maths signs a spec shows ∧. As typed it shows /\\.</small></span>${seg(C, 'maths', [[true, 'Maths signs'], [false, 'As typed']])}</div>

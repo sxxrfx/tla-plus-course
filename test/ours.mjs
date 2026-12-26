@@ -6,6 +6,8 @@ if (!isMainThread) parentPort.on('message', ({ files, root, settings, most }) =>
   const t = performance.now()
   let r
   try { r = check(files, root, settings, { most }) } catch (x) { r = { verdict: 'crash', message: x.stack, states: 0, trace: [] } }
+  // the chart of the page: every state is counted once, and no step from the start is left out
+  if (r.levels && (r.levels.length !== r.depth || r.levels.some(n => !n) || r.levels.reduce((a, b) => a + b, 0) !== r.states)) r = { verdict: 'crash', message: `${r.states} states, ${r.depth} deep, but by steps ${r.levels}`, states: 0, trace: [] }
   parentPort.postMessage({ ms: performance.now() - t, verdict: r.verdict, kind: r.kind, name: r.name, states: r.states, made: r.made, depth: r.depth, message: r.message, at: r.at, module: r.module, unsupported: r.unsupported, long: r.trace.length, loop: r.loop })
 })
 

@@ -3,6 +3,7 @@ import { $, $$, cap, code, esc, prose, SYMBOLS } from './show.js'
 import { bare, filesOf, gloss, places } from './text.js'
 import { bench, drawing, everyRun, everyState } from './bench.js'
 import { worth } from '../checker/graph.js'
+import { columns, progress } from './tiles.js'
 
 const btn = (label, doing, more = '') => `<button class="btn ${more}" data-do="${doing}">${label}</button>`
 const an = w => (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w
@@ -55,12 +56,16 @@ export const film = f => `<a href="https://www.youtube.com/watch?v=${f.yt}" targ
 export function nextRows(C, n) {
   if (!C.solvedOne(n)) return ''
   const opens = C.heads[n - 1].opens, list = opens.length ? opens : C.heads.filter(l => C.ready(l.id)).slice(0, 3).map(l => l.id)
-  return `<h2>${opens.length ? 'What it opens up' : list.length ? 'Where to go now' : 'You have solved every lesson'}</h2>${list.map(k => `<div class="row"><span class="n">${k}</span><a class="t" href="#lesson/${k}">${C.heads[k - 1].title}</a><span class="m">${C.solvedOne(k) ? 'Solved' : ''}</span></div>`).join('')}`
+  return `${progress(C, ` You can now ${C.heads[n - 1].can}.`)}<h2>${opens.length ? 'What it opens up' : list.length ? 'Where to go now' : 'You have solved every lesson'}</h2>${list.map(k => `<div class="row"><span class="n">${k}</span><a class="t" href="#lesson/${k}">${C.heads[k - 1].title}</a><span class="m">${C.solvedOne(k) ? 'Solved' : ''}</span></div>`).join('')}`
 }
 
-export function wireLesson(C, view, n) {
-  const l = C.lesson(n), first = []
-  for (const el of $$('[data-b]', view)) {
+let finish = () => { }
+/** Makes the machines that still wait further down, so that nothing moves when the reader goes there. */
+export const finishLesson = () => finish()
+/** Makes the machines of a lesson. What the reader sees first is ready at once, and the rest a moment later. goal is where they want to stand. */
+export function wireLesson(C, view, n, goal) {
+  const l = C.lesson(n), first = [], page = $('.lesson', view), later = []
+  const machine = el => {
     const b = l.blocks[el.dataset.b]
     if (b.k === 'all') everyState(el, l, b)
     else if (b.k === 'runs') everyRun(el, l, b)
@@ -73,19 +78,24 @@ export function wireLesson(C, view, n) {
       if (b.swap) for (const s of $$('[data-swap]', view)) s.addEventListener('click', () => { for (const o of $$('[data-swap]', view)) o.setAttribute('aria-pressed', o === s); now = make(+s.dataset.swap ? b.swap : b.spec) })
     }
   }
-  for (const el of $$('[data-calc]', view)) {
+  const sums = el => {
     const b = l.blocks[el.dataset.calc], files = b.spec ? filesOf(l, b.spec) : [{ Sum: '---- MODULE Sum ----\nEXTENDS Integers, Sequences, FiniteSets\n====' }, 'Sum', '']
     for (const x of $$('div', el)) {
       const put = () => { const w = worth(...files, $('input', x).value), out = $('output', x); out.textContent = w.value ?? w.trouble; out.className = w.trouble ? 'no' : '' }
       $('input', x).addEventListener('input', put); put()
     }
   }
+  const wire = el => el.dataset.b ? machine(el) : sums(el), top = el => el.getBoundingClientRect().top
+  for (const el of $$('[data-b], [data-calc]', view)) if (later.length || top(el) > (goal ? top(goal) : 0) + innerHeight) later.push(el); else wire(el)
+  const next = () => { if (!page.isConnected) return; if (later.length) wire(later.shift()); if (later.length) setTimeout(next); else page.removeAttribute('aria-busy') }
+  finish = () => { while (later.length) wire(later.shift()) }
+  if (later.length) { page.setAttribute('aria-busy', 'true'); setTimeout(next, 30) }
   for (const el of $$('.ex', view)) {
     const x = l.blocks.find(b => b.k === 'ex' && b.id === el.dataset.ex)
     if (x.pick) $$('[data-pick]', el).forEach((b, i) => { const see = /^\{"[^}]*\}/.exec(x.pick[i].text), host = $('.draw', b); if (see && x.draw) { const see1 = JSON.parse(see[0]); drawing(host, x.draw)?.draw(see1, '', false, {}) } else host.remove() })
     else { const t = $('textarea', el); t.kept = t.value; fit(t) }
   }
-  return { light: k => first[0]?.(k) }
+  return { light: k => { finish(); first[0]?.(k) } }
 }
 let late = 0
 const typed = new Set()
@@ -106,7 +116,7 @@ const fit = t =>{ t.rows = Math.max(t.value.split('\n').length + 1, 4) }
 export function lessonClick(C, n, view, b) {
   const d = b.dataset, l = C.lesson(n)
   if (d.do === 'mark') { C.does.mark(n, +d.p); b.setAttribute('aria-pressed', C.now.marks.includes(`${n}.${d.p}`)); return true }
-  if (d.head) { const h = document.getElementById(d.head); h.scrollIntoView(); h.tabIndex = -1; h.focus({ preventScroll: true }); return true }
+  if (d.head) { finish(); const h = document.getElementById(d.head); h.scrollIntoView(); h.tabIndex = -1; h.focus({ preventScroll: true }); return true }
   if (d.opt) {
     const q = b.closest('[data-q]'), r = C.does.ask(n, q.dataset.q, +d.opt)
     for (const o of $$('[data-opt]', q)) { o.className = o === b ? r.right ? 'right' : 'wrong' : ''; $('b', o).textContent = o === b ? r.right ? 'Right' : 'No' : '' }
@@ -115,7 +125,7 @@ export function lessonClick(C, n, view, b) {
   }
   const el = b.closest('.ex'); if (!el) return false
   keepAnswers(C, n)
-  const x = l.blocks.find(k => k.k === 'ex' && k.id === el.dataset.ex), area = $('textarea', el), done = () => { $('.next', view).innerHTML = nextRows(C, n) }
+  const x = l.blocks.find(k => k.k === 'ex' && k.id === el.dataset.ex), area = $('textarea', el), done = () => { const next = $('.next', view); next.classList.toggle('fresh', !next.innerHTML); next.innerHTML = nextRows(C, n) }
   if (d.pick) {
     const r = C.does.answer(n, x.id, d.pick)
     for (const o of $$('[data-pick]', el)) o.className = o === b ? r.ok ? 'right' : 'wrong' : ''
@@ -129,8 +139,8 @@ export function lessonClick(C, n, view, b) {
     setTimeout(() => {
       if (!out.isConnected) return
       const r = C.does.answer(n, x.id, area.kept = area.value)
-      out.innerHTML = r.ok ? `<div class="res ok"><div class="head"><h3>${r.ours ? 'That is our answer' : r.head}</h3><p>${r.ours ? 'It works, but it doesn’t count as solved. Clear it and write it yourself.' : `${esc(r.say)} ${r.solved ? `You can now ${l.can}.` : ''}`}</p></div></div>`
-        : `<div class="res no"><div class="head"><h3>${esc(r.head)}</h3><p>${r.line ? `Line ${r.line}. ` : ''}${prose(r.say ?? '')}</p></div>${r.run ? '<div class="bench"></div>' : ''}</div>`
+      out.innerHTML = r.ok ? `<div class="res ok"><div class="tile mint head"><div><h3 class="loud">${r.ours ? 'That is our answer' : r.head}</h3><p>${r.ours ? 'It works, but it doesn’t count as solved. Clear it and write it yourself.' : `${esc(r.say)} ${r.solved ? `You can now ${l.can}.` : ''}`}</p></div>${columns(r.levels)}</div></div>`
+        : `<div class="res no"><div class="tile ${r.open ? '' : 'red'} head"><div><h3 class="loud">${esc(r.head)}</h3><p>${r.line ? `Line ${r.line}. ` : ''}${prose(r.say ?? '')}</p></div>${columns(r.levels, r.run ?? {})}</div>${r.run ? '<div class="bench"></div>' : ''}</div>`
       if (r.run) { const b = bench($('.bench', out), l, { ...r.run, draw: x.draw }); b.to(b.length - 1) }
       done()
     }, 20)
