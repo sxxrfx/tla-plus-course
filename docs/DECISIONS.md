@@ -21,3 +21,7 @@
 **The builder checks first.** It writes both files into a new folder and swaps the folders only if every check passed.
 
 **Fairness.** Lesson 25 is new. The fairness pilot of the first version was never judged, so only two of its habits are used, where they are clearer: a run that goes wrong comes before the rule that forbids it, and a question comes before its answer. The pilot itself is the longer text of lesson 25, with every word kept.
+
+**Functions are worked out where TLC does it.** `[x \in S |-> …]` may have no value for some x. TLC notices that as soon as the function is written out, unless only one place of it is looked up. The checker follows the same rule, because otherwise it would pass specs that TLC refuses.
+
+**The script doesn't wait for the first picture.** In a trial the wait showed the text at 22 ms instead of 36, which is as fast as an empty page. It helps only on the very first visit, because later the page opens where the reader stopped and needs the script for that. It also cost 3 MB of memory. It was left out.
