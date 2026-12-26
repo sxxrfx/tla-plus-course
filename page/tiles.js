@@ -32,12 +32,13 @@ export function progress(C, more = '') {
 /** How many new states were found after each step from the start. The step that broke a promise says so. */
 export function columns(levels, { kind, trace = [] } = {}) {
   if (!levels) return ''
+  const [mark, say] = kind === 'stuck' ? ['stuck here', 'here it is stuck'] : ['breaks here', 'here it breaks']
   const broken = kind && kind !== 'run' ? trace.length - 1 : -1, all = Array.from({ length: Math.max(levels.length, broken + 1) }, (_, i) => levels[i] ?? 0)
   if (all.length < 3 || broken < 0 && all.every(n => n === all[0])) return ''   // such a chart would say nothing
   const wide = Math.ceil(all.length / 24), bars = []
   for (let i = 0; i < all.length; i += wide) bars.push({ from: i, to: Math.min(i + wide, all.length) - 1, n: all.slice(i, i + wide).reduce((a, b) => a + b) })
   const most = Math.max(...bars.map(b => b.n), 1), on = broken < 0 ? bars.findIndex(b => b.n === most) : Math.floor(broken / wide)
-  return chart('columns', 'New states after each step', bars.map((b, i) => `<span class="${i === on ? broken < 0 ? 'on' : 'on broke' : ''}" role="img" style="--i:${i}" aria-label="${b.to ? `After ${b.from < b.to ? `${b.from} to ${b.to} steps` : count(b.to, 'step')}` : 'At the start'}: ${count(b.n, 'new state')}${i === on && broken >= 0 ? ', and here it breaks' : ''}">${i === on ? `<b class="${i * 2 > bars.length ? 'left' : ''}">${broken < 0 ? count(b.n, 'state') : 'breaks here'}</b>` : ''}<i style="height:${b.n / most * 100}%"></i></span>`).join(''), 'New states after each step')
+  return chart('columns', 'New states after each step', bars.map((b, i) => `<span class="${i === on ? broken < 0 ? 'on' : 'on broke' : ''}" role="img" style="--i:${i}" aria-label="${b.to ? `After ${b.from < b.to ? `${b.from} to ${b.to} steps` : count(b.to, 'step')}` : 'At the start'}: ${count(b.n, 'new state')}${i === on && broken >= 0 ? `, and ${say}` : ''}">${i === on ? `<b class="${i * 2 > bars.length ? 'left' : ''}">${broken < 0 ? count(b.n, 'state') : mark}</b>` : ''}<i style="height:${b.n / most * 100}%"></i></span>`).join(''), 'New states after each step')
 }
 
 /** What the checker found in a spec of the reader's own. more stands below the words. */

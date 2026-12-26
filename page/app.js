@@ -48,7 +48,10 @@ function overview() {
 }
 
 const read = () => { const [name, ...rest] = location.hash.slice(1).split('/').map(x => { try { return decodeURIComponent(x) } catch { return x } }); return name === 'lesson' && !C.heads[rest[0] - 1] || !SCREENS[name] ? ['home'] : name === 'symbols' ? [name, rest.join('/')] : [name, ...rest] }
+// The first version named its lessons in the address, like #counter. Its links still work: they open the same text here.
+function oldLink() { const id = location.hash.slice(1), was = Object.hasOwn(TEXTS.longer, id) && TEXTS.longer[id]; if (was) history.replaceState(null, '', `#longer/${was.length > 1 ? was[1] + '/' : ''}${id}`) }
 function go() {
+  oldLink()
   const next = read(), same = ['words', 'symbols', 'practice'].includes(next[0]) && next[0] === route[0]
   if (!same) leave()
   closePop(); closeOver()

@@ -9,6 +9,7 @@ The text of the first version is kept whole: 103 places with figures, questions 
 - `longer-read` ticks a text as read.
 - `longer-problem` opens a problem at its own place.
 - `longer-practice` takes a spec to Practice.
+- `longer-old-links` opens the same text for a link to the first version's website, such as `#counter`.
 - `longer-all` opens every link of every lesson.
 
 ## How to get to it (user POV)

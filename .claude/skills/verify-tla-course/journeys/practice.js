@@ -12,6 +12,8 @@ bars[1].dispatchEvent(new PointerEvent('pointerover', { bubbles: true })); ok('t
 c.focus(); await key('End'); ok('the keys', note.innerText === 'After 3 steps: 1 new state, and here it breaks'); await key('ArrowLeft'); return note.innerText
 //// the line in the answer selects that line in the spec
 const w = document.querySelector('.answer .where'); await press(name(w), '.answer'); const t = document.querySelector('.text textarea'); return t.value.slice(t.selectionStart, t.selectionEnd)
+//// a run that gets stuck says so, and doesn't claim that a promise broke
+const spec = document.querySelector('.text textarea').value; await type('Spec', spec.replace("lit' = (lit + 1) % 4", "lit < 2 /\\ lit' = lit + 1"), '.write'); await press('Check', '.write'); await see('is stuck', '.answer'); await see('stuck here', '.answer'); ok('no promise broke', !text('.answer .tile').includes('breaks')); const said = text('.answer .tile'); await type('Spec', spec, '.write'); return said
 //// a repaired spec holds, with the number of states
 await type('Spec', document.querySelector('.text textarea').value.replace('% 4', '% 3'), '.write'); await press('Check', '.write'); await see('3 states', '.answer'); await see('Lamp', '.files'); return text('.answer .tile')
 //// part of TLA+ that this checker can't do is refused by name

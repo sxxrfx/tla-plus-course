@@ -26,7 +26,7 @@ Preconditions: Empty data. The spec `My first spec` is there.
 
 - **Run it.** `.claude/skills/verify-tla-course/run.sh PROOF practice`. Every line starts with `ok`, and the command ends with 0.
 - **Breaks.** Write the spec `Lamp` and press `Check`. `Dim` is broken in state 4 and line 6 is marked.
-- **Chart.** Point at a bar, or use the arrow keys, Home and End. The line below gives its number. The last bar says `breaks here`.
+- **Chart.** Point at a bar, or use the arrow keys, Home and End. The line below gives its number. The last bar says `breaks here`, or `stuck here` when no step was possible.
 - **Long name.** A promise with a very long name breaks in state 40. No word leaves the tile, and forty steps share at most 24 bars.
 - **Repair.** Change `% 4` to `% 3`. It holds with 3 states.
 - **Refused.** Add `SYMMETRY Perms`. The page says that this is a gap in the checker and points at the settings.

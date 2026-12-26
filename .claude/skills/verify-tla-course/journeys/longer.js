@@ -2,6 +2,8 @@
 
 //// a lesson links to it, and it opens with its figures
 await go('lesson/25'); await see('The longer text'); const a = document.querySelector('.more a'); await press(name(a), '.more'); await see('I have read this'); ok('figures', document.querySelectorAll('.old figure svg').length > 3); await shot('longer-1'); return [text('.old h1'), document.querySelectorAll('.old figure svg').length]
+//// links to the lessons and problems of the first version still open the same text
+const went = []; for (const [old, now] of [['counter', 'longer/counter'], ['ps-l1', 'longer/ps-l1'], ['ps-l1-button', 'longer/ps-l1/ps-l1-button']]) { await go(old); await until('the text of ' + old, () => document.querySelector('.old h1, .old h2') && !document.querySelector('.old[aria-busy]')); ok(old + ' leads there', location.hash === '#' + now); went.push(text('.old h1')) } await go('longer/fairness'); return went
 //// a quiz answers
 const q = document.querySelector('.quiz'), r = [...q.querySelectorAll('input')].find(i => i.value === q.dataset.answer); r.scrollIntoView({ block: 'center' }); r.click(); const b = [...q.querySelectorAll('button')][0]; b.scrollIntoView({ block: 'center' }); b.click(); await see('Right.', '.quiz .quiz-feedback')
 //// I have read this is kept
