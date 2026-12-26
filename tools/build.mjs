@@ -81,12 +81,13 @@ function pack(t) {
   if (n) put(a << 7 - n & 127)
   return out
 }
-const [first, later] = read('page/look.css').split('/* later */\n')
+const [first, later] = read('page/look.css').split(/^\/\* PACKED FROM HERE.*\n/m)
+if (!later) throw new Error('page/look.css has lost the line PACKED FROM HERE')
 const small = css => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*/g, '')
 const script = `const TEXTS_ = ${JSON.stringify(texts)}\n${join(at('page/app.js'))}`
 // Shown before the script has started: the first screenful is enough, and the script draws all of it a moment later.
 const home = homePage(open({ getItem: () => null, setItem() { } })).split('</section>').slice(0, 2).join('</section>') + '</section></div></div>'
-const put = { '%%LOOK%%': small(first), '%%HOME%%': home.replace(/>\s+</g, '><'), '%%PACK%%': pack(small(later ?? '') + '\0' + script) }
+const put = { '%%LOOK%%': small(first), '%%HOME%%': home.replace(/>\s+</g, '><'), '%%PACK%%': pack(small(later) + '\0' + script) }
 const files = {
   'index.html': read('page/shell.html').replace(/%%\w+%%/g, k => put[k]),
   'longer.js': `longer('${pack(JSON.stringify(pages))}')\n`,
