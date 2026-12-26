@@ -23,8 +23,8 @@ part() {
   case $said in *'nothing it depends on has changed'*) echo "same    $name" ;; *) echo "passed  $(echo "$said" | tail -1)" ;; esac
 }
 program='test/run.mjs test/make' core='page checker course tools'
-part work --quick $program $core test/work.mjs -- node test/run.mjs work
-part course --quick $program $core test/course.mjs test/specs.mjs -- node test/run.mjs course
+part work "" $program $core test/work.mjs -- node test/run.mjs work
+part course "" $program $core test/course.mjs test/specs.mjs -- node test/run.mjs course
 part checker --quick $program checker page/text.js course/lessons course/specs test/checker.mjs test/judge.mjs test/specs.mjs test/answers.txt -- node test/run.mjs checker
 if [ "$(uname)" = Darwin ]; then part app --quick LICENSE $core test/app -- test/app/run.sh; else echo 'left    app: its windows need a Mac'; fi
 part long --heavy $program checker page/text.js course/specs test/long.mjs test/checker.mjs test/judge.mjs test/specs.mjs test/answers.txt -- node test/run.mjs long
