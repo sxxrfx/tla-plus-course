@@ -27,14 +27,14 @@ No verifier runs on this JavaScript, so the real code is tested against a second
 
 | What | Which specs | How many |
 | --- | --- | --- |
-| `test/corners.mjs` | written by hand, for the rare parts of the language and for mistakes in the writing | 779 |
+| `test/corners.mjs` | written by hand, for the rare parts of the language and for mistakes in the writing | 881 |
 | `test/random.mjs` | small random ones: values, steps, promises (`grow.mjs`), from seed 1,000,000 on machines that run deeper (`deep.mjs`), and from 2,000,000 on functions that have no value in some place (`gaps.mjs`) | as many as you ask for |
 | `test/lessons.mjs` | every spec, answer and wrong answer in the 36 lessons | all |
 | `test/corpus.mjs` | every spec in `course/specs` | 402 |
 | `test/values.mjs`, `test/grouping.mjs` | random values, and every pair of signs without brackets | 40 values a module, 9,245 pairs |
-| `test/cases.mjs` | faults found once, each with the answer it must give | 42 |
-| `test/known.mjs` | TLC's kept answers to corners and random specs, so no Java is needed | about 3,400 |
-| `test/broken.mjs` | the checker with one deliberate mistake at a time (`test/faults.mjs`). Each must be noticed | 36 |
+| `test/cases.mjs` | faults found once, each with the answer it must give | 43 |
+| `test/known.mjs` | TLC's kept answers to corners and random specs, so no Java is needed | about 3,500 |
+| `test/broken.mjs` | the checker with one deliberate mistake at a time (`test/faults.mjs`). Each must be noticed | 37 |
 
 ## What a pass doesn't say
 

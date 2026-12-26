@@ -13,6 +13,7 @@ export const FAULTS = [
   at('run.js', 'an ASSUME is not tested', 'if (!yes(a)) return', 'if (false) return'),
   at('run.js', 'a forgotten next value is let through', "if (open.length) throw", 'if (false) throw'),
   at('run.js', 'too deep for the page counts as a fault of the spec', "x.name === 'InternalError') return { verdict: 'unfinished'", "x.name === 'InternalError') return { verdict: 'senseless'"),
+  at('run.js', 'a promise that names a variable and never uses it counts as constant', 'constant: !p.code.says })), constraints', 'constant: !p.code.level })), constraints'),
   at('live.js', 'weak fairness is forgotten', 'weak = asks.filter(f => !f.strong)', 'weak = []'),
   at('live.js', 'strong fairness counts as weak', 'weak = asks.filter(f => !f.strong), strong = asks.filter(f => f.strong)', 'weak = asks, strong = []'),
   at('live.js', 'standing still is not allowed', '[...new Set([i, ...next])]', '[...new Set(next.length ? next : [i])]'),

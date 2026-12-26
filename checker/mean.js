@@ -2,6 +2,7 @@
 //   ev(e, s, t)     its value, with e the bound names, s the state now and t the state after the step
 //   go(e, s, t, k)  every way to make it true by filling in the state that is still open; k is called for each
 //   level           0 constant, 1 about one state, 2 about a step, 3 about a whole run
+//   says            the same, counting also what is named in it and never used. TLC goes by this when it asks if a promise is constant
 import { Unreadable, readExpression, readModule, readSettings } from './read.js'
 import * as V from './value.js'
 import { inLine } from './order.js'
@@ -77,7 +78,7 @@ const union = codes => {
 
 function code(node, kids, own, methods) {
   const c = {
-    at: node.at, refs: union(kids), level: Math.max(own, ...kids.map(k => k.level)),
+    at: node.at, refs: union(kids), level: Math.max(own, ...kids.map(k => k.level)), says: Math.max(own, ...kids.map(k => k.says ?? k.level)),
     mapped: kids.some(k => k.mapped), primedMap: kids.some(k => k.primedMap), ...methods,
   }
   c.go ??= (e, s, t, k) => bool(c, e, s, t) ? k() : false
@@ -295,7 +296,7 @@ const COMPILE = {
     return code(n, [...arms.flat(), ...other ? [other] : []], 0, { ev: (e, s, t) => pick(e, s, t).ev(e, s, t), go: (e, s, t, k) => pick(e, s, t).go(e, s, t, k) })
   },
   let: (n, cx) => {
-    const scope = Object.assign(new Scope(cx.scope.world, cx.scope.module), { names: new Map(cx.scope.names) }), slots = []
+    const scope = Object.assign(new Scope(cx.scope.world, cx.scope.module), { names: new Map(cx.scope.names) }), slots = [], more = []
     let c = { ...cx, scope }
     for (const d of n.defs) {
       if (d.kind === 'instance') stop('I can’t read INSTANCE inside a LET.', d.at, true)
@@ -304,14 +305,16 @@ const COMPILE = {
         c = bindName(c, d.name, 'lazy', d.at)
         Object.assign(c.bound, { level: body.level, refs: body.refs, mapped: body.mapped, primedMap: body.primedMap })
         slots.push(body)
-      } else define(d, c)
+      } else { define(d, c); more.push(scope.names.get(d.name)) }
     }
     const a = compile(n.a, c)
     const fill = e => { slots.forEach((b, i) => { e = push(new Lazy(b, e, levelNow(b, e, cx.depth + i)), e) }); return e }
-    return code(n, [inner(a, cx), ...slots.map(b => inner({ ...b, level: 0 }, cx))], 0, {
+    const whole = code(n, [inner(a, cx), ...slots.map(b => inner({ ...b, level: 0 }, cx))], 0, {
       ev: (e, s, t) => a.ev(fill(e), s, t), go: (e, s, t, k) => a.go(fill(e), s, t, k),
       parts: e => [[a, fill(e)]], tem: e => tem(a, fill(e)),
     })
+    for (const d of more) whole.says = Math.max(whole.says, d.says)
+    return whole
   },
   lambda: n => stop('LAMBDA can only stand where an operator is handed over.', n.at),
   except: (n, cx) => {
@@ -555,7 +558,7 @@ function handOver(arg, want, cx, at) {
     let c = cx
     for (const p of params) c = bindName(c, p.name, 'lazy', arg.at)
     const body = compile(a, c), refs = inner(body, cx)
-    arg.level = body.level
+    arg.level = body.level; arg.says = body.says
     return e => new Op(body, e, levelNow(refs, e, cx.depth), want.arity)
   }
   if (!arg.operator) stop(`I expected an operator with ${want.arity} arguments here.`, at)
@@ -664,6 +667,7 @@ function use(n, name, at, args, cx, entry = lookup(cx, name), instance = null) {
         through: true, choice: true,
       })
       if (entry.code?.keep) c.keep = (e, s, t, k) => entry.code.keep(env(e), s, t, k)
+      c.says = Math.max(c.says, entry.says ?? 0)
       if (entry.code?.box) c.box = true
       if (entry.code?.angle) c.angle = true
       if (free.size) c.refs = new Set([...c.refs, ...free])
@@ -707,11 +711,11 @@ function define(d, cx) {
   let c = cx
   for (const p of d.params) { c = bindName(c, p.name, p.arity ? 'op' : 'lazy', d.at, p.arity); if (p.arity) c.bound.params = Array.from({ length: p.arity }, () => ({ arity: 0 })) }
   const read = () => {
-    const { level, mapped, primedMap } = entry.code ?? {}
+    const { level, says, mapped, primedMap } = entry.code ?? {}
     entry.code = compile(d.body, c)
-    entry.level = entry.code.level
+    entry.level = entry.code.level; entry.says = entry.code.says
     entry.refs = entry === old ? everything : new Set([...entry.code.refs].filter(r => r < cx.depth))
-    return level !== entry.level || mapped !== entry.code.mapped || primedMap !== entry.code.primedMap
+    return level !== entry.level || says !== entry.says || mapped !== entry.code.mapped || primedMap !== entry.code.primedMap
   }
   read()
   entry.kind = 'define'
@@ -791,7 +795,7 @@ class World {
     if (scope.open && ['assume', 'instance'].includes(u.kind)) stop('Something is announced with RECURSIVE and not written yet. Put its definition before this line.', u.at, true)
     if (u.kind === 'assume') {
       const c = compile(u.a, cx)
-      if (c.level) stop('ASSUME can only speak about things that never change.', u.at)
+      if (c.level) stop('ASSUME can only speak about things that never change, and this names a variable.', u.at, true)
       if (!instance) this.assumes.push({ code: c, at: u.at, name: u.name, module: scope.module })
       if (u.name) scope.add(u.name, { kind: 'define', name: u.name, params: [], arity: 0, depth: 0, level: 0, code: c, refs: NONE, at: u.at, module: scope.module }, u.at)
       return

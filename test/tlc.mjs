@@ -53,7 +53,7 @@ export function read(log) {
   const base = { depth: deep ? Number(deep[1]) : null, made: nums ? num(nums[1]) : null, states: nums ? num(nums[2]) : null, trace, log }
   const said = (verdict, kind, m) => ({ verdict, kind, name: m ? /(?:Invariant|property|Property) (\S+) (?:is|was|line)/.exec(m.text)?.[1] ?? null : null, message: m?.text ?? null, ...base, long: ['invariant', 'start'].includes(kind) && !trace.length && m.code !== 2230 ? 1 : trace.length })
   if (log.endsWith('TOO LATE')) return said('unfinished')
-  if (has(2230) && !/^The invariant of .* is equal to FALSE/.test(has(2230).text)) return said('senseless', null, has(2230))
+  if (has(2230) && !/^The (invariant|property) of .* is equal to FALSE/.test(has(2230).text)) return said('senseless', null, has(2230))
   for (const [code, kind] of [[2104, 'assume'], [2110, 'invariant'], [2107, 'invariant'], [2230, 'invariant'], [2112, 'step'], [2108, 'start'], [2114, 'stuck'], [2116, 'run']]) if (has(code)) return said('breaks', kind, has(code))
   const odd = [2213, 2214, 2115, 2236, 2280].map(has).find(Boolean) ?? messages.find(m => m.code === 1000 && /In evaluation, the identifier \S+ is either undefined/.test(m.text))
   if (odd) return said('refused', null, odd)

@@ -48,6 +48,7 @@ const CASES = [
   ['a PlusCal program without its translation', 'unreadable', null, 0, 0, 'SPECIFICATION Spec\n', `(* --algorithm Count {\n  variables n = 0;\n  { a: n := n + 1 }\n} *)`, /line 4.*PlusCal/],
   ['a PlusCal program with its translation', 'holds', null, 2, 0, plain, `(* --algorithm Count { { a: x := 1 } } *)\n\\* BEGIN TRANSLATION\nInit == x = 0\nNext == x' = 1\n\\* END TRANSLATION`],
   ['a function that calls itself too often for the page', 'unfinished', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0\nNext == x' = x\nf[n \\in Nat] == IF n = 0 THEN 0 ELSE f[n - 1]\nInv == f[200000] = 0`, /deeper than I can follow/],
+  ['a false promise that only names a variable, and no first state', 'empty', null, 0, 0, plain + 'INVARIANT Inv\n', `Init == x = 0 /\\ x = 1\nNext == x' = x\nInv == LET k == x IN 1 = 2`],
   ['a definition that calls itself without end', 'unfinished', null, 0, 0, plain + 'INVARIANT Inv\n', `RECURSIVE Down(_)\nDown(n) == Down(n)\nInit == x = 0\nNext == x' = x\nInv == Down(1) = 0`, /deeper than I can follow/],
 ]
 const real = process.argv[2] === '--tlc' ? await import('./tlc.mjs') : null

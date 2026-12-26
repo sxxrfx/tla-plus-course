@@ -31,7 +31,7 @@ function build(files, root, settingsText) {
   const inside = (p, f) => { try { return f() } catch (x) { if (x instanceof Unreadable) x.module ??= p.module; throw x } }
   const model = {
     world, scope, settings, names, notes: new Set(world.notes), init: [], next: [], fair: [],
-    invariants: settings.invariants.map(x => find(x, 'definition', 1)), constraints: settings.constraints.map(x => find(x, 'definition', 1)),
+    invariants: settings.invariants.map(x => find(x, 'definition', 1)).map(p => ({ ...p, constant: !p.code.says })), constraints: settings.constraints.map(x => find(x, 'definition', 1)),
     starts: [], steps: [], runs: [],
   }
   if (settings.spec) {
@@ -58,8 +58,9 @@ function build(files, root, settingsText) {
     const p = find(set, 'definition', 3)
     inside(p, () => takeApart(p.code, null, (code, e) => {
       const named = { code, e, name: p.name, at: p.at, module: p.module }
-      if (code.level < 2) return model.starts.push(named)
-      if (code.level === 2) throw new Unreadable(`${p.name} speaks about one step. As a promise it needs [][…]_vars around it.`, p.at)
+      if (!p.code.says) return model.invariants.push({ ...named, constant: true })
+      if (code.says < 2) return model.starts.push(named)
+      if (code.says === 2) throw new Unreadable(`${p.name} speaks about one step. As a promise it needs [][…]_vars around it.`, p.at)
       if (code.always && code.always.level < 2) return model.invariants.push({ ...named, code: code.always })
       if (code.always?.level === 2) return model.steps.push({ ...named, code: code.always })
       return model.runs.push({ ...named, formula: tem(code, e) })
@@ -139,7 +140,7 @@ export const nextStates = (model, s) => { const out = []; eachNext(model, s, (st
 // A generator, so the page can draw between slices of work. It gives back the finished result.
 export function* explore(model, { most = Infinity, every = 200 } = {}) {
   // a promise with no variable in it is settled before anything moves
-  for (const p of model.invariants) if (!p.code.level) {
+  for (const p of model.invariants) if (p.constant) {
     let v = true
     try { v = p.code.ev(p.e, null, null) } catch (x) { if (!(x instanceof Broken)) throw x }
     if (v === false) return { verdict: 'breaks', kind: 'invariant', name: p.name, at: p.at, module: p.module, states: 0, trace: [] }
