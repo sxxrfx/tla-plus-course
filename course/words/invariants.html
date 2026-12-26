@@ -1,0 +1,64 @@
+<h1>Find the fact that makes the guarantee inevitable.</h1>
+<p class="lead">Since {{lesson:tcommit}} you have used invariants such as <code>TCConsistent</code>, and TLC has checked them by visiting every reachable state. Now we ask a stronger question: <em>why</em> does the invariant hold? The answer is usually a bigger fact, one that holds even in states that no behavior reaches.</p>
+<div class="goals" data-need="invariant,reachable,stuttering step,interleaving"><ul><li>Tell an invariant from an inductive invariant.</li><li>Name the three things you must show to prove an invariant.</li><li>Ask TLC whether a candidate is inductive.</li><li>Read a counterexample to induction, and say what it does and does not mean.</li><li>Strengthen a candidate with a fact that links several variables.</li></ul></div>
+<!--fig:regions-->
+<p>An invariant is true in every reachable state. An <strong>inductive invariant</strong>, Inv, says more. Every <code>Next</code> step from <em>any</em> state where Inv is true leads to a state where Inv is still true, including states that <code>Init</code> never reaches. In {{fig:regions}}, Inv is the blue plate, and no wire leaves it. This idea replaces a walk through a graph that may be enormous with one local argument about single steps. You have to show three things:</p>
+<pre><code>\* Proof obligations, not a standalone module:
+Init =&gt; Inv
+Inv /\ [Next]_vars =&gt; Inv'
+Inv =&gt; Safety</code></pre>
+<p>In words:</p>
+<ol><li>Inv is true at the start.</li><li>Every allowed step keeps Inv true.</li><li>Inv implies the property you actually wanted.</li></ol>
+<div class="callout def"><p>An <dfn>inductive invariant</dfn> is a formula that is true in every initial state and that every step keeps true, starting from any state where it holds.</p></div>
+<p>This is the same pattern as proof by induction in mathematics: a base case, then a step case. For a state formula, a stuttering step keeps it true automatically, so the middle line is often written with <code>Next</code> alone.</p>
+<details class="answer"><summary>Exercise: what if Inv is so strong that Init does not imply it?</summary><p>Then it cannot prove the theorem you want. An argument about steps inside a region that the system never enters says nothing about your real initial states. Always check the base case before the step case.</p></details>
+<h2>Worked example: money on its way</h2>
+<p>An app moves one unit of money from Alice to Bob through a worker. <code>Debit</code> and <code>Credit</code> are separate actions, like the steps in {{lesson:inventory}}.</p>
+<pre><code>---------------- MODULE Transfer ----------------
+EXTENDS Naturals
+VARIABLES alice, transit, bob
+vars == &lt;&lt;alice, transit, bob&gt;&gt;
+Init == alice = 2 /\ transit = 0 /\ bob = 0
+Debit == /\ alice = 2           \* one transfer only
+         /\ alice' = alice - 1
+         /\ transit' = transit + 1
+         /\ UNCHANGED bob
+Credit == /\ transit &gt; 0
+          /\ transit' = transit - 1
+          /\ bob' = bob + 1
+          /\ UNCHANGED alice
+Next == Debit \/ Credit
+Spec == Init /\ [][Next]_vars
+TypeOK == /\ alice \in 0..2
+          /\ transit \in 0..2
+          /\ bob \in 0..2
+Naive == alice + bob = 2
+BobAtMostOne == bob &lt;= 1
+Inv == TypeOK /\ alice + transit + bob = 2
+\* Start TLC from every state a candidate allows:
+IndCandidate == TypeOK /\ BobAtMostOne
+=================================================</code></pre>
+<!--fig:run-->
+<p>The natural first guess fails. TLC reports that <code>Naive</code> (<code>alice + bob = 2</code>) is violated after one step. The money is not lost. It is just in a place your invariant was not looking. <code>Inv</code> counts the third place, and it holds. The normal check visits only the 3 states in the green plate of {{fig:regions}}.</p>
+<h2>Asking TLC whether a fact is inductive</h2>
+<p>TLC can test the step case directly, on a finite set of values. Replace the initial formula with the candidate invariant, so that TLC starts from <em>every</em> state the candidate allows.</p>
+<pre><code>INIT Inv
+NEXT Next
+INVARIANT Inv
+CHECK_DEADLOCK FALSE</code></pre>
+<p>This run starts from all 6 states in the blue plate, and TLC reports no error. So <code>Inv</code> is inductive on this finite set of values.</p>
+<p>Now try <code>BobAtMostOne</code>. It holds in all 3 reachable states, so it passes as an ordinary invariant. But if you start from <code>TypeOK /\ BobAtMostOne</code> instead, TLC finds the dashed wire. From alice = 0, transit = 1, bob = 1, the step <code>Credit</code> gives bob = 2.</p>
+<p>A trace like this is called a <strong>counterexample to induction</strong>. It does not mean the system has a bug, because the state it starts from is unreachable. It means your fact is too weak to explain itself. You must make it stronger, or give it up.</p>
+<div class="callout def"><p>A <dfn>counterexample to induction</dfn> is a step that starts in a state where the candidate holds and ends in a state where it does not.</p></div>
+<details class="answer"><summary>Predict: change Credit so that it raises bob without lowering transit. Separately, change Debit so that it lowers alice without raising transit. Does Inv catch both?</summary><p>Yes, in different ways. TLC's trace for the bad Credit reaches a total of 3, after two steps. For the bad Debit, it reaches a total of 1, after one step. Two different bugs are caught by one equation that says the total stays the same. With several transfers, you would need to track each one separately. A single number <code>transit</code> cannot tell you that one transfer was credited twice and another was never credited.</p></details>
+<p>Check the argument by hand as well. <code>Init</code> gives 2 + 0 + 0 = 2. In <code>Debit</code>, taking one away and adding one cancel out. In <code>Credit</code>, the guard <code>transit &gt; 0</code> keeps the values in range, and again the two changes cancel. Each action moves the unit from one place to another and keeps the total the same.</p>
+<h2>Back to the ticket</h2>
+<p><code>NoOverselling</code> from {{lesson:inventory}} looks like the property you want, and it is true. Is it inductive? Start TLC from all states where <code>TypeOK /\ NoOverselling</code> is true. It reports a violation, starting from <code>remaining = 1, booked = {B}</code> and taking the step <code>Reserve(A)</code>.</p>
+<!--fig:cti-->
+<p>The red wires in {{fig:cti}} start from states where the stock count and the bookings disagree. The missing fact links the two variables. It is <code>Conservation</code>: <code>remaining + Cardinality(booked) = 1</code>. Start TLC from <code>TypeOK /\ Conservation</code>, and it finds 3 states and no error. Because <code>remaining</code> is at least 0, Conservation also implies that there is at most one booking. Facts that link several variables, like this one, usually do more work than separate limits on each variable.</p>
+<div class="callout"><p>This check covers only the values you gave TLC. It can quickly show that a candidate is wrong, and a pass is good evidence, but it is not a theorem for all values. {{lesson:proofs}} builds the proof itself.</p></div>
+<details class="answer"><summary>Predict: does this proof that the total is conserved show that Bob eventually receives the money?</summary><p>No. The behavior may stay at alice = 1, transit = 1, bob = 0 forever. <code>Credit</code> is possible but not required. Safety says where the money is. Making sure it reaches Bob needs the fairness of {{lesson:fairness}}.</p></details>
+<div class="quiz" data-answer="1" data-explain="Inductive means no allowed step leaves the set, starting from any state in it. BobAtMostOne is an example that holds on reachable states and still fails this test."><fieldset><legend>Which is true of every inductive invariant that Init implies?</legend><label><input type="radio" name="q-invariants" value="0">It describes exactly the reachable states</label><label><input type="radio" name="q-invariants" value="1">It holds in every reachable state, and may also allow unreachable ones</label><label><input type="radio" name="q-invariants" value="2">It is the same as any true invariant</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>An invariant is true in every reachable state. An inductive invariant is also kept true by every step from any state where it holds.</li><li>To prove a property P, find an inductive invariant Inv and show three things: <code>Init</code> implies Inv, every step keeps Inv, and Inv implies P.</li><li>To test the step case with TLC, use the candidate as the initial formula, so that TLC starts from every state the candidate allows.</li><li>A counterexample to induction starts from an unreachable state. It is not a bug in the system. It shows that the candidate is too weak.</li><li>Facts that link several variables, such as “the total stays the same”, are usually the ones that are inductive.</li><li>This TLC check covers only the values you chose. It is good evidence, not a proof.</li></ul>
+<p class="resources"><a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/tla/inductive-invariant.pdf">Using TLC to Check Inductive Invariance</a> explains how finite checks can help you develop candidate invariants.</p>

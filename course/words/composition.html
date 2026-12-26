@@ -1,0 +1,128 @@
+<h1>Reuse definitions without hiding assumptions.</h1>
+<p class="lead">In {{lesson:implementation}} you read a spec as a formula, and you used <code>INSTANCE</code> to compare two specs. Formulas can also be joined with “and”. That is how you combine components, and it behaves differently from what you might expect if you think of running programs side by side.</p>
+<div class="goals" data-need="implements,frame condition,stuttering step,intersection,liveness"><ul><li>Say what joining two specs with “and” means.</li><li>Explain why two components written separately may be able to do nothing together.</li><li>Reuse a module by replacing its parameters.</li><li>Read <code>LOCAL</code>, <code>CASE</code> and <code>\EE</code>.</li><li>Check what each component assumes about the others.</li></ul></div>
+<!--fig:grid-->
+<h2>Combining components needs an agreement about steps</h2>
+<p>Writing <code>SpecA /\ SpecB</code> keeps only the behaviors that both specs allow. It is the intersection of the two sets of behaviors. It is not an instruction to run two programs in turn. Here is the experiment behind {{fig:grid}}. Each component is first written as if it owned the whole state:</p>
+<pre><code>---------------- MODULE Frames ----------------
+VARIABLES x, y
+vars == &lt;&lt;x, y&gt;&gt;
+Init == x = 0 /\ y = 0
+\* Each component written as if it owned the whole state:
+A == x = 0 /\ x' = 1 /\ y' = y
+B == y = 0 /\ y' = 1 /\ x' = x
+SpecA == Init /\ [][A]_vars
+SpecB == Init /\ [][B]_vars
+Conjoined == [A]_vars /\ [B]_vars
+Interleaved == A \/ B
+\* Each component constrains only its own variable:
+OwnX == x = 0 /\ x' = 1
+OwnY == y = 0 /\ y' = 1
+OwnVars == [OwnX]_x /\ [OwnY]_y
+===============================================</code></pre>
+<div class="table-wrap"><table><thead><tr><th>Next-state relation</th><th>Distinct states</th><th>Steps allowed</th></tr></thead><tbody>
+<tr><td><code>Conjoined</code> (what <code>SpecA /\ SpecB</code> means)</td><td>1</td><td>Only stuttering</td></tr>
+<tr><td><code>Interleaved</code> (<code>A \/ B</code>)</td><td>4</td><td>The solid arrows</td></tr>
+<tr><td><code>OwnVars</code></td><td>4</td><td>The solid and dashed arrows</td></tr></tbody></table></div>
+<div class="callout def"><p>To <dfn class="plain">compose</dfn> two specs is to join them with “and”. The result allows only the behaviors that both specs allow.</p></div>
+<p>The first row is the trap. <code>A</code> requires y to stay the same, and <code>B</code> requires y to change. No step can satisfy both, so all the combined system can do is stutter. TLC reports no error, because a system that does nothing breaks no safety property.</p>
+<p>So when you combine components that take turns, write each action for the whole system, with frame conditions that fit together. If you want components to take steps at the same moment, each component must constrain only the variables it owns.</p>
+<div class="callout def"><p><dfn>Assume-guarantee</dfn> reasoning says that a component guarantees G, as long as its environment satisfies A.</p></div>
+<p>When you use this kind of reasoning, check that the other components really provide A. Watch out for circles. Two components that each assume the other will eventually respond may prove nothing useful when combined. A circular assumption about progress needs a real argument.</p>
+<details class="answer"><summary>Predict: is the clean TLC result for Conjoined good news?</summary><p>No. TLC found no error in 1 state. When the state count is far below what you expected, investigate. A liveness property would have failed here.</p></details>
+<h2>Module tools you have not needed yet</h2>
+<p>You know <code>EXTENDS</code> and named instances. Replacing parameters lets you reuse a whole model. This puts the queue from {{lesson:fifo}} into a job system:</p>
+<pre><code>---------------- MODULE JobQueue ----------------
+CONSTANT Jobs
+VARIABLE pending
+Queue == INSTANCE BoundedFIFO
+    WITH Values &lt;- Jobs, Capacity &lt;- 2, q &lt;- pending
+Spec == Queue!Spec
+QueueSafe == Queue!TypeOK
+=================================================</code></pre>
+<!--fig:subst-->
+<p>TLC finds the same 7 states as before, since only the names changed. <code>Queue!TypeOK</code> is the full name of the definition <code>TypeOK</code> inside that instance.</p>
+<p>You have also met <code>LET</code>, <code>CHOOSE</code> and <code>RECURSIVE</code> in the lectures. Two more tools belong with them. This module runs under TLC, and its <code>ASSUME</code> lines pass:</p>
+<pre><code>---------------- MODULE LangTools ----------------
+EXTENDS Naturals
+Outcome(x) == CASE x = 0 -&gt; "empty"
+                [] x &gt; 0 -&gt; "ready"
+Pick == CHOOSE x \in {"A", "B"}: TRUE
+RECURSIVE Fact(_)
+Fact(n) == IF n = 0 THEN 1 ELSE n * Fact(n-1)
+LOCAL Helper == 41
+Exported == Helper + 1
+ASSUME Outcome(0) = "empty" /\ Outcome(3) = "ready"
+ASSUME Pick = Pick /\ Pick \in {"A", "B"}
+ASSUME Fact(4) = 24 /\ Exported = 42
+VARIABLE v
+Spec == v = Pick /\ [][v' = Pick]_v
+Stable == v = Pick
+==================================================</code></pre>
+<p><code>LOCAL</code> stops a helper definition from being visible to modules that use this one. It does not make any state private to a thread. <code>CASE</code> picks a branch whose condition is true. If several conditions can be true at once, do not rely on the order of the branches. And if it is possible that no condition is true, add an <code>OTHER</code> branch, because otherwise TLC stops with “Attempted to evaluate a CASE with no conditions true”.</p>
+<p><code>\EE h : F</code> is the temporal version of “there exists”. It hides a variable across a whole behavior: a behavior satisfies it if <em>some</em> sequence of values for <code>h</code> makes F true. That is different from the ordinary <code>\E</code>, which works one state at a time. It is how you write a spec with its internal variables hidden. But TLC does not accept it, and reports “TLC cannot handle the temporal formula”.</p>
+<details class="answer"><summary>Predict: does <code>CHOOSE x \in {"A","B"}: TRUE</code> mean that TLC will try both values at every step?</summary><p>No. It stands for one unspecified value, the same one every time. That is why <code>Stable</code> holds above, and TLC finds 1 state. To explore both values, write <code>\E x \in S: Action(x)</code>.</p></details>
+<div class="quiz" data-answer="2" data-explain="The conjunction keeps only behaviors accepted by both specifications. It can restrict the system more than intended, or, as in Conjoined, rule out all progress."><fieldset><legend>What does SpecA /\ SpecB mean?</legend><label><input type="radio" name="q-composition" value="0">Run A, then run B</label><label><input type="radio" name="q-composition" value="1">Automatically merge conflicting updates</label><label><input type="radio" name="q-composition" value="2">Behaviors must satisfy both specifications</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Worked example: search, selection and caching together</h2>
+<p>A search screen has four parts: the text the user typed, a request that runs in the background, the results on screen, and the result the user has selected. You could check each part alone. The service returns matches, the cache stores responses, and selection picks a row that exists. The combination can still be wrong when responses arrive in a different order from the requests.</p>
+<!--fig:seq-->
+<pre><code>---------------- MODULE SearchUI ----------------
+EXTENDS Naturals
+CONSTANTS MaxGen, NoSelection
+VARIABLES generation, inflight, shownGen, results, selected
+vars == &lt;&lt;generation, inflight, shownGen, results, selected&gt;&gt;
+Rows(g) == {&lt;&lt;g, 1&gt;&gt;, &lt;&lt;g, 2&gt;&gt;}
+Init == /\ generation = 0
+        /\ inflight = {}
+        /\ shownGen = 0
+        /\ results = {}
+        /\ selected = NoSelection
+Input ==
+    /\ generation &lt; MaxGen
+    /\ LET g == generation + 1 IN
+         /\ generation' = g
+         /\ inflight' = inflight \cup {[gen |-&gt; g, rows |-&gt; Rows(g)]}
+    /\ UNCHANGED &lt;&lt;shownGen, results, selected&gt;&gt;
+ShowResponse(r) ==
+    /\ r \in inflight
+    /\ r.gen = generation
+    /\ shownGen' = r.gen
+    /\ results' = r.rows
+    /\ selected' = NoSelection
+    /\ inflight' = inflight \ {r}
+    /\ UNCHANGED generation
+DropStale(r) ==
+    /\ r \in inflight
+    /\ r.gen # generation
+    /\ inflight' = inflight \ {r}
+    /\ UNCHANGED &lt;&lt;generation, shownGen, results, selected&gt;&gt;
+Select(row) ==
+    /\ row \in results
+    /\ selected' = row
+    /\ UNCHANGED &lt;&lt;generation, inflight, shownGen, results&gt;&gt;
+Next == \/ Input
+        \/ \E r \in inflight: ShowResponse(r) \/ DropStale(r)
+        \/ \E row \in results: Select(row)
+Spec == Init /\ [][Next]_vars
+Status == CASE shownGen = 0 -&gt; "empty"
+            [] shownGen = generation -&gt; "ready"
+            [] shownGen &lt; generation -&gt; "loading"
+SelectionValid == selected = NoSelection \/ selected \in results
+SettlesOnLatest ==
+    inflight = {} /\ generation &gt; 0 =&gt; shownGen = generation
+StatusKnown == Status \in {"empty", "ready", "loading"}
+=================================================</code></pre>
+<pre><code>SPECIFICATION Spec
+CONSTANTS MaxGen = 2
+          NoSelection = NoSelection
+INVARIANT SelectionValid SettlesOnLatest StatusKnown
+CHECK_DEADLOCK FALSE</code></pre>
+<p>TLC finds 16 distinct states, and all three invariants hold. <code>Status</code> uses <code>CASE</code>. It needs no <code>OTHER</code>, because its conditions cover every reachable state, as <code>StatusKnown</code> confirms. <code>SettlesOnLatest</code> says that once no request is in flight, the screen shows the latest generation.</p>
+<p>Two changes of one line each break two different contracts:</p>
+<ul><li>Delete the guard <code>r.gen = generation</code>, and TLC reports that <code>SettlesOnLatest</code> is violated after 4 steps. That is the red message in {{fig:seq}}.</li><li>Replace <code>selected' = NoSelection</code> with <code>UNCHANGED selected</code>, and <code>SelectionValid</code> fails after 5 steps. The user picks a row from generation 1, generation 2 arrives, and the selection now names a row that is no longer on screen.</li></ul>
+<p>The request component guarantees that every response carries the generation of its request. The display relies on that, and in turn guarantees that it never shows an out-of-date response. The cache must also keep the right key. If results depend on the query, the customer account, the language and the user's permissions, then caching by the query alone breaks the combination. Each lookup is consistent with its own key, but the key is incomplete.</p>
+<p>If the screen keeps old results on purpose while new ones load, the <code>"loading"</code> status above says so. That is better than claiming a stricter invariant and then hiding its violations. A design policy is part of the model.</p>
+<details class="answer"><summary>Exercise: why might a cache keyed only by the query show one account another account's results?</summary><p>Two accounts can send the same query but be allowed to see different results. If the account, or something equivalent that captures permissions, is missing from the key, one account's cached response may be reused for the other. To expose the missing part of the key, model two accounts, one shared query, and two different expected sets of results.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li><code>SpecA /\ SpecB</code> allows only the behaviors that both specs allow.</li><li>If each component is written as if it owned the whole state, their frame conditions can contradict each other. Then the combination can only stutter, and TLC reports no error.</li><li>A very small state count is a warning. Compare it with what you expected.</li><li>Assume-guarantee reasoning works only if the other components really provide what each one assumes.</li><li><code>INSTANCE ... WITH</code> reuses a whole module under new names.</li><li><code>CASE</code> needs an <code>OTHER</code> branch unless its conditions cover every state. <code>CHOOSE</code> gives one fixed value, not every value.</li><li>Parts that are each correct can be wrong together, for example when responses arrive in a different order from the requests.</li></ul>
+<p class="resources"><a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/tla/book.html">Specifying Systems</a>, especially the parts on composition, the meaning of modules, and the language's operators. Keep its published corrections next to the book.</p>

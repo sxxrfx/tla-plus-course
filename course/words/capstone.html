@@ -1,0 +1,141 @@
+<h1>Design a system whose failures cross boundaries.</h1>
+<p class="lead">No single pattern protects a payment service. The work is to build a series of contracts and to connect what each one assumes.</p>
+<div class="goals" data-need="idempotent,fencing token,joint consensus,two-phase commit,refinement mapping,durable"><ul><li>Break a large design into layers, each with its own contract.</li><li>Write a separate property for each kind of failure.</li><li>Plan a series of small models in place of one large one.</li><li>Follow one order through a retry in another region.</li><li>Vary a constant to find out why a check passed.</li></ul></div>
+<p>This lesson brings five earlier ones together: {{lesson:idempotency}} for retries, {{lesson:fencing}} for out-of-date authority, {{lesson:reconfiguration}} for changing membership, {{lesson:transactions}} for shared outcomes, and {{lesson:refinement}} for connecting the layers. Each of those lessons looked at one failure on its own. Here they meet.</p>
+<p>You are building a payment service. It has two account shards (a <strong>shard</strong> is one part of the data, stored on its own servers), leaders in different regions, retried requests, a decision service that stores its decisions safely, events sent in the background, and changes of membership. The architecture is a study design, not a verified payment protocol.</p>
+<div class="callout def"><p>A <dfn class="plain">shard</dfn> is one part of the data, stored on its own servers.</p></div>
+<!--fig:arch-->
+<p>Read {{fig:arch}} one band at a time, as each plate lights up. A failure in one band has a different cure from a failure in the next, and the authority column on the right can damage any of them. Do not try to build one enormous model first.</p>
+<h2>Start with an exact contract</h2>
+<p>For each transfer ID t, fix the source account, the destination account and the amount. A request with the same ID but different arguments must be rejected, or handled by an explicit policy. Keep five stages apart: accepted, prepared, committed, applied and acknowledged. The reply to the client is only an observation. It does not define the moment the money moved.</p>
+<p>At the simplest level, a transfer updates both balances in one indivisible step, or leaves them unchanged. Refining that needs care. If the real debit and credit happen at different times, you must account for money that is reserved or on its way. If you check the visible balances while a transfer is half done, you may report a deliberate in-between state as a bug, or hide a real bug by leaving that state out.</p>
+<h2>Give each property a job</h2>
+<ul><li><strong>Conservation:</strong> money that can be spent, money that is reserved, and money on its way add up to the starting total.</li><li><strong>No overdraft:</strong> no preparation running at the same time spends money that is already reserved elsewhere.</li><li><strong>Decision agreement:</strong> a transfer never has both a committed and an aborted stored outcome.</li><li><strong>At-most-once effects:</strong> each debit, each credit and each effect further downstream happens no more than once, according to its identity rule.</li><li><strong>Safe acknowledgement:</strong> after the crashes you model, every success reply still has the stored evidence it needs.</li><li><strong>Eventual resolution:</strong> under the stated assumptions about recovery, communication and scheduling, every accepted transfer reaches a final reply.</li></ul>
+<h2>A series of manageable experiments</h2>
+<ol><li><strong>An indivisible ledger.</strong> Two accounts, whole-number amounts, two request IDs. Check conservation and no overdraft.</li><li><strong>Prepare and decide.</strong> Split the transfer across shards. Add ownership of reservations and a shared stored decision. Check for conflicting preparations and for applying a transfer twice.</li><li><strong>Crash recovery.</strong> Erase volatile state at every point where data is saved. Recover only from the records you really save.</li><li><strong>Leaders in regions.</strong> Model out-of-date leaders, and check epochs where writes are accepted. Keep the decision service abstract at first, with a stated contract.</li><li><strong>Refine the replication.</strong> Replace that contract with a bounded model of a protocol. Connect its guarantees to the transaction layer.</li><li><strong>Changing membership.</strong> Hand over authority and evidence while old messages are still on their way.</li><li><strong>Outbox and consumer.</strong> Retry publishing after acknowledgements are lost. Keep the local step indivisible, and handle duplicates further downstream.</li></ol>
+<h2>Worked checkout: two regions, one order, one last item</h2>
+<p>An online shop has one camera left. Order r42 reserves the camera and asks for a $100 charge. Region East makes the charge, but its reply to the browser is lost. The user reloads the page, and the retry goes through Region West. Meanwhile, a shipping worker reads payment events. This story crosses identity, stock, safe storage and delivery.</p>
+<!--fig:retry-->
+<p>The dashed message in {{fig:retry}} is the point of the story. The retry is a new delivery of the <em>same</em> order. The module below starts one layer up, where both regions read the same stored records, so it has no East or West variable. It models three things: a retry that may or may not keep its ID, the stock, and a consumer that may or may not ignore duplicates.</p>
+<pre><code>---------------- MODULE CameraCheckout ----------------
+EXTENDS Naturals, FiniteSets
+CONSTANTS InitialStock, NewIdOnRetry, ConsumerDedup
+ASSUME /\ InitialStock \in 1..2
+       /\ NewIdOnRetry \in BOOLEAN
+       /\ ConsumerDedup \in BOOLEAN
+Orders == {"r42", "r43"}
+VARIABLES attempts,      \* order IDs the browser has sent so far
+          stockFree, stockReserved,
+          charges,       \* charges[r]: effects at the payment provider
+          decision,      \* decision[r]: "pending", "commit", "abort"
+          outbox,        \* events durably saved with the decision
+          shipments      \* shipments[r]: shipping effects, counted
+vars == &lt;&lt;attempts, stockFree, stockReserved,
+          charges, decision, outbox, shipments&gt;&gt;
+
+Init == /\ attempts = {"r42"}
+        /\ stockFree = InitialStock
+        /\ stockReserved = {}
+        /\ charges = [r \in Orders |-&gt; 0]
+        /\ decision = [r \in Orders |-&gt; "pending"]
+        /\ outbox = {}
+        /\ shipments = [r \in Orders |-&gt; 0]
+
+\* The reply was lost. The retry may reach either region; both consult
+\* the same durable records, so the region does not appear as state.
+\* Resending the same ID changes nothing here: it is a stuttering step.
+Retry == /\ attempts' = attempts \cup
+                {IF NewIdOnRetry THEN "r43" ELSE "r42"}
+         /\ attempts' # attempts
+         /\ UNCHANGED &lt;&lt;stockFree, stockReserved, charges,
+                        decision, outbox, shipments&gt;&gt;
+
+Reserve(r) == /\ r \in attempts
+              /\ decision[r] = "pending"
+              /\ r \notin stockReserved
+              /\ stockFree &gt; 0
+              /\ stockFree' = stockFree - 1
+              /\ stockReserved' = stockReserved \cup {r}
+              /\ UNCHANGED &lt;&lt;attempts, charges, decision, outbox, shipments&gt;&gt;
+
+SoldOut(r) == /\ r \in attempts
+              /\ decision[r] = "pending"
+              /\ r \notin stockReserved
+              /\ stockFree = 0
+              /\ decision' = [decision EXCEPT ![r] = "abort"]
+              /\ UNCHANGED &lt;&lt;attempts, stockFree, stockReserved,
+                             charges, outbox, shipments&gt;&gt;
+
+\* One durable boundary: the charge, the decision, and the outbox event.
+Pay(r) == /\ r \in stockReserved
+          /\ decision[r] = "pending"
+          /\ charges' = [charges EXCEPT ![r] = @ + 1]
+          /\ decision' = [decision EXCEPT ![r] = "commit"]
+          /\ outbox' = outbox \cup {r}
+          /\ UNCHANGED &lt;&lt;attempts, stockFree, stockReserved, shipments&gt;&gt;
+
+\* The event can be delivered again until the consumer's record says stop.
+Consume(r) == /\ r \in outbox
+              /\ ConsumerDedup =&gt; shipments[r] = 0
+              /\ shipments[r] &lt; 2
+              /\ shipments' = [shipments EXCEPT ![r] = @ + 1]
+              /\ UNCHANGED &lt;&lt;attempts, stockFree, stockReserved,
+                             charges, decision, outbox&gt;&gt;
+
+Next == \/ Retry
+        \/ \E r \in Orders :
+              Reserve(r) \/ SoldOut(r) \/ Pay(r) \/ Consume(r)
+Spec == Init /\ [][Next]_vars
+
+TypeOK == /\ attempts \subseteq Orders
+          /\ stockFree \in 0..InitialStock
+          /\ stockReserved \subseteq Orders
+          /\ charges \in [Orders -&gt; 0..2]
+          /\ decision \in [Orders -&gt; {"pending", "commit", "abort"}]
+          /\ outbox \subseteq Orders
+          /\ shipments \in [Orders -&gt; 0..2]
+OneChargePerId == \A r \in Orders : charges[r] &lt;= 1
+OneChargePerCheckout == charges["r42"] + charges["r43"] &lt;= 1
+StockConserved == stockFree + Cardinality(stockReserved) = InitialStock
+ShipOnlyCommitted == \A r \in Orders :
+    shipments[r] &gt; 0 =&gt; decision[r] = "commit"
+OneShipmentPerId == \A r \in Orders : shipments[r] &lt;= 1
+=======================================================</code></pre>
+<pre><code>SPECIFICATION Spec
+CONSTANTS InitialStock = 1
+          NewIdOnRetry = FALSE
+          ConsumerDedup = TRUE
+INVARIANT TypeOK
+INVARIANT OneChargePerId
+INVARIANT OneChargePerCheckout
+INVARIANT StockConserved
+INVARIANT ShipOnlyCommitted
+INVARIANT OneShipmentPerId
+CHECK_DEADLOCK FALSE</code></pre>
+<p>This passes, with 4 distinct states and 4 generated. That small number is correct, not suspicious. With a stable ID, <code>Retry</code> is never enabled, because sending r42 again changes nothing. So the only behavior is Reserve, Pay, Consume. The contract from {{lesson:idempotency}} turned retries into stuttering. Now break it.</p>
+<div class="table-wrap"><table><thead><tr><th>Constants</th><th>Invariants checked</th><th>TLC result</th></tr></thead><tbody>
+<tr><td>Stock 2, new ID</td><td><code>OneChargePerCheckout</code></td><td>Violated, 6-state trace</td></tr>
+<tr><td>Stock 2, new ID</td><td>The other four</td><td>Pass: 20 distinct states, 32 generated</td></tr>
+<tr><td>Stock 1, new ID</td><td><code>OneChargePerCheckout</code></td><td>Passes: 17 distinct states, 24 generated</td></tr>
+<tr><td>Stock 1, no consumer dedup</td><td><code>OneShipmentPerId</code></td><td>Violated, 5-state trace</td></tr>
+<tr><td>Stock 1, no consumer dedup</td><td>The other four</td><td>Pass: 5 distinct states, 5 generated</td></tr>
+</tbody></table></div>
+<!--fig:newid-->
+<p>Read the bottom two rows of {{fig:newid}}. Each ID is charged once, so the check “one charge per ID” passes, yet the buyer has paid twice. If the product requires “one charge per checkout”, the model needs an explicit definition of “the same checkout”. The opposite mistake is also wrong: blindly reusing an ID after the amount has changed. Add the arguments to the model, and require each attempt to match the original request.</p>
+<details class="answer"><summary>Predict: with one camera in stock and a new ID on retry, <code>OneChargePerCheckout</code> passes. Is the design fine?</summary><p>No. It passes because the second order finds no stock and takes <code>SoldOut</code>, so one order commits and the other aborts. The buyer can be charged and also told “sold out”. The invariant held only because of the value of one constant. Raising the stock to 2 exposes the double charge. That is why you vary constants, and write down the reason for each result.</p></details>
+<p>These checks are independent of each other. <code>OneChargePerId</code> can hold while a shipment is repeated. <code>StockConserved</code> can hold while the buyer pays twice. Choose ways of recording state that can express each failure. <code>shipments</code> is a count, because a set of shipped IDs would merge duplicates and hide this bug.</p>
+<h2>Attack three seams</h2>
+<p><strong>Trace A</strong> is the retry above: can the second region find the original decision? <strong>Trace B</strong> asks where a delayed worker from an old epoch is rejected.</p>
+<!--fig:stale-->
+<p><strong>Trace C</strong> asks whether a retry can repeat an outside effect when the consumer crashes before it records that it has finished.</p>
+<!--fig:ship-->
+<details class="answer"><summary>Show a starting answer to Trace C</summary><p>If the effect and the record that it finished are separate, a duplicate is possible, as TLC's trace shows. Put them in one indivisible, safely stored step when you can. If the effect happens in an outside system, use that system's identity or transaction contract, or design a compensating workflow with clearly weaker guarantees. Calling delivery “exactly once” does not supply the missing indivisible step.</p></details>
+<div class="quiz" data-answer="1" data-explain="Each ID has one charge, so the per-ID invariant holds. The double charge is visible only to a property about the logical checkout."><fieldset><legend>The browser mints a new ID on retry, with stock 2. Which invariant catches the double charge?</legend><label><input type="radio" name="q-capstone" value="0">OneChargePerId</label><label><input type="radio" name="q-capstone" value="1">OneChargePerCheckout</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<p>Extend the model one failure at a time. Add a second buyer, then let both reserve against out-of-date stock during a migration, to test the handover of authority. Split <code>Pay</code> into a charge and a decision, and find out what the payment provider must promise. These give different counterexamples. One giant run without separate properties makes them hard to understand.</p>
+<details class="answer"><summary>Exercise: where can a refund fit when the reservation succeeds but the payment result is unknown?</summary><p>Do not treat “no reply” as “no charge”. Model the provider's outcome as unknown until it is checked using the original request ID. If the workflow uses compensation, specify a stored identity for the refund, and allowed states such as charged, refund pending and refunded. A compensation is another operation, with its own failures and retries. It is not an eraser that makes the earlier charge never have happened.</p></details>
+<h2>What you should hand in</h2>
+<p>Produce the state definitions, every indivisible step, complete actions with their frames, safety properties, liveness assumptions, small constants, saved counterexamples, and the mapping to the abstract ledger. Explain each reduction, and each layer that is still treated as an assumption. A capstone succeeds when another person can repeat your experiment and say exactly what it establishes.</p>
+<details class="answer"><summary>Checklist for reviewing your own work</summary><p>Can you reproduce a broken trace before its fix? Is each acknowledged outcome tied to stored evidence? Can an old authority still cause an effect? Do the records that detect duplicates survive the relevant crashes? Are the in-between amounts during a transfer across shards accounted for? Can every component's assumption be justified by another component or by a fact about the deployment? Are your progress claims impossible under any permanent failure you allow? Every question you cannot answer is your next modelling task.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li>A large system needs a series of contracts. Each layer must provide what the next one assumes.</li><li>Keep the stages of a transfer apart: accepted, prepared, committed, applied and acknowledged.</li><li>Write one property for each failure you care about. One property can hold while another fails.</li><li>Build small models in order, and add one kind of failure at a time.</li><li>A retry must be the same request, with the same ID and the same arguments.</li><li>A check can pass for the wrong reason. Change the constants and explain each result.</li><li>Hand in the model, the properties, the limits and the saved counterexamples, so that someone else can repeat the work.</li></ul>
+<p class="resources">Use the <a target="_blank" rel="noopener noreferrer" href="https://github.com/tlaplus/Examples">official example library</a> for models of real algorithms, and <a target="_blank" rel="noopener noreferrer" href="https://raft.github.io/raft.pdf">Raft</a> for a concrete replication protocol.</p>

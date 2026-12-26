@@ -1,0 +1,166 @@
+Say what stays the same
+chapter 1
+needs 4
+can write a step that changes one thing and leaves the rest alone
+draws Two taps over two basins
+breaks A step that forgets the second basin
+write A step that swaps the water
+longer actions
+problems ps-l2-pool
+
+@spec basins
+@set INIT Init
+@set NEXT Next
+@expect holds 9
+@label FillLeft Fill the left one
+@label FillRight Fill the right one
+@label DrainLeft Drain the left one
+@label DrainRight Drain the right one
+EXTENDS Integers
+VARIABLES left, right
+
+Init == left = 0 /\ right = 0      \* Both basins start empty.
+
+FillLeft == /\ left < 2            \* Only when there is room.
+            /\ left' = left + 1    \* One bucket more in the left basin,
+            /\ right' = right      \* and the right basin stays the same.
+
+FillRight == /\ right < 2          \* Only when there is room.
+             /\ right' = right + 1 \* One bucket more in the right basin,
+             /\ UNCHANGED left     \* and the left basin stays the same.
+
+DrainLeft == left' = 0 /\ UNCHANGED right    \* The left basin is empty after this step.
+DrainRight == right' = 0 /\ UNCHANGED left   \* The right basin is empty after this step.
+
+Next == FillLeft \/ FillRight \/ DrainLeft \/ DrainRight
+@end
+
+@spec forgets
+@set INIT Init
+@set NEXT Next
+@expect senseless
+@label FillLeft Fill the left one
+EXTENDS Integers
+VARIABLES left, right
+Init == left = 0 /\ right = 0
+FillLeft == left < 2 /\ left' = left + 1
+Next == FillLeft
+@end
+
+@spec swap
+@set INIT Init
+@set NEXT Next
+@label FillLeft Fill the left one
+@label FillRight Fill the right one
+@label Swap Swap them
+EXTENDS Integers
+VARIABLES left, right
+
+Init == left = 0 /\ right = 0
+
+FillLeft == left < 2 /\ left' = left + 1 /\ UNCHANGED right
+FillRight == right < 2 /\ right' = right + 1 /\ UNCHANGED left
+
+%%
+
+Next == FillLeft \/ FillRight \/ Swap
+@end
+
+@spec share
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Same
+@label Pour Pour one bucket across
+EXTENDS Integers
+VARIABLES left, right
+
+Init == left = 2 /\ right = 0
+
+%%
+
+Next == Pour
+
+Same == left + right = 2
+@end
+
+Two taps, two basins. When you open the left tap, the water in the left basin rises. What happens to the right basin?
+
+You will say: nothing, of course. A spec must say even that.
+
+@bench basins basins
+Two taps over two basins. Choose the lines that end in right′ and left′.
+
+= Nothing is silent
+
+In most programming languages, a thing you don’t mention stays as it is. In TLA+, a thing you don’t mention can become anything.
+
+Think of an action as a question about two pictures: may the second picture follow the first? `FillLeft` compares them. If it never speaks about the right basin, it accepts every second picture, whatever the right basin holds there. The checker can’t try every value in the world, so it stops and tells you.
+
+@two
+-FillLeft == /\ left < 2
+-            /\ left' = left + 1
+:“This step gives no next value to right.” The action forgot the second basin.
++FillLeft == /\ left < 2
++            /\ left' = left + 1
++            /\ right' = right
+:After the step, the right basin holds what it held before.
+
+= A shorter way
+
+Saying `x' = x` for ten variables is dull. So there is a word for it. `UNCHANGED left` means `left' = left`. For more than one variable, write them as a list between pointed brackets: `UNCHANGED <<left, right>>`.
+
+@def action
+An action is one kind of step, with a name. It says when the step may happen and what every variable is after it.
+not: A list of orders that are carried out from top to bottom. All its lines are true together, about the same two states.
+
+= Both sides at once
+
+All lines of an action speak about the same step. So on the right side of a line, a name without the mark always means the value before.
+
+@code
+Double == left' = right /\ right' = left + right
+:If left is 1 and right is 2, then after the step left is 2 and right is 3. The new left isn’t used in the second line.
+
+@ask marks: Before the step, `left` is 1 and `right` is 0. The step is `left' = left + 1 /\ right' = left`. What is `right` after it?
++ 1 | `left` without the mark is the old value, and that was 1.
+- 2 | You used the new value of left. That would be written `right' = left'`.
+- 0 | right is changed by this step. Its new value is the old value of left.
+
+@exercise swap: Swap the water
+Write one step, `Swap`, that puts the water of the left basin in the right one and the water of the right basin in the left one. It can always happen.
+@draw basins
+@start
+Swap == 
+@answer
+Swap == /\ left' = right
+        /\ right' = left
+@hint In a program you would need a third basin. Here you don’t, because the names without a mark are the old values.
+@hint What does the left basin hold after the step? What the right one held before.
+@in swap holds
+@same
+@wrong Loses the water of one basin
+Swap == /\ left' = right
+        /\ right' = left'
+@wrong Forgets one half
+Swap == /\ left' = right
+        /\ UNCHANGED right
+@end
+
+@exercise share: Pour one bucket across
+Two buckets of water are in the left basin. Write `Pour`: it moves one bucket from left to right, and it can happen only while the left basin has water. Together the basins must always hold 2.
+@draw basins
+@start
+Pour == 
+@answer
+Pour == /\ left > 0
+        /\ left' = left - 1
+        /\ right' = right + 1
+@hint Write the guard first: when may this step happen?
+@hint One basin has one bucket less, and the other has one more.
+@in share breaks stuck: The machine should come to rest when the left basin is empty. With your step it doesn’t.
+@same
+@wrong No guard
+Pour == left' = left - 1 /\ right' = right + 1
+@wrong Makes new water
+Pour == left > 0 /\ right' = right + 1 /\ left' = left
+@end

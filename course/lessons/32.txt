@@ -1,0 +1,169 @@
+Do it once
+chapter 7
+needs 17 24
+can make a machine that does a job once, even if it is asked twice
+draws A phone, a shop, and a book of stamps
+breaks One order, two parcels
+write What the shop does with a letter
+longer idempotency
+problems ps-b3-wallet ps-b3-outbox
+
+@spec twice
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Once
+@expect breaks invariant 4
+@label Order You order $1
+@label Get The shop gets letter $1
+EXTENDS Integers
+VARIABLES sky, sent
+
+Stamps == {"K7", "M4"}                 \* Two orders. Each has its own stamp.
+
+Init == sky = {} /\ sent = [s \in Stamps |-> 0]
+
+Order(s) == /\ s \notin sky
+            /\ sky' = sky \cup {s}     \* The letter is on its way. It can arrive more than once, so it stays in the sky.
+            /\ UNCHANGED sent
+Get(s) == /\ s \in sky
+          /\ sent' = [sent EXCEPT ![s] = sent[s] + 1]  \* The shop sends a parcel for every letter it gets.
+          /\ UNCHANGED sky
+
+Next == \E s \in Stamps : Order(s) \/ Get(s)
+Once == \A s \in Stamps : sent[s] <= 1  \* The promise: no more than one parcel for each order.
+@end
+
+@spec once
+@set SPECIFICATION Spec
+@set INVARIANT Once
+@set PROPERTY Comes
+@set CHECK_DEADLOCK FALSE
+@expect holds 9
+@label Order You order $1
+@label Get The shop gets letter $1
+EXTENDS Integers
+VARIABLES sky, book, sent
+vars == <<sky, book, sent>>
+
+Stamps == {"K7", "M4"}
+Init == sky = {} /\ book = {} /\ sent = [s \in Stamps |-> 0]
+
+Order(s) == /\ s \notin sky
+            /\ sky' = sky \cup {s}
+            /\ UNCHANGED <<book, sent>>
+Get(s) == /\ s \in sky
+          /\ s \notin book             \* If the stamp isn’t in the book yet,
+          /\ book' = book \cup {s}     \* write it down
+          /\ sent' = [sent EXCEPT ![s] = sent[s] + 1]  \* and send a parcel, both in one step.
+          /\ UNCHANGED sky
+
+Next == \E s \in Stamps : Order(s) \/ Get(s)
+Spec == Init /\ [][Next]_vars /\ \A s \in Stamps : WF_vars(Get(s))
+
+Once == \A s \in Stamps : sent[s] <= 1
+Comes == \A s \in Stamps : s \in sky ~> sent[s] = 1  \* And every order is sent in the end.
+@end
+
+@spec gap
+@from once
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Once
+@expect breaks invariant 4
+@label Send The shop sends $1
+@label Note The shop writes $1 down
+Send(s) == /\ s \in sky /\ s \notin book
+           /\ sent' = [sent EXCEPT ![s] = sent[s] + 1]
+           /\ UNCHANGED <<sky, book>>
+Note(s) == /\ sent[s] > 0 /\ s \notin book
+           /\ book' = book \cup {s}
+           /\ UNCHANGED <<sky, sent>>
+Next == \E s \in Stamps : Order(s) \/ Send(s) \/ Note(s)
+@end
+
+@spec yours
+@from once Get
+@end
+
+You order a book on the train. The phone shows a wheel that turns and turns. Did the order arrive? You press the button again.
+
+@bench twice stamps code=Get,Once
+bad: One order, and two parcels are on their way.
+Order once. Let the letter arrive as often as it likes.
+
+You did nothing wrong. When no answer comes, you can’t know what was lost: the order, or only the answer. So sending again is right. The shop must be able to bear it.
+
+= A stamp and a book
+
+Each order gets a stamp when you make it. If the phone sends the order again, it uses the *same* stamp. The shop has a book with all the stamps it has done.
+
+@bench once stamps code=Get run=check
+A stamp that is in the book already does nothing.
+
+@def idempotent
+Doing it twice gives the same result as doing it once.
+not: It can’t happen twice. It can, and the second time changes nothing.
+
+The checker tested two promises here. No order is sent twice, and every order is sent in the end. The book gives you the first. Sending again gives you the second. You need both.
+
+= The parcel and the book in one step
+
+@pair gap once stamps code=Send,Get
+left: Fails: sends, then writes
+right: Works: both at once
+bad: The parcel was sent, and the stamp isn’t in the book yet. The next letter gets another one.
+A small gap between two steps is enough.
+
+This is the last ticket from {lesson 13} again: something slips in between looking and doing. In a real shop the book and the list of parcels must lie in the same database, and change together, or not at all.
+
+@ask stamp: You order the same book two times, because you want two. What happens?
+- You get only one | That would be so if the shop compared the books. It compares the stamps.
++ You get two | They are two orders with two stamps. The stamp belongs to the order, and not to the thing you buy.
+- It depends on how fast you press | Not if each order makes its own stamp. If the shop guessed from the time, it would.
+
+@exercise get: The shop’s desk
+Write `Get(s)`: a letter with stamp `s` is in the sky. If the stamp isn’t in the book, the shop writes it down and sends one parcel. The letter stays in the sky.
+@draw stamps
+@given
+Order(s) == /\ s \notin sky
+            /\ sky' = sky \cup {s}
+            /\ UNCHANGED <<book, sent>>
+@start
+Get(s) == /\ s \in sky
+@answer
+Get(s) == /\ s \in sky
+          /\ s \notin book
+          /\ book' = book \cup {s}
+          /\ sent' = [sent EXCEPT ![s] = sent[s] + 1]
+          /\ UNCHANGED sky
+@hint Two tests first, then two changes, then what stays the same.
+@in yours holds
+@same
+@stutter
+@right With an IF
+Get(s) == /\ s \in sky
+          /\ IF s \in book THEN UNCHANGED <<book, sent>>
+             ELSE book' = book \cup {s} /\ sent' = [sent EXCEPT ![s] = sent[s] + 1]
+          /\ UNCHANGED sky
+@wrong Never looks into the book
+Get(s) == /\ s \in sky
+          /\ book' = book \cup {s}
+          /\ sent' = [sent EXCEPT ![s] = sent[s] + 1]
+          /\ UNCHANGED sky
+@wrong Looks, and doesn’t write
+Get(s) == /\ s \in sky
+          /\ s \notin book
+          /\ sent' = [sent EXCEPT ![s] = sent[s] + 1]
+          /\ UNCHANGED <<sky, book>>
+@wrong Sends one parcel in its whole life
+Get(s) == /\ s \in sky
+          /\ book = {}
+          /\ book' = book \cup {s}
+          /\ sent' = [sent EXCEPT ![s] = sent[s] + 1]
+          /\ UNCHANGED sky
+@wrong Writes it down and sends nothing
+Get(s) == /\ s \in sky
+          /\ s \notin book
+          /\ book' = book \cup {s}
+          /\ UNCHANGED <<sky, sent>>
+@end

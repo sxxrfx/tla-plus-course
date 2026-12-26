@@ -1,5 +1,4 @@
-# Publishes tla-plus-course.html to GitHub Pages as index.html.
-# Progress is kept in each visitor's browser (localStorage), as when the file is opened locally.
+# Checks the course, builds it and puts it on GitHub Pages.
 name: Pages
 
 on:
@@ -12,33 +11,26 @@ permissions:
   pages: write
   id-token: write
 
+# A newer push waits for its turn. It never stops an upload that has started, which could leave the site half changed.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  site:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.site.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          python-version: "3.12"
-      - name: Check the committed page is up to date
-        run: |
-          cd course && python3 build.py
-          git diff --exit-code -- ../tla-plus-course.html
-      - name: Assemble site
-        run: |
-          mkdir _site
-          cp tla-plus-course.html _site/index.html
-          touch _site/.nojekyll
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+          node-version: 26
+      - run: node tools/build.mjs
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          path: dist
+      - id: site
+        uses: actions/deploy-pages@v5

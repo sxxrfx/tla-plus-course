@@ -1,0 +1,52 @@
+<h1>Start a spec by writing one correct behavior.</h1>
+<p class="lead">The counter in {{lesson:counter}} had one variable and one kind of step. Now we try a real puzzle. In the 1995 film Die Hard 3, the heroes must put exactly 4 gallons of water into a jug to stop a bomb. They have only a 3-gallon jug, a 5-gallon jug and a water tap.</p>
+<div class="goals" data-need="behavior,abstraction,next-state formula"><ul><li>Start a spec by writing one correct behavior in plain words.</li><li>Choose the variables, and decide what counts as one step.</li><li>State type correctness with a <code>TypeOK</code> formula.</li><li>Write <code>Next</code> as a list of kinds of step.</li></ul></div>
+<!--fig:behavior-->
+<p>The jugs have no markings, and the amount must be exactly 4 gallons, not 3.99 or 4.01. Before you write any formula, Lamport suggests a first step, shown in {{fig:behavior}}: write down the start of one correct behavior, informally. Follow the bead from the left. The heroes fill the small jug and pour it into the big one. They fill the small jug again and pour again. This time the big jug becomes full, and 1 gallon stays in the small jug. Then they empty the big jug onto the ground, and so on. This behavior does not solve the puzzle, and it is not meant to.</p>
+<h2>What one behavior teaches you</h2>
+<p>That one behavior answers the two questions that begin every spec.</p>
+<p><strong>What are the variables?</strong> <code>small</code> and <code>big</code>: the number of gallons in each jug.</p>
+<p><strong>What is a step?</strong> Filling a jug is one step. There is no state in the middle.</p>
+<!--fig:fill-->
+<p>The red states in the bottom row of {{fig:fill}} do not exist in this model. Real water does pass through 1 gallon and 2 gallons on its way to 3, of course. But those in-between amounts do not matter for the puzzle, so we leave them out. This is the simplest abstraction that does the job.</p>
+<p>There is a second, related decision. The heroes could pour water from the tap straight into the big jug and try to stop at 4 gallons. That is physically possible, but they would need great luck to get exactly 4. So the model allows only behaviors in which the heroes always know exactly how much water each jug holds.</p>
+<p>Real specs are always written for a purpose, usually to rule out certain kinds of error. Here the error we want to rule out is the kind that makes the bomb go off.</p>
+<h2>Starting the module</h2>
+<pre><code>------------------------------ MODULE DieHard ------------------------------
+EXTENDS Integers
+
+VARIABLES small, big
+
+TypeOK == /\ small \in 0..3
+          /\ big   \in 0..5
+
+Init == /\ big   = 0
+        /\ small = 0</code></pre>
+<p>TLA+ has no type declarations, unlike Java or C. Instead, we write a formula that says every variable has a sensible value. This is called <strong>type correctness</strong>, and Lamport names the formula <code>TypeOK</code>. It helps a reader understand the spec, and TLC can check that it is always true. <code>TypeOK</code> is not part of the spec itself. If you delete it, the spec still allows exactly the same behaviors. <code>Init</code> says that both jugs start empty.</p>
+<div class="callout def"><p><dfn>Type correctness</dfn> means that every variable always has a sensible value. The formula that says so is usually named <code>TypeOK</code>.</p></div>
+<h2>The next-state formula is a list of kinds of step</h2>
+<p>The next-state formula describes every step that is allowed. It is usually written as “this kind of step, or that kind, or another kind”, with one part for each kind. Our behavior has three kinds of step: fill a jug, empty a jug, and pour from one jug into the other. With two jugs, each kind comes in two versions, so there are six parts:</p>
+<pre><code>Next == \/ FillSmall
+        \/ FillBig
+        \/ EmptySmall
+        \/ EmptyBig
+        \/ SmallToBig
+        \/ BigToSmall</code></pre>
+<p>A name must be defined before it is used, so the definitions of these six go above <code>Next</code> in the module. {{lesson:actions}} writes them. You already know enough about what they mean to explore.</p>
+<!--fig:fan-->
+<p>Every step in a behavior is one of these six choices. In {{fig:fan}}, the state with 3 gallons in each jug has six options. Four of them lead to a different state. For example, <code>SmallToBig</code> leads to small 1 and big 5, because only 2 gallons fit into the big jug. The other two, <code>FillSmall</code> and <code>BigToSmall</code>, are allowed too, but they change nothing, because the small jug is already full. The loop above the card shows them.</p>
+<div class="lab" id="diehard-lab"><h2>Pour it yourself</h2>
+<p>Save the heroes by hand. Each button is one line of <code>Next</code>. Each circle is a reachable state, labeled <code>small,big</code>; the green-ringed circles have <code>big = 4</code>. Dashed arrows show where a step could go from the current state, and solid ones show your path. Small dots mark combinations that can't be reached. This is a small JavaScript model of the rules, not TLC.</p>
+<div class="controls"><button id="diehard-FillSmall" type="button">FillSmall</button><button id="diehard-FillBig" type="button">FillBig</button><button id="diehard-EmptySmall" type="button">EmptySmall</button><button id="diehard-EmptyBig" type="button">EmptyBig</button><button id="diehard-SmallToBig" type="button">SmallToBig</button><button id="diehard-BigToSmall" type="button">BigToSmall</button></div>
+<div class="controls"><button id="diehard-undo" type="button">Step back</button><button id="diehard-reset" type="button">Restart</button><label><input id="diehard-all" type="checkbox">Show every possible step</label></div>
+<div style="overflow-x:auto"><svg id="diehard-graph" viewBox="0 0 660 300" role="img" aria-label="State graph of the two jugs" style="min-width:520px"></svg></div>
+<p class="status" id="diehard-status" aria-live="polite"></p>
+<div class="readout" id="diehard-trace"></div></div>
+<p>Try to reach a green ring before you read on. While you play, notice two things. First, in every circle you can reach, at least one jug is empty or full. That is why the middle of the grid has only dots. Second, you are doing by hand what TLC does automatically in {{lesson:diehard-tlc}}.</p>
+<details class="answer"><summary>Predict: can the state with small 2 and big 2 ever happen?</summary><p>No. In the lab it is only a dot. Every one of the six kinds of step leaves at least one jug empty or full. Filling and emptying do this directly. A pour stops only when the jug it pours from is empty or the jug it pours into is full. In the state small 2 and big 2, neither jug is empty or full, so no step can produce it.</p></details>
+<div class="quiz" data-answer="1" data-explain="The behavior was written first, and it supplied both the variables and what counts as a step. Formulas come after."><fieldset><legend>What did writing one informal behavior give us?</legend><label><input type="radio" name="q-a-diehard" value="0">A solution to the puzzle</label><label><input type="radio" name="q-a-diehard" value="1">The variables, and what counts as one step</label><label><input type="radio" name="q-a-diehard" value="2">A proof that 4 gallons is reachable</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>Before any formula, write the start of one correct behavior. It shows you the variables and the steps.</li><li>Die Hard has two variables, <code>small</code> and <code>big</code>: the gallons in each jug.</li><li>Filling a jug is one step, with no state in the middle. The in-between amounts do not matter for the puzzle, so the model leaves them out.</li><li>TLA+ has no type declarations. <code>TypeOK</code> is a formula that says each variable has a sensible value, and TLC can check it.</li><li><code>Next</code> is an “or” of six kinds of step: fill, empty and pour, each for two jugs.</li><li>In every reachable state, at least one jug is empty or full.</li></ul>
+<h2>While you watch</h2>
+<p>This lesson covers Lecture 4 up to the definition of <code>Next</code>. {{lesson:actions}} continues with <code>FillSmall</code> and the pours, and {{lesson:diehard-tlc}} covers “Saving our heroes” to the end.</p>
+<ul><li>Look for the crossed-out partial fill, and for the reason the lucky pour is ruled out. Both are decisions about abstraction. Physics does not force either one.</li><li>Pause when the informal behavior is complete. Continue it by hand for a few more steps before the lecture moves on.</li><li>This lesson adds two things the lecture does not have: {{fig:fan}}, with six choices from one state, and the lab where you take steps yourself. Use the lab between this part of the video and the next.</li></ul>

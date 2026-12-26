@@ -1,0 +1,202 @@
+All or nobody
+chapter 4
+needs 17
+can write the rule that everyone does the same thing
+draws A wedding: both must say yes
+breaks One is married, and the other went home
+write The step where one person decides
+film l5
+longer tcommit
+problems ps-l5-schema ps-l6-booking
+
+@spec alone
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Same
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 4
+@label SayYes $1 says yes
+@label Marry $1 is married
+@label GoHome $1 goes home
+EXTENDS Integers
+VARIABLE at
+
+People == {"Ada", "Ben"}
+
+Init == at = [p \in People |-> "thinks"]   \* At the start, everybody is still thinking.
+
+SayYes(p) == /\ at[p] = "thinks"           \* A person who is thinking can say yes.
+             /\ at' = [at EXCEPT ![p] = "yes"]
+
+Marry(p) == /\ at[p] = "yes"               \* A person who has said yes counts as married.
+            /\ at' = [at EXCEPT ![p] = "married"]
+
+GoHome(p) == /\ at[p] \in {"thinks", "yes"}  \* A person who isn’t married can go home.
+             /\ at' = [at EXCEPT ![p] = "home"]
+
+Next == \E p \in People : SayYes(p) \/ Marry(p) \/ GoHome(p)
+
+Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")  \* Never: one is married, and the other went home.
+@end
+
+@spec together
+@from alone
+@expect holds 12
+Marry(p) == /\ at[p] = "yes"
+            /\ \A q \in People : at[q] \in {"yes", "married"}  \* Everybody has said yes.
+            /\ at' = [at EXCEPT ![p] = "married"]
+GoHome(p) == /\ at[p] \in {"thinks", "yes"}
+             /\ \A q \in People : at[q] /= "married"  \* Nobody is married already.
+             /\ at' = [at EXCEPT ![p] = "home"]
+@end
+
+@spec yours
+@from together GoHome
+@end
+
+@spec good
+@from together Same
+@end
+
+@spec adaleaves
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Same
+@set CHECK_DEADLOCK FALSE
+@label Marry $1 is married
+@label Leave Ada goes home
+EXTENDS Integers
+VARIABLE at
+
+People == {"Ada", "Ben"}
+Init == at = [p \in People |-> "thinks"]
+Marry == at["Ben"] = "thinks" /\ at' = [at EXCEPT !["Ben"] = "married"]
+Leave == at["Ada"] = "thinks" /\ at' = [at EXCEPT !["Ada"] = "home"]
+Next == Marry \/ Leave
+
+%%
+@end
+
+@spec benleaves
+@from adaleaves
+@label Leave Ben goes home
+Marry == at["Ada"] = "thinks" /\ at' = [at EXCEPT !["Ada"] = "married"]
+Leave == at["Ben"] = "thinks" /\ at' = [at EXCEPT !["Ben"] = "home"]
+@end
+
+@spec every
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+VARIABLE at
+
+People == {"Ada", "Ben", "Cem"}
+Init == at \in [People -> {"thinks", "yes", "married", "home"}]
+Next == UNCHANGED at
+
+%%
+Right == Same = ~({"married", "home"} \subseteq {at[p] : p \in People})
+@end
+
+Ada and Ben are getting married. Each of them is still thinking, and each may say yes or go home. There are two good ends: both are married, or both went home. There is one end that must never happen.
+
+Bring them there.
+
+@bench alone wedding
+bad: One of them is married, and the other one went home.
+Each person decides alone. Nobody looks at the other.
+
+= All or nothing
+
+Computers get married all the time. You move 50 from one bank to another. One bank takes the money away, and the other one puts it down. If only one of them does it, money has vanished or appeared. Both must do it, or neither.
+
+This is called a {transaction}. “Married” is then called *commit*, and “went home” is called *abort*.
+
+@def commit
+Everyone agrees to do the change, and nobody can go back.
+not: Saying yes. After a yes you can still go home, as long as nobody is married.
+
+= Two lines about the others
+
+@pair alone together wedding code=Marry,GoHome
+left: Fails: each decides alone
+right: Works: looks at the others
+bad: One of them is married, and the other one went home.
+Each action has one more line on the right, about everybody.
+
+Read the two new lines. You can be married only when everybody has said yes. You can go home only when nobody is married yet. In between, after a yes, you can go either way. That is a real state, and it matters a lot: *you have promised, and you don’t know yet*.
+
+@all together wedding
+Every state of the good wedding, for two people.
+
+= What, before how
+
+A careful reader asks: how does Ada know that Ben said yes? They may be far apart, with letters between them. The spec simply looks at both of them at once. No real person can do that.
+
+That is on purpose. This spec says *what* a wedding must be, and nothing about how it is done. First you agree on what is right. Then you build something, and check it against this. {lesson 19} builds it.
+
+@ask waiting: Ada has said yes. Ben is still thinking. What can Ada do now?
+- Be married | Not yet. Somebody hasn’t said yes.
++ Wait, or go home | Nobody is married yet, so going home is still fine.
+- Nothing at all, a yes is a yes | In this spec a yes only means “I can”. The end is decided when the first one is married.
+
+@exercise home: One person decides
+Write `GoHome(p)`. A person who is thinking, or who has said yes, can go home, as long as nobody is married.
+@draw wedding
+@given
+Marry(p) == /\ at[p] = "yes"
+            /\ \A q \in People : at[q] \in {"yes", "married"}
+            /\ at' = [at EXCEPT ![p] = "married"]
+@start
+GoHome(p) == 
+@answer
+GoHome(p) == /\ at[p] \in {"thinks", "yes"}
+             /\ \A q \in People : at[q] /= "married"
+             /\ at' = [at EXCEPT ![p] = "home"]
+@hint There are two guards. One is about p, one is about everybody.
+@hint “Nobody is married” is the same as “everybody is not married”: \A q \in People : …
+@in yours holds
+@same
+@wrong Doesn’t look at the others
+GoHome(p) == /\ at[p] \in {"thinks", "yes"}
+             /\ at' = [at EXCEPT ![p] = "home"]
+@wrong Can’t leave after a yes
+GoHome(p) == /\ at[p] = "thinks"
+             /\ \A q \in People : at[q] /= "married"
+             /\ at' = [at EXCEPT ![p] = "home"]
+@wrong Sends everybody home
+GoHome(p) == /\ at[p] \in {"thinks", "yes"}
+             /\ \A q \in People : at[q] /= "married"
+             /\ at' = [q \in People |-> "home"]
+@wrong Waits until everybody has said yes
+GoHome(p) == /\ at[p] \in {"thinks", "yes"}
+             /\ \A q \in People : at[q] = "yes"
+             /\ at' = [at EXCEPT ![p] = "home"]
+@end
+
+@exercise same: Say what must never happen
+Write the promise `Same`: it never happens that one person is married and another one went home. It must work for any number of people.
+@draw wedding
+@start
+Same == 
+@answer
+Same == \A p, q \in People : ~(at[p] = "married" /\ at[q] = "home")
+@hint Take any two people, p and q. Which pair of places must not happen?
+@hint “Not” is written `~`, and you can put it in front of brackets.
+@in good holds: This wedding is fine. Your promise is false in the last state below, and that state is allowed.
+@in adaleaves breaks invariant: Here Ben is married and Ada goes home. Your promise doesn’t notice.
+@in benleaves breaks invariant: Here Ada is married and Ben goes home. Your promise doesn’t notice.
+@in every holds: Here three people decide together. Look at where they are. Your promise says something else about it.
+@right As a set of places
+Same == ~({"married", "home"} \subseteq {at[p] : p \in People})
+@wrong Works for two people only
+Same == {at[p] : p \in People} /= {"married", "home"}
+@wrong Wants an end at once
+Same == (\A p \in People : at[p] = "married") \/ (\A p \in People : at[p] = "home")
+@wrong Looks only one way
+Same == ~(at["Ada"] = "married" /\ at["Ben"] = "home")
+@wrong Wants everybody in the same place
+Same == \A p, q \in People : at[p] = at[q]
+@wrong Speaks about one person at a time
+Same == \A p \in People : ~(at[p] = "married" /\ at[p] = "home")
+@end

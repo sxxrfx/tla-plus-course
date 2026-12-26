@@ -1,0 +1,76 @@
+<h1>Run a spec, meet deadlock, then write your own.</h1>
+<p class="lead">You installed TLC in {{lesson:tools}}. Now you run the tiny program's spec exactly as the lecture does. TLC reports an error, and working out why teaches you what TLC can and cannot know. Then you write a small spec of your own and break it on purpose.</p>
+<div class="goals" data-need="module,model,behavior,next-state formula"><ul><li>Run TLC on a module with a configuration file.</li><li>Explain why TLC reports a deadlock, and decide when to turn that check off.</li><li>Write a spec with a guard, and state an invariant for TLC to check.</li><li>Read the behavior that TLC prints when an invariant fails.</li></ul></div>
+<!--fig:simple-->
+<h2>Run SimpleProgram</h2>
+<p>Create a file <code>SimpleProgram.tla</code> that holds the module from {{lesson:logic}}. Next to it, create a configuration file, <code>SimpleProgram.cfg</code>. A configuration file is the text form of a model. These two lines tell TLC which formula describes the initial states and which describes the steps:</p>
+<pre><code>INIT Init
+NEXT Next</code></pre>
+<div class="callout def"><p>A <dfn>configuration file</dfn> is a text file that tells TLC which formulas to use and what to check. It is the text form of a model.</p></div>
+<p>In the Toolbox, you create a model from the TLC Model Checker menu instead, and it fills in these names for you. Now run TLC. It stops with an error:</p>
+<pre><code>Error: Deadlock reached.
+Error: The behavior up to this point is:
+State 1: &lt;Initial predicate&gt;
+/\ i = 0
+/\ pc = "start"
+State 2: ...
+/\ i = 0
+/\ pc = "middle"
+State 3: ...
+/\ i = 1
+/\ pc = "done"</code></pre>
+<p>That output is a <strong>behavior</strong>, printed one state at a time. The number TLC picks in State 2 may be different on your computer. Follow the behavior in {{fig:simple}}: start, then middle, then done. The dashed red wire shows what TLC noticed. From a state with <code>pc = "done"</code>, there is no next state.</p>
+<h2>Deadlock and termination</h2>
+<p>Lamport makes a simple distinction between two ways of stopping:</p>
+<div class="callout def"><p><dfn>Deadlock</dfn> means the system stopped when it was not supposed to.</p><p><dfn>Termination</dfn> means the system stopped when it was supposed to.</p></div>
+<p>Our program is supposed to stop, so this is termination. But nothing in the spec says whether a behavior should stop or not, so TLC cannot tell the two apart. Most systems, such as servers and operating systems, should never stop. So TLC plays safe and reports every stop as a deadlock.</p>
+<p>When stopping is what you want, turn the check off. In the Toolbox, untick the Deadlock box on the Model Overview page. In a configuration file, add one line:</p>
+<pre><code>CHECK_DEADLOCK FALSE</code></pre>
+<p>Now TLC reports <code>Model checking completed. No error has been found.</code> and <code>2003 distinct states found</code>. {{fig:simple}} explains that number: 1 start state, 1001 middle states and 1001 done states. Turn off the deadlock check only when you know that stopping is correct. Otherwise you are switching off a real alarm.</p>
+<div class="quiz" data-answer="2" data-explain="The spec doesn't say whether it should stop, so TLC reports any state with no next state. For this program that stop is the correct end."><fieldset><legend>Why does TLC report deadlock on a correct program?</legend><label><input type="radio" name="q-a-counter" value="0">The program has a bug in its last line</label><label><input type="radio" name="q-a-counter" value="1">Two processes wait for each other</label><label><input type="radio" name="q-a-counter" value="2">It found a state with no next state, and the spec doesn't say that stopping is intended</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Your turn: a counter</h2>
+<p>Now write a spec that does not come from a C program. It describes a counter that starts at 0 and adds 1 at each step, up to a limit. Save it as <code>Counter.tla</code>, because the module's name and the file's name must match.</p>
+<pre><code>---------------- MODULE Counter ----------------
+EXTENDS Integers
+VARIABLE x
+
+Max == 3
+
+Init == x = 0
+
+Next == /\ x &lt; Max
+        /\ x' = x + 1
+
+Safe == x =&lt; Max
+================================================</code></pre>
+<p>In ASCII, “less than or equal to” is written <code>=&lt;</code>. Look at the first line of <code>Next</code>. It has no prime, so it talks only about the current state. A step can happen only when this line is true. A condition like this is called a <strong>guard</strong>, because it guards the door to the step. {{lesson:actions}} says more about guards. In SimpleProgram, <code>pc = "start"</code> plays the same role.</p>
+<div class="callout def"><p>A <dfn>guard</dfn> is a condition with no primes inside the formula for a step. The step can happen only in states where the guard is true.</p></div>
+<p><code>Safe</code> is a formula that you claim is always true. Two more definitions:</p>
+<div class="callout def"><p>A state is <dfn>reachable</dfn> if it appears in some behavior of the spec.</p><p>An <dfn>invariant</dfn> is a formula that is true in every reachable state.</p></div>
+<p>You list a claimed invariant in the configuration file, and TLC tests it in every state it finds:</p>
+<pre><code>INIT Init
+NEXT Next
+INVARIANT Safe
+CHECK_DEADLOCK FALSE</code></pre>
+<p>TLC finishes with no error and 4 distinct states. As with SimpleProgram, the deadlock check must be off. Otherwise TLC stops at <code>x = 3</code>, because this counter is designed to stop there.</p>
+<div class="lab" id="counter-lab"><h2>Explore the bounded model</h2><div class="controls"><label>Max <input id="counter-max" type="number" min="1" max="6" value="3"></label><label><input id="counter-bug" type="checkbox">Use x ≤ Max as the guard</label><button id="counter-step" type="button">Take a step</button><button id="counter-reset" type="button">Restart</button><button id="counter-explore" type="button">Explore all states</button></div><svg id="counter-graph" viewBox="0 0 660 115" role="img" aria-label="Counter state graph"></svg><p class="status" id="counter-status" aria-live="polite"></p></div>
+<p>Changing Max in the lab is like editing the definition <code>Max == 3</code>. “Explore all states” does a <span class="soon">breadth-first</span> search of a tiny JavaScript model. It finds all states one step from the start, then all states two steps away, and so on. It is not TLC. Now tick the box that weakens the guard. Before you press the button, predict what the search will find.</p>
+<!--fig:counters-->
+<p>{{fig:counters}} compares the two guards. We ran the broken one, <code>x =&lt; Max</code>, through the real TLC. It reports <code>Invariant Safe is violated</code> and prints a behavior of 5 states, 0 to 4, which matches the bottom row.</p>
+<p>You can also reason backwards, without reading a long trace. To reach the bad state <code>x = 4</code>, the state before it must be <code>x = 3</code>, and a step must be allowed from there. So the guard must be at fault.</p>
+<details class="answer"><summary>Recall: which two formulas does TLC need, and what is a third thing you can ask it to check?</summary><p>TLC needs the initial-state formula and the next-state formula. On top of those, you can name invariants. You can also decide whether a stop counts as a deadlock. Later lessons add more, but this is the whole model so far.</p></details>
+<h2>Using it elsewhere: a retry limit</h2>
+<p>An app that uploads files allows at most three attempts. Let the variable <code>attempts</code> count the attempts already started, not the attempts left.</p>
+<pre><code>Next == /\ attempts &lt; 3
+        /\ attempts' = attempts + 1
+
+BudgetOK == attempts \in 0..3</code></pre>
+<!--fig:retry-->
+<p>In {{fig:retry}}, the guard reads the old value of <code>attempts</code>. At 2 it allows a step to 3. At 3 it blocks the dashed wire, because 3 &lt; 3 is false. That is why “allow three attempts” needs a strict comparison, <code>&lt;</code>, on the number already used. Running this module through TLC gives 4 distinct states and no error. When you are unsure whether a comparison should include equality, write the behavior out state by state. Then you do not have to guess.</p>
+<p>Now imagine that the app sets <code>attempts</code> back to zero whenever the user taps Retry. Each session still passes this check. But a single upload can now cause any number of attempts. If the rule is about one upload request, then the count must belong to that request, and every way of resetting it must appear in <code>Next</code>.</p>
+<details class="answer"><summary>Exercise: count the attempts left instead, starting at 3. What would you write?</summary><p>The step is <code>remaining &gt; 0 /\ remaining' = remaining - 1</code>, and the invariant is <code>remaining \in 0..3</code>. You also have to decide whether the first attempt uses up part of the limit. The variable's name cannot decide that for you.</p></details>
+<h2>Summary</h2>
+<ul class="summary"><li>A configuration file names the <code>Init</code> and <code>Next</code> formulas and lists what TLC should check.</li><li>TLC reports every stop as a deadlock, because the spec does not say whether stopping is intended. Turn the check off only when stopping is correct.</li><li>A guard is a condition with no primes. Its step can happen only when the guard is true.</li><li>An invariant is a formula that is true in every reachable state. TLC tests it in every state it finds.</li><li>When an invariant fails, TLC prints a behavior that ends in the bad state. Read it backwards to find the step at fault.</li><li>A comparison that is off by one, <code>=&lt;</code> where <code>&lt;</code> was meant, is enough to break an invariant.</li></ul>
+<h2>While you watch</h2>
+<p>This lesson covers the hands-on middle of Lecture 3: “Creating a spec”, “The pretty-printer” and “Running TLC”. These parts are a live demonstration. Do each thing as Lamport does it, and stop the video whenever you need to.</p>
+<ul><li>Look for what TLC's results page shows, and for the moment it reports deadlock.</li><li>Pause before the slide “Why does TLC report deadlock?” and try to answer the question yourself.</li><li>If you use the extension or the command line, your screen will look different. The results are the same: a deadlock error with the same kind of trace.</li><li>This lesson adds the configuration-file form, the count of 2003, and the counter, which is your first spec that does not come from the lecture. The lecture introduces invariants in the next video, and {{lesson:diehard-tlc}} uses them on a bigger model.</li></ul>

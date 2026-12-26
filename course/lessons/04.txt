@@ -1,0 +1,224 @@
+The start and the next step
+chapter 1
+needs 1 2
+can write a whole small machine in TLA+
+draws The door again, beside its spec
+breaks A start that forgets the bolt
+write The four steps of the door
+film l2
+longer program logic
+problems ps-l2-button ps-l2-retry
+
+@spec door
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@expect holds 3
+@label Open Open the door
+@label Close Close the door
+@label PushOut Push the bolt out
+@label PullIn Pull the bolt in
+VARIABLES door, bolt
+
+Init == /\ door = "closed"      \* At the start, the door is closed,
+        /\ bolt = "in"          \* and the bolt is in.
+
+Open == /\ door = "closed"      \* Only when the door is closed,
+        /\ bolt = "in"          \* and the bolt is in.
+        /\ door' = "open"       \* After the step the door is open,
+        /\ bolt' = bolt         \* and the bolt is where it was.
+
+Close == /\ door = "open"       \* Only when the door is open.
+         /\ door' = "closed"    \* After the step it is closed,
+         /\ bolt' = bolt        \* and the bolt is where it was.
+
+PushOut == /\ bolt = "in"       \* Only when the bolt is in,
+           /\ door = "closed"   \* and the door is closed.
+           /\ bolt' = "out"     \* After the step the bolt is out,
+           /\ door' = door      \* and the door is as it was.
+
+PullIn == /\ bolt = "out"       \* Only when the bolt is out.
+          /\ bolt' = "in"       \* After the step it is in,
+          /\ door' = door       \* and the door is as it was.
+
+Next == Open \/ Close \/ PushOut \/ PullIn   \* A step is one of these four.
+
+Safe == ~(door = "open" /\ bolt = "out")     \* Never: open, with the bolt out.
+@end
+
+@spec forgot
+@set INIT Init
+@set NEXT Next
+@expect senseless
+VARIABLES door, bolt
+Init == door = "closed"
+Next == UNCHANGED <<door, bolt>>
+@end
+
+@spec close
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@label Open Open the door
+@label Close Close the door
+@label PushOut Push the bolt out
+@label PullIn Pull the bolt in
+VARIABLES door, bolt
+
+Init == /\ door = "closed"
+        /\ bolt = "in"
+
+Open == /\ door = "closed"
+        /\ bolt = "in"
+        /\ door' = "open"
+        /\ bolt' = bolt
+
+%%
+
+PushOut == /\ bolt = "in"
+           /\ door = "closed"
+           /\ bolt' = "out"
+           /\ door' = door
+
+PullIn == /\ bolt = "out"
+          /\ bolt' = "in"
+          /\ door' = door
+
+Next == Open \/ Close \/ PushOut \/ PullIn
+
+Safe == ~(door = "open" /\ bolt = "out")
+@end
+
+@spec timer
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Small
+@label Turn Turn it to 3
+@label Tick One minute passes
+EXTENDS Integers
+VARIABLES minutes, bell
+
+%%
+
+Small == minutes \in 0..3
+@end
+
+In lesson 1 you moved a door with buttons. Now you read the same door in TLA+. A text like this is a {spec}. It answers two questions. How does the machine start? Which steps may it take?
+
+Press a button and watch which lines light up. Choose a line to see what it says.
+
+@bench door door
+The door again, beside its spec.
+
+= The start
+
+`Init` is the first definition. Read the sign `==` as “is defined as”. `Init` says what is true at the start, for every variable.
+
+A list of facts, each with `/\` in front, means that all of them are true. The signs stand under each other so that you see the list at once.
+
+@two
+-Init == door = "closed"
+:The checker stops. “The start gives no value to bolt.” A state needs a value for every variable, and this start forgot one.
++Init == /\ door = "closed"
++        /\ bolt = "in"
+:Both variables have a value, so there is exactly one way to start.
+
+= One kind of step
+
+Look at `Open`. An {action} is one kind of step, with a name. Its lines come in two sorts.
+
+The first two lines have no small mark. They speak about the state before the step. They are the {guard}: if one of them is false, the step can’t happen.
+
+The other two lines have a small mark, as in `door'`. It is called a {prime}. `door` is the value before the step, and `door'` is the value after it.
+
+@def prime
+x′ is the value of x after the step. x without the mark is the value before.
+not: `door = "open"` in the third line. That asks if the door is open already, and it changes nothing.
+
+An action doesn’t give orders. It is a fact about two states, before and after, and it is true or false. The checker looks for every state after that makes it true.
+
+= All the steps
+
+`Next` joins the four actions with “or”. A step of the machine is an Open, or a Close, or a PushOut, or a PullIn. It is always one of them at a time.
+
+That is a whole machine: `Init` and `Next`. The last line, `Safe`, is a promise about it. We come to promises in {lesson 7}.
+
+@ask order: Would the machine change if you wrote `Close \/ Open \/ PullIn \/ PushOut`?
+- Yes, Close would come first | `Next` doesn’t say what comes first. The guards decide what is possible in each state.
++ No | “a or b” and “b or a” are true in the same cases. The order on paper has no meaning.
+
+@exercise close: Close the door
+Somebody lost one action. Write `Close`. The door can only be closed when it is open.
+@draw door
+@given
+Open == /\ door = "closed"
+        /\ bolt = "in"
+        /\ door' = "open"
+        /\ bolt' = bolt
+@start
+Close == 
+@answer
+Close == /\ door = "open"
+         /\ door' = "closed"
+         /\ bolt' = bolt
+@hint When may this step happen? Write that first, without the mark.
+@hint After the step, what is the door? Use the small mark: door'.
+@hint The bolt doesn’t move. Say so, as Open does.
+@in close holds
+@same
+@wrong Asks instead of changing
+Close == /\ door = "open"
+         /\ door = "closed"
+         /\ bolt' = bolt
+@wrong Forgets the bolt
+Close == /\ door = "open"
+         /\ door' = "closed"
+@wrong Pulls the bolt out as well
+Close == /\ door = "open"
+         /\ door' = "closed"
+         /\ bolt' = "out"
+@wrong Forgets the guard
+Close == /\ door' = "closed"
+         /\ bolt' = bolt
+@end
+
+@exercise timer: A kitchen timer
+Now a whole machine. A kitchen timer has `minutes`, a number, and `bell`, which is "quiet" or "ringing". At the start, minutes is 0 and the bell is quiet. There are two steps. `Turn` can always happen: it sets minutes to 3 and makes the bell quiet. `Tick` can happen when minutes is more than 0: it takes one minute away, and the bell rings if no minutes are left. Write `Init`, `Turn`, `Tick` and `Next`.
+@start
+Init == 
+
+Turn == 
+
+Tick == 
+
+Next == 
+@answer
+Init == /\ minutes = 0
+        /\ bell = "quiet"
+
+Turn == /\ minutes' = 3
+        /\ bell' = "quiet"
+
+Tick == /\ minutes > 0
+        /\ minutes' = minutes - 1
+        /\ bell' = IF minutes = 1 THEN "ringing" ELSE "quiet"
+
+Next == Turn \/ Tick
+@hint Init has two facts, one for each variable, and no small marks.
+@hint In Tick, the first line is the guard: minutes > 0.
+@hint The bell rings when the last minute goes: IF minutes = 1 THEN "ringing" ELSE "quiet".
+@in timer holds
+@same
+@wrong Rings one minute late
+Init == minutes = 0 /\ bell = "quiet"
+Turn == minutes' = 3 /\ bell' = "quiet"
+Tick == /\ minutes > 0
+        /\ minutes' = minutes - 1
+        /\ bell' = IF minutes = 0 THEN "ringing" ELSE "quiet"
+Next == Turn \/ Tick
+@wrong Never stops counting
+Init == minutes = 0 /\ bell = "quiet"
+Turn == minutes' = 3 /\ bell' = "quiet"
+Tick == minutes' = minutes - 1 /\ bell' = IF minutes = 1 THEN "ringing" ELSE "quiet"
+Next == Turn \/ Tick
+@end

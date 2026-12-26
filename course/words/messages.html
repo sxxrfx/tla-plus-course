@@ -1,0 +1,93 @@
+<h1>A network can be one set that only grows.</h1>
+<p class="lead">In TwoPhase, sending a message adds a record to <code>msgs</code>, and receiving a message removes nothing. That choice looks strange at first, but it is the most useful modelling idea in Lecture 6. This lesson explains why it works. Then it uses the same idea to model lost, delayed and repeated messages, with no new tools.</p>
+<div class="goals" data-need="two-phase commit,transaction manager,record,enabled,invariant"><ul><li>Explain why TwoPhase keeps every message ever sent, and never removes one.</li><li>Say what happens when a process receives the same message twice.</li><li>Model lost, delayed and repeated messages with the same set.</li><li>Choose the right field for recognizing a repeated request.</li></ul></div>
+<!--fig:two-->
+<p>Follow both rows of {{fig:two}} from left to right. The top row is the obvious model: <code>msgs</code> holds the messages that are travelling, and receiving a message takes it out. In the last column, r1 has already taken the only <code>Commit</code>, so r2 can never get it. The bottom row is the lecture's model: <code>msgs</code> holds every message ever sent. Both RMs can read the same record.</p>
+<h2>While you watch</h2>
+<p>Find the part of Lecture 6 called “Sending Messages”, and “A Simpler Method” right after it. Stop at Lamport's explanation of <code>TMRcvPrepared</code>, and predict what happens when the TM receives the same message a second time. The lecture makes two points: one message can have many readers, and one reader can receive a message many times. Everything after those two points is what this lesson adds.</p>
+<h2>What the spec needs from the network</h2>
+<p>A spec should describe only what the algorithm needs from message passing, and nothing more. Two-phase commit does not need messages to arrive in any order, so a set is enough. Lamport compares two methods:</p>
+<ul><li><strong>Simple:</strong> <code>msgs</code> is the set of messages in transit. Receiving a message removes it.</li><li><strong>Simpler:</strong> <code>msgs</code> is the set of all messages ever sent. A receive action only requires the message to be in the set.</li></ul>
+<p>Here is what TLC finds for both, with three RMs, plus a repaired version of the first method.</p>
+<div class="table-wrap"><table><thead><tr><th>Model of <code>msgs</code></th><th>Distinct states</th><th>Can all three RMs commit?</th></tr></thead><tbody><tr><td>Ever sent (the lecture's TwoPhase)</td><td>288</td><td>Yes</td></tr><tr><td>In transit, one <code>Commit</code> record</td><td>265</td><td>No: <code>~\A r : committed</code> holds as an invariant</td></tr><tr><td>In transit, one addressed copy per RM</td><td>415</td><td>Yes: TLC finds the run, 11 states long</td></tr></tbody></table></div>
+<p>The second row is a warning. TLC reports no violation of <code>TCConsistent</code>, yet the model cannot do its job. This is the kind of success you should be suspicious of. The third row works, but it adds a <code>to</code> field and more states. It also says that each copy is received at most once, and real networks do not promise that.</p>
+<h2>Receiving twice does no harm, here</h2>
+<p>A message stays in <code>msgs</code> after it is read, so <code>TMRcvPrepared(r)</code> stays enabled after it runs. A later step does <code>tmPrepared' = tmPrepared \cup {r}</code> when r is already in the set. A set cannot hold two copies of r, so nothing changes.</p>
+<p>A step that leaves every variable unchanged is called a <strong>stuttering step</strong>, and it makes no difference to anything. {{lesson:temporal}} explains why stuttering steps are always allowed. This matters because a real process really can receive the same message twice.</p>
+<div class="callout def"><p>A <dfn>stuttering step</dfn> is a step that leaves every variable unchanged.</p></div>
+<!--fig:dup-->
+<p>The set is doing real work here. In {{fig:dup}}, the top row is TwoPhase. The bottom row is a different design, where the TM keeps a count instead and commits when the count equals the number of RMs. With two RMs, TLC finds a violation of <code>TCConsistent</code> in a trace of 7 states:</p>
+<ol><li>r1 prepares.</li><li>The TM counts r1's message twice, so the count reaches 2.</li><li>The TM commits, and r1 commits.</li><li>r2, which is still working, aborts on its own.</li></ol>
+<p>A message read twice made one vote look like two.</p>
+<details class="answer"><summary>Predict: does the grow-only set still work if the TM's rule is “commit once I have seen a Prepared message from r1 and from r2”?</summary><p>Yes. That is exactly what <code>TMCommit</code> says with <code>tmPrepared = RM</code>. A rule about <em>which</em> messages exist is safe from repeats automatically. A rule about <em>how many</em> times messages were received is not.</p></details>
+<h2>What else the network can do</h2>
+<p>Nothing in the spec forces a process to act on a message in <code>msgs</code>. That one fact covers most of what a real network can do, as long as you are checking <span class="soon">safety</span>: what is allowed to happen, not what must happen.</p>
+<div class="table-wrap"><table><thead><tr><th>Network behavior</th><th>In the grow-only model</th></tr></thead><tbody><tr><td>Delay</td><td>The message sits in <code>msgs</code> while other steps happen</td></tr><tr><td>Reordering</td><td>Any message in the set may be read next</td></tr><tr><td>Duplicate delivery</td><td>The receive action can run again</td></tr><tr><td>Loss</td><td>The receive action never runs for that message</td></tr><tr><td>Timeout and retry</td><td>A new message or attempt; nothing proves the first was lost</td></tr></tbody></table></div>
+<p>A network that loses every message still satisfies every safety property, because nothing happens at all. To say that a message <em>must</em> eventually arrive, you need a <span class="soon">liveness</span> assumption, which is the subject of {{lesson:fairness}}. And if an algorithm needs messages to arrive in order, a set is not enough. You would use a sequence, as {{lesson:abp}} does.</p>
+<h2>Worked example: the checkout reply that never came</h2>
+<p>A shopping app sends checkout request r7. The server creates an order, but its reply is lost, and the browser times out.</p>
+<!--fig:checkout-->
+<p>In {{fig:checkout}}, watch the shuttle carrying the reply fall off at the cross. At that moment, the client knows nothing, and the server has created an order. A timeout shows only that no reply arrived in time. It does not show that the server did nothing. The dashed retry is what makes a double order possible.</p>
+<p>Here is the model. Each attempt is a record with two fields: the logical request, which is what the customer wants, and the transport attempt, which is one try at sending it.</p>
+<pre><code>------------------------------ MODULE CheckoutRetry ---------------------------
+EXTENDS Integers
+CONSTANTS Attempt,          \* the attempts the client may send for request r7
+          KeyField          \* the message field the server deduplicates on
+VARIABLES
+  msgs,                     \* every attempt ever sent; never shrinks
+  applied,                  \* what the server has recorded as already done
+  orders,                   \* orders the server created
+  replied,                  \* the server has sent a reply
+  client                    \* "waiting" or "knows"
+vars == &lt;&lt;msgs, applied, orders, replied, client&gt;&gt;
+
+CInit == /\ msgs = {} /\ applied = {} /\ orders = 0
+         /\ replied = FALSE /\ client = "waiting"
+
+\* First try, or a retry after a timeout. Nothing forces a reply to come first.
+Send(a) == /\ client = "waiting"
+           /\ [req |-&gt; "r7", try |-&gt; a] \notin msgs
+           /\ msgs' = msgs \cup {[req |-&gt; "r7", try |-&gt; a]}
+           /\ UNCHANGED &lt;&lt;applied, orders, replied, client&gt;&gt;
+
+\* The client learns the result only if it reads a reply.
+Hear == /\ replied
+        /\ client' = "knows"
+        /\ UNCHANGED &lt;&lt;msgs, applied, orders, replied&gt;&gt;
+
+\* Creates an order unless this message's key is recorded. Delivery leaves m
+\* in msgs, so m can be delivered again; one never delivered has been lost.
+Deliver ==
+  \E m \in msgs :
+    /\ m[KeyField] \notin applied
+    /\ orders &lt; 2
+    /\ orders' = orders + 1
+    /\ applied' = applied \cup {m[KeyField]}
+    /\ replied' = TRUE
+    /\ UNCHANGED &lt;&lt;msgs, client&gt;&gt;
+
+\* A repeat of work already done: just send the reply again.
+Repeat ==
+  \E m \in msgs :
+    /\ m[KeyField] \in applied
+    /\ replied' = TRUE
+    /\ UNCHANGED &lt;&lt;msgs, applied, orders, client&gt;&gt;
+
+CNext == \/ \E a \in Attempt : Send(a)
+         \/ Deliver \/ Repeat \/ Hear
+
+OneOrder == orders &lt;= 1
+KnowsTruth == client = "knows" =&gt; orders &gt;= 1
+=============================================================================</code></pre>
+<pre><code>INIT CInit
+NEXT CNext
+CONSTANTS Attempt = {"e1", "e2"}
+          KeyField = "req"
+INVARIANT OneOrder
+INVARIANT KnowsTruth
+CHECK_DEADLOCK FALSE</code></pre>
+<p>The constant <code>KeyField</code> chooses which field the server uses to recognize repeats. <code>m[KeyField]</code> works because a record is a function. With <code>KeyField = "req"</code>, TLC reports <strong>no error, 10 distinct states</strong>. With <code>KeyField = "try"</code>, <code>OneOrder</code> is violated in 5 states: send e1, send e2, deliver each one, and get two orders. The retry looks like a new purchase because its transport attempt is new.</p>
+<details class="answer"><summary>Predict: the client gives every retry a new request ID. Is the customer protected?</summary><p>No. That is the <code>"try"</code> run again. A new ID makes each retry a different purchase. The ID must stay the same across the uncertain reply, so it must belong to what the customer wants, not to one attempt at sending it.</p></details>
+<div class="quiz" data-answer="1" data-explain="Receive actions only require the message to be in msgs. Never taking that action is indistinguishable from loss, and safety checks consider those behaviors too."><fieldset><legend>In TwoPhase, how is a lost message represented?</legend><label><input type="radio" name="q-messages" value="0">A Drop action removes it from <code>msgs</code></label><label><input type="radio" name="q-messages" value="1">It stays in <code>msgs</code> and nobody ever acts on it</label><label><input type="radio" name="q-messages" value="2">Loss can't be represented without a sequence</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>A spec should ask the network only for what the algorithm needs. Two-phase commit needs no order, so a set of messages is enough.</li><li>If <code>msgs</code> holds every message ever sent, many processes can read one message, and one process can read it many times.</li><li>Receiving a message twice changes nothing when the receiver adds to a set. It can break a design that counts.</li><li>A step that changes no variable is a stuttering step.</li><li>No rule forces a process to act on a message. That covers lost and delayed messages when you check what is allowed to happen.</li><li>To say that a message must arrive, you need a separate assumption, which comes later in the course.</li><li>A retry must carry the same request ID as the first attempt. Otherwise the server sees a new purchase.</li></ul>

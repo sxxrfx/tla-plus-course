@@ -1,0 +1,173 @@
+A lost letter
+chapter 5
+needs 17 25
+can write a sender and a receiver that work on a bad line
+draws Two people and one flag each
+breaks An old answer taken for a new one
+write The receiver’s flag
+film l9b
+longer abspec abp
+problems ps-l9-sensor ps-l9-booking-live
+
+@spec trusts
+@set INIT Init
+@set NEXT Next
+@set INVARIANTS InOrder Waits
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 6
+@label ASend Ada sends the parcel
+@label BGet Ben gets it
+@label BSend Ben waves back
+@label AGet Ada sees the answer
+@label LoseB The parcel is lost
+@label LoseA The answer is lost
+EXTENDS Integers, Sequences
+VARIABLES n, a, b, got, toBen, toAda
+vars == <<n, a, b, got, toBen, toAda>>
+
+Init == /\ n = 1                       \* Ada starts with parcel 1.
+        /\ a = 1 /\ b = 0              \* Ada’s flag is up, and Ben’s is down.
+        /\ got = <<>>
+        /\ toBen = <<>> /\ toAda = <<>>  \* Both roads are empty. A road holds one letter at most.
+
+ASend == /\ toBen' = <<[flag |-> a, what |-> n]>>  \* Ada sends the parcel with a picture of the flag. This can happen as often as Ada likes.
+         /\ UNCHANGED <<n, a, b, got, toAda>>
+
+BGet == /\ toBen /= <<>>
+        /\ Head(toBen).flag /= b             \* If the flag on the parcel differs from Ben’s own, the parcel is new.
+        /\ got' = Append(got, Head(toBen).what)
+        /\ b' = Head(toBen).flag             \* Ben takes it and sets the flag to match.
+        /\ UNCHANGED <<n, a, toBen, toAda>>
+
+BSend == /\ got /= <<>>
+         /\ toAda' = <<[flag |-> b]>>  \* Once something has come, Ben sends back a picture of the flag, again and again.
+         /\ UNCHANGED <<n, a, b, got, toBen>>
+
+AGet == /\ toAda /= <<>> /\ n < 4 \* Ada takes any answer as a yes.
+        /\ a' = 1 - a                  \* The flag is turned,
+        /\ n' = n + 1                  \* and Ada goes on to the next parcel.
+        /\ UNCHANGED <<b, got, toBen, toAda>>
+
+LoseB == toBen /= <<>> /\ toBen' = <<>> /\ UNCHANGED <<n, a, b, got, toAda>>
+LoseA == toAda /= <<>> /\ toAda' = <<>> /\ UNCHANGED <<n, a, b, got, toBen>>
+
+Next == ASend \/ BGet \/ BSend \/ AGet \/ LoseB \/ LoseA
+
+InOrder == got = [i \in 1..Len(got) |-> i]  \* Ben has parcels 1, 2, 3 and so on. None is missing and none came twice.
+Waits == Len(got) >= n - 1             \* Ada goes on to parcel n only when Ben has all the earlier ones.
+@end
+
+@spec looks
+@from trusts
+@expect holds 42
+AGet == /\ toAda /= <<>> /\ n < 4
+        /\ Head(toAda).flag = a              \* Ada goes on only when the two flags match.
+        /\ a' = 1 - a
+        /\ n' = n + 1
+        /\ UNCHANGED <<b, got, toBen, toAda>>
+@end
+
+@spec arrives
+@set SPECIFICATION Spec
+@set PROPERTY All
+@from looks
+@expect holds 42
+Fair == /\ WF_vars(ASend) /\ WF_vars(BSend)  \* Both keep sending.
+        /\ SF_vars(BGet) /\ SF_vars(AGet)  \* The road isn’t bad every time.
+Spec == Init /\ [][Next]_vars /\ Fair
+All == <>(got = <<1, 2, 3, 4>>)        \* In the end Ben has all four parcels.
+@end
+
+@spec tired
+@from arrives
+@expect breaks run 2
+Fair == WF_vars(ASend) /\ WF_vars(BSend) /\ WF_vars(BGet) /\ WF_vars(AGet)
+@end
+
+@spec yours
+@from looks BGet
+@end
+
+Ada sends Ben parcels over a bad road. Some of them get lost, and so do some of Ben’s answers. Neither can see what the other one has.
+
+Each of them has one flag, up or down. That is all they need. First see how it goes wrong when Ada doesn’t look at the flag on the answer.
+
+@bench trusts flags code=ASend,BGet,BSend,AGet
+bad: Ada has gone on to parcel 3, and Ben has only parcel 1.
+Two people, two bad roads, and one flag each.
+
+= Send until you hear something
+
+A letter can be lost, so you must send it again. That is the easy half. The hard half comes from sending again: now things arrive twice. Ben must see that a parcel is an old one, and Ada must see that an answer is an old one.
+
+A number on each parcel would do it, as in {lesson 17}. But look how little is needed. Ada never goes on before Ben has the parcel. So Ben only has to tell *this one* from *the one before*. For two things you need no numbers. A flag that is up or down is enough.
+
+@read looks BGet AGet
+
+Different flags mean “new” to Ben. Equal flags mean “it has arrived” to Ada. Then Ada turns the flag over, and it starts again. This is called the *alternating bit protocol*.
+
+@pair trusts looks flags code=AGet
+left: Fails: any answer will do
+right: Works: looks at the flag
+bad: Ada has gone on to parcel 3, and Ben has only parcel 1.
+On the left, one old answer is counted twice.
+
+= Does everything arrive?
+
+The promise so far says that nothing is lost, doubled or mixed up. Nothing at all happening would keep it too. Now we want more: in the end Ben has all the parcels.
+
+That needs fairness, and you can work out which kind. Ada and Ben can send at any time, so the weak kind is enough for sending. But a parcel lies on the road only now and then, because it can be lost. Getting it is possible *again and again*, with breaks. So getting needs the strong kind.
+
+@bench arrives flags code=Fair run=check swap=tired
+left: Strong for getting
+right: Weak for all
+bad: Every parcel is sent, and every parcel is lost.
+The strong kind says that the road isn’t bad every single time. Then all four arrive.
+
+@ask road: Why does one flag work here, when {lesson 17} needed a whole book of old letters?
+- Because parcels are safer than letters | They are lost just as easily.
++ Because this road holds one thing at a time, and nothing overtakes | An old parcel can only be the one before. In the sky of lesson 17 a letter from last year could still arrive, and then its flag would look new.
+- Because Ada and Ben can see each other’s flag | They can’t. They only see pictures of it, and those may be old.
+
+@exercise get: The receiver’s flag
+Write `BGet`: Ben gets what is on the road, if it is new. The letter is `Head(toBen)`. It is new when its flag differs from Ben’s flag `b`. Then the parcel `Head(toBen).what` goes to the end of `got`, and Ben’s flag becomes the flag of the parcel. The road stays as it is.
+@draw flags
+@given
+ASend == /\ toBen' = <<[flag |-> a, what |-> n]>>
+         /\ UNCHANGED <<n, a, b, got, toAda>>
+@start
+BGet == /\ toBen /= <<>>
+@answer
+BGet == /\ toBen /= <<>>
+        /\ Head(toBen).flag /= b
+        /\ got' = Append(got, Head(toBen).what)
+        /\ b' = Head(toBen).flag
+        /\ UNCHANGED <<n, a, toBen, toAda>>
+@hint Four lines are missing: one guard, two changes, and what stays the same.
+@hint The guard compares `Head(toBen).flag` with `b`.
+@in yours holds
+@same
+@stutter
+@wrong Takes the same parcel twice
+BGet == /\ toBen /= <<>>
+        /\ got' = Append(got, Head(toBen).what)
+        /\ b' = Head(toBen).flag
+        /\ UNCHANGED <<n, a, toBen, toAda>>
+@wrong Forgets to turn the flag
+BGet == /\ toBen /= <<>>
+        /\ Head(toBen).flag /= b
+        /\ got' = Append(got, Head(toBen).what)
+        /\ UNCHANGED <<n, a, b, toBen, toAda>>
+@wrong Looks at Ada’s flag, which Ben can’t see
+BGet == /\ toBen /= <<>>
+        /\ Head(toBen).flag = a
+        /\ got' = Append(got, Head(toBen).what)
+        /\ b' = Head(toBen).flag
+        /\ UNCHANGED <<n, a, toBen, toAda>>
+@wrong Takes only what it knows already
+BGet == /\ toBen /= <<>>
+        /\ Head(toBen).flag = b
+        /\ got' = Append(got, Head(toBen).what)
+        /\ b' = Head(toBen).flag
+        /\ UNCHANGED <<n, a, toBen, toAda>>
+@end

@@ -1,0 +1,169 @@
+Translate one into the other
+chapter 6
+needs 12 28
+can compare two specs that use different variables
+draws Two pockets and one number
+breaks A translation that loses a coin on the way
+write A translation that counts every coin
+film l10b
+longer refinement
+problems ps-l10-lsm ps-l10-taglist ps-b1-ring ps-final-gcounter
+
+@spec purse
+@set SPECIFICATION Spec
+@set CHECK_DEADLOCK FALSE
+@expect holds 5
+@label Earn One coin more
+EXTENDS Integers
+VARIABLE total
+
+Init == total = 0
+Earn == total < 4 /\ total' = total + 1  \* The money only grows, one coin at a time.
+Spec == Init /\ [][Earn]_total
+@end
+
+@spec short
+@with purse
+@set SPECIFICATION Spec
+@set PROPERTY Promise
+@set CHECK_DEADLOCK FALSE
+@expect breaks step 3
+@label Earn A coin into the left pocket
+@label Move A coin from left to right
+EXTENDS Integers
+VARIABLES left, right
+vars == <<left, right>>
+
+Init == left = 0 /\ right = 0
+Earn == /\ left + right < 4
+        /\ left' = left + 1
+        /\ UNCHANGED right
+Move == /\ left > 0
+        /\ left' = left - 1
+        /\ right' = right + 1
+Spec == Init /\ [][Earn \/ Move]_vars
+
+Total == left                          \* A translation: the total is what is in the left pocket.
+Big == INSTANCE Purse WITH total <- Total
+Promise == Big!Spec
+@end
+
+@spec both
+@with purse
+@from short
+@expect holds 15
+Total == left + right                  \* A translation: the total is both pockets together.
+@end
+
+@spec hands
+@with purse
+@set SPECIFICATION Spec
+@set PROPERTY Promise
+@set CHECK_DEADLOCK FALSE
+@expect breaks step 3
+@label Earn A coin into the left pocket
+@label Take A coin into the hand
+@label Put The coin into the right pocket
+EXTENDS Integers
+VARIABLES left, hand, right
+vars == <<left, hand, right>>
+
+Init == left = 0 /\ hand = 0 /\ right = 0
+Earn == /\ left + hand + right < 4
+        /\ left' = left + 1
+        /\ UNCHANGED <<hand, right>>
+Take == /\ left > 0 /\ hand = 0
+        /\ left' = left - 1 /\ hand' = 1
+        /\ UNCHANGED right
+Put == /\ hand = 1
+       /\ hand' = 0 /\ right' = right + 1
+       /\ UNCHANGED left
+Spec == Init /\ [][Earn \/ Take \/ Put]_vars
+
+Total == left + right
+Big == INSTANCE Purse WITH total <- Total
+Promise == Big!Spec
+@end
+
+@spec careful
+@with purse
+@from hands Big Total
+@end
+
+@spec drops
+@with purse
+@from careful
+Put == /\ hand = 1
+       /\ hand' = 0
+       /\ UNCHANGED <<left, right>>
+@end
+
+Ben keeps coins in two pockets. Ada asks only one question: how much is it together? For Ada there is one number, `total`. For Ben there is `left` and there is `right`.
+
+Do they talk about the same money? In {lesson 28} the two specs shared a variable. Here they share none. We need a phrase book.
+
+@bench both pockets code=Total,Big
+Put coins in, and move them. The number on top is the translation.
+
+= The phrase book
+
+A phrase book tells you how to say each word in the other language. Here Ada’s language has one word, so our book has one line.
+
+@code
+Big == INSTANCE Purse WITH total <- left + right
+:Fetch the module Purse. Wherever it says total, read left + right.
+
+Now `Big!Spec` is a promise about Ben’s pockets. It says that `left + right` starts at 0, and that each step makes it one bigger or leaves it alone.
+
+@def refinement
+A translation from each state of the detailed spec to a state of the simple one, under which every run fits.
+not: A translation of names only. It may count, choose and put together.
+
+= A wrong phrase book
+
+@pair short both pockets code=Total
+left: Fails: only the left pocket
+right: Works: both pockets
+bad: A coin moved to the right, and the total fell. Ada’s money never falls.
+The same pockets with two translations.
+
+Look at the step where the promise breaks. Nothing is wrong with the pockets. The *translation* is wrong, because it leaves out the right pocket. When this check fails, ask first which of the two it is: the machine or the phrase book.
+
+= The coin in the hand
+
+Now look more closely. Nobody can move a coin from one pocket to the other in no time at all. Ben takes it out, and then puts it in.
+
+@bench hands pockets code=Take,Put,Total run=check
+bad: One coin is in the hand, and the total has lost it.
+Moving a coin takes two steps now.
+
+For a moment the coin is in no pocket. Is it gone? Ben would say no. The machine is right again, and the translation has to learn a new word. This happens all the time with real machines. Money leaves one bank and hasn’t reached the other. A letter is sent and hasn’t arrived.
+
+@ask zero: Somebody writes `total <- 0`. The check says that everything holds. Is that good news?
+- Yes, it holds | A total that is always 0 starts at 0 and never does anything forbidden. It also tells you nothing about Ben’s coins.
++ No, this translation says nothing | It is like a phrase book in which every word means “hello”. You will never say anything wrong with it, and nothing useful either.
+- It can’t hold | It does. The simple spec allows steps that leave the total alone, for ever.
+
+@exercise phrase: Count every coin
+Write the line `Big` for the machine with a hand. The module is called Purse and its variable is `total`. Translate it so that no coin is ever lost.
+@draw pockets
+@given
+Take == /\ left > 0 /\ hand = 0
+        /\ left' = left - 1 /\ hand' = 1
+        /\ UNCHANGED right
+@start
+Big == INSTANCE Purse WITH total <- 
+@answer
+Big == INSTANCE Purse WITH total <- left + hand + right
+@hint Where can a coin be? There are three places.
+@in careful holds: Ben is careful and loses nothing. Your translation loses a coin.
+@in drops breaks step: This Ben drops the coin, and it is gone. Your translation doesn’t notice.
+@wrong Forgets the hand
+Big == INSTANCE Purse WITH total <- left + right
+@wrong A translation that says nothing
+Big == INSTANCE Purse WITH total <- 0
+@wrong Counts the hand twice
+Big == INSTANCE Purse WITH total <- left + 2 * hand + right
+@wrong Counts only what has arrived
+Big == INSTANCE Purse WITH total <- right
+@end

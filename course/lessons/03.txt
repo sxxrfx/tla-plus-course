@@ -1,0 +1,147 @@
+Sets
+chapter 1
+needs 2
+can say what belongs to a collection and what does not
+draws A coat rack with name tags
+breaks The same coat counted twice
+write The set of guests who have not left
+longer sets
+
+@spec rack
+@set INIT Init
+@set NEXT Next
+@expect holds 8
+@label Hang Hang up $1’s coat
+@label Take Take $1’s coat
+VARIABLE rack
+
+Guests == {"Ada", "Ben", "Cem"}
+
+Init == rack = {}                      \* At the start the rack is empty.
+
+Hang(g) == rack' = rack \cup {g}       \* The rack, together with one more coat.
+Take(g) == rack' = rack \ {g}          \* The rack, without that coat.
+
+Next == \E g \in Guests : Hang(g) \/ Take(g)
+@end
+
+@spec counted
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+@expect breaks invariant 3
+@label Hang Hang up $1’s coat
+EXTENDS Integers, FiniteSets
+VARIABLES rack, count
+
+Guests == {"Ada", "Ben", "Cem"}
+
+Init == rack = {} /\ count = 0
+
+Hang(g) == /\ count < 4
+           /\ rack' = rack \cup {g}      \* One more coat on the rack,
+           /\ count' = count + 1         \* and one more on the paper.
+
+Next == \E g \in Guests : Hang(g)
+
+Right == count = Cardinality(rack)       \* The number on the paper is the number of coats.
+@end
+
+@spec sums
+@set
+EXTENDS Integers, FiniteSets
+@end
+
+@spec party
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+@set CHECK_DEADLOCK FALSE
+@label Come $1 comes in
+@label Go $1 goes home
+VARIABLES came, left
+
+Guests == {"Ada", "Ben", "Cem"}
+
+Init == came = {} /\ left = {}
+
+Come(g) == g \notin came /\ came' = came \cup {g} /\ left' = left
+Go(g)   == g \in came /\ g \notin left /\ left' = left \cup {g} /\ came' = came
+
+Next == \E g \in Guests : Come(g) \/ Go(g)
+
+%%
+
+Right == Here = {g \in Guests : g \in came /\ g \notin left}
+@end
+
+A {set} is a collection of things. You need to know one thing about it: for each thing, is it in the set or not? Nothing else counts. There is no first and no last, and nothing is in it twice.
+
+@bench rack coats
+A coat rack with name tags. Hang up the same coat twice and see what happens.
+
+Hanging up a coat that is already there changes nothing. The rack is the same set as before.
+
+= How to write a set
+
+Write the things between curly brackets, with commas: `{"Ada", "Ben"}`. The empty set is `{}`. A name in quotes is a piece of text.
+
+`"Ada" \in rack` is a fact. It is true when Ada’s coat is on the rack. `"Ada" \notin rack` is the opposite.
+
+You can make new sets from old ones. `rack \cup {"Ben"}` is everything that is in rack, together with Ben’s coat. `rack \ {"Ben"}` is the rack without it.
+
+@calc sums
+"Ada" \in {"Ada", "Ben"} | Is Ada in this set?
+{"Ada", "Ben"} = {"Ben", "Ada"} | Order doesn’t count, so these are the same set.
+{"Ada", "Ada"} = {"Ada"} | Neither does saying it twice.
+{1, 2} \cup {2, 3} | Together with. The 2 is there once.
+{1, 2, 3} \ {2} | Without.
+{1, 2} \subseteq {1, 2, 3} | Is every thing in the first set also in the second?
+
+= Pick by a rule
+
+Often you don’t want to list the things. You want “all numbers from 1 to 10 that are even”. Read the middle sign as “where”.
+
+@code
+{n \in 1..10 : n % 2 = 0}
+:All n in 1 to 10 where n divided by 2 leaves 0. That is 2, 4, 6, 8 and 10.
+
+`1..10` is the set of whole numbers from 1 to 10. `Cardinality(S)` is the number of things in S.
+
+@calc sums
+{n \in 1..10 : n % 2 = 0} | The even ones.
+{n \in 1..20 : n * n < 30} | Which numbers have a small square?
+Cardinality({"Ada", "Ben", "Ada"}) | Count the different things.
+
+= Count things or count events
+
+Somebody at the door writes a line on paper each time a coat is hung up. Is the number on the paper always the number of coats?
+
+@bench counted coats code=Hang,Right run=check
+bad: The paper says 2, and there is one coat. Ada’s coat was counted twice.
+The checker found this run. It is a shortest one.
+
+Ada hung up a coat, and Ada’s coat was reported again. That happens: a button is pressed twice, a message is sent again. The set doesn’t mind. The number does.
+
+@ask three: How many things are in `{1, 1 + 1, 2, 3}`?
+- 4 | You counted the words between the commas. `1 + 1` and `2` are the same thing.
++ 3 | `1 + 1` is 2, and 2 is already there.
+- 2 | 1, 2 and 3 are three different numbers.
+
+@exercise here: Who is still here?
+At a party, `came` is the set of guests who came in, and `left` is the set of guests who went home. Write `Here`, the set of guests who are still at the party.
+@draw party
+@start
+Here == 
+@answer
+Here == came \ left
+@hint Everybody in Here must have come in first. So start with came.
+@hint Then take away the guests who went home. You saw the sign for “without” above.
+@in party holds: Look at the last state. Who is at the party? Your set says something else.
+@wrong Counts instead of naming
+Here == came
+@wrong Turned round
+Here == left \ came
+@wrong Together with
+Here == came \cup left
+@end

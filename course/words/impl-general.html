@@ -1,0 +1,90 @@
+<h1>Implication runs out when the variables differ.</h1>
+<p class="lead">In {{lesson:implementation}}, “implements” meant “implies”. That worked because every variable of the high-level spec also appeared in the low-level spec. TwoPhase had <code>rmState</code>, and AB has <code>AVar</code> and <code>BVar</code>. This lesson builds a protocol where that fails for an obvious pair of specs. It also collects the two tools needed to repair it, recursion and substitution, ready for {{lesson:refinement}}.</p>
+<div class="goals" data-need="implements,sequence,model value,state constraint,strong fairness,always"><ul><li>Write a recursive definition.</li><li>State the substitution law for constants, and explain why variables need the temporal form.</li><li>Read AB2, a protocol whose messages are damaged instead of lost.</li><li>Explain why TLC needs a model value for <code>Bad</code>.</li><li>Use imaginary variables to state a fairness condition.</li></ul></div>
+<!--fig:vars-->
+<h2>Recursive definitions</h2>
+<p>Suppose you want an operator that removes every <code>"X"</code> from a sequence of strings. Unlike <code>Remove</code>, there is no single formula for where each element ends up. So you define the operator in terms of itself, on a shorter sequence. You must declare first that you are doing so:</p>
+<pre><code>RECURSIVE RemoveX(_)
+RemoveX(seq) == IF seq = &lt;&lt;&gt;&gt;
+                  THEN &lt;&lt;&gt;&gt;
+                  ELSE IF Head(seq) = "X"
+                         THEN RemoveX(Tail(seq))
+                         ELSE &lt;&lt;Head(seq)&gt;&gt; \o RemoveX(Tail(seq))</code></pre>
+<div class="callout def"><p>A <dfn class="plain">recursive</dfn> definition defines an operator in terms of itself, applied to something smaller.</p></div>
+<!--fig:unfold-->
+<p>The <code>_</code> marks one argument. If you have used a functional programming language, this will feel natural. If not, think of it as the tool to use wherever a program would use a loop. Follow the bead in {{fig:unfold}}: each step applies the definition once, to a shorter sequence, until it reaches the empty sequence. TLC evaluates <code>RemoveX(&lt;&lt;"Tom", "X", "Dick", "Harry", "X"&gt;&gt;)</code> to <code>&lt;&lt;"Tom", "Dick", "Harry"&gt;&gt;</code>.</p>
+<h2>Substitution, and when it is allowed</h2>
+<p>For this lecture only, we write <code>f WITH v &lt;- e</code> for “f with the expression e put in place of the symbol v”. This is not TLA+ notation. For example, <code>(y^3 - y) WITH y &lt;- x + 2</code> is <code>(x + 2)^3 - (x + 2)</code>. Ordinary mathematics has a basic law about this, which the lecture calls the Simple Substitution Law:</p>
+<pre><code>THEOREM (v = e) =&gt; (f = (f WITH v &lt;- e))</code></pre>
+<p>This law holds for declared constants and constant expressions, which are the only things ordinary mathematics has. It fails for declared variables. Take <code>f</code> to be <code>y'</code>, <code>v</code> to be y, and <code>e</code> to be <code>x + 2</code>. The law would then say <code>(y = x + 2) =&gt; (y' = (x + 2)')</code>: if y = x + 2 is true in the first state, it is true in the second. Run 1 in {{fig:subst}} below shows that this is false.</p>
+<p>Adding <em>always</em> fixes the law. The result is the <strong>Temporal Substitution Law</strong>, which holds when v is a variable and e is a state expression:</p>
+<pre><code>THEOREM [](v = e) =&gt; (f = (f WITH v &lt;- e))</code></pre>
+<!--fig:subst-->
+<p>The law also works for several variables at once: <code>f WITH v1 &lt;- e1, v2 &lt;- e2</code>. The substitutions happen at the same time, not one after the other. You will use this general form in {{lesson:refinement}}.</p>
+<details class="answer"><summary>Predict: is the simple law true when v is a constant and e is a constant expression, even without <em>always</em>?</summary><p>Yes. Their values do not depend on the state, so <code>v = e</code> is true in the first state exactly when it is true in all of them. <code>[](v = e)</code> says the same as <code>v = e</code>, and the temporal law becomes the ordinary one.</p></details>
+<h2>The AB2 protocol</h2>
+<p>AB2 is AB with one change. Messages are not lost. Instead, they are <em>damaged in a way that can be detected</em>. A damaged message is represented by a constant <code>Bad</code>, which is assumed to be different from every real message. The action that damages messages replaces them where they are:</p>
+<pre><code>CONSTANTS Data, Bad
+
+ASSUME Bad \notin (Data \X {0, 1}) \cup {0, 1}
+
+VARIABLES AVar, BVar, AtoB2, BtoA2
+
+TypeOK == /\ AVar \in Data \X {0, 1}
+          /\ BVar \in Data \X {0, 1}
+          /\ AtoB2 \in Seq((Data \X {0, 1}) \cup {Bad})
+          /\ BtoA2 \in Seq({0, 1, Bad})
+
+BRcv == /\ AtoB2 # &lt;&lt;&gt;&gt;
+        /\ IF (Head(AtoB2) # Bad) /\ (Head(AtoB2)[2] # BVar[2])
+             THEN BVar' = Head(AtoB2)
+             ELSE BVar' = BVar
+        /\ AtoB2' = Tail(AtoB2)
+        /\ UNCHANGED &lt;&lt;AVar, BtoA2&gt;&gt;
+
+CorruptMsg == /\ \/ /\ \E i \in 1..Len(AtoB2) :
+                         AtoB2' = [AtoB2 EXCEPT ![i] = Bad]
+                    /\ BtoA2' = BtoA2
+                 \/ /\ \E i \in 1..Len(BtoA2) :
+                         BtoA2' = [BtoA2 EXCEPT ![i] = Bad]
+                    /\ AtoB2' = AtoB2
+              /\ UNCHANGED &lt;&lt;AVar, BVar&gt;&gt;</code></pre>
+<p><code>Init</code>, <code>ASnd</code> and <code>BSnd</code> only rename the channels. <code>ARcv</code> needs no other change: <code>Bad</code> is neither 0 nor 1, so the test <code>Head(BtoA2) = AVar[2]</code> is false, and A ignores the message. <code>BRcv</code> gets one new line, because <code>Head(AtoB2)[2]</code> means nothing when the first message is <code>Bad</code>. <code>Next</code> has <code>CorruptMsg</code> where AB had <code>LoseMsg</code>.</p>
+<!--fig:corrupt-->
+<h3>A value for Bad</h3>
+<p>The obvious model sets <code>Bad</code> to the string <code>"Bad"</code>. TLC stops while it evaluates the assumption:</p>
+<pre><code>Attempted to check equality of integer 0 with non-integer:
+"Bad"</code></pre>
+<p>You think that <code>"Bad"</code> is different from 0. But the rules of TLA+ do not say so, and TLC will not guess. The answer is a model value, which TLC treats as different from any value you would expect it to differ from. In a configuration file, that is <code>CONSTANT Bad = Bad</code>. The Toolbox has a model-value option for it.</p>
+<div class="quiz" data-answer="2" data-explain="ABS needs only AVar and BVar, which AB2 declares, so ordinary implication applies: the same ABS == INSTANCE ABSpec and THEOREM Spec => ABS!Spec as in AB."><fieldset><legend>Which theorem can AB2 state with what you know so far?</legend><label><input type="radio" name="q-impl-general" value="0">That it implements AB, via a plain INSTANCE AB</label><label><input type="radio" name="q-impl-general" value="1">Neither, because its channels differ</label><label><input type="radio" name="q-impl-general" value="2">That it implements ABSpec, as module AB did</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Checking AB2 against ABSpec</h2>
+<p>As in {{lesson:abp}}, the model needs data values and a state constraint. The lecture uses three values and channels shorter than 4. A smaller model shows the same thing quickly:</p>
+<pre><code>SPECIFICATION Spec
+CONSTANT Data = {d1, d2}
+CONSTANT Bad = Bad
+CONSTRAINT Bound
+INVARIANT TypeOK
+PROPERTY HighSafety</code></pre>
+<p>With <code>Bound</code> limiting both channels to length 2, and <code>HighSafety</code> naming <code>ABS!Spec</code> in an extra module, TLC finds no error: 6926 states generated, 1008 distinct, and a depth of 16.</p>
+<h2>Liveness needs something imaginary</h2>
+<p>Copy AB's <code>FairSpec</code> onto AB2 and check it against <code>ABS!FairSpec</code>. TLC reports the violation in {{fig:loop}}:</p>
+<!--fig:loop-->
+<p>Strong fairness cannot help here, because <code>ARcv</code> steps do happen. Each one just receives <code>Bad</code>. Lamport says he believes that fairness on parts of <code>Next</code> cannot guarantee that any message is received before it is damaged. So the safety part of the spec has to change. The idea is that sending a message also decides, at that moment, whether the message may ever be damaged.</p>
+<!--fig:good-->
+<p>The flags in {{fig:good}} are <strong>imaginary variables</strong>. They are not meant to be built. They exist only to state fairness. Deciding in advance does not change what AB2's own variables can do. So if you ignore <code>AtoBgood</code> and <code>BtoAgood</code>, <code>SpecP</code> and <code>Spec</code> allow exactly the same behaviors.</p>
+<div class="callout def"><p>An <dfn>imaginary variable</dfn> is a variable added to a spec only to state or prove something. If you ignore it, the spec allows the same behaviors as before.</p></div>
+<p>Lamport's module AB2P extends AB2 in this way. What follows is this course's own version, written to test the idea, and it may differ from his. Damage requires a false flag, and weak fairness applies to the receives and to sending a <em>good</em> message:</p>
+<pre><code>FairSpecP == SpecP /\ WF_varsP(ARcvP) /\ WF_varsP(BRcvP)
+                   /\ WF_varsP(SndA(TRUE)) /\ WF_varsP(SndB(TRUE))</code></pre>
+<p>On the same limit, TLC finds no error against <code>ABS!FairSpec</code> and against AB2's <code>Spec</code>, with 4212 distinct states. If you require only that <em>some</em> message keeps being sent, good or not, the violation comes back.</p>
+<details class="answer"><summary>Predict: AB needed strong fairness on its receives. Why is weak fairness enough for ARcvP and BRcvP here?</summary><p>Damage does not remove messages. Once a channel is not empty, only a receive can empty it. So the receive stays continuously enabled, and there is no flickering for strong fairness to handle.</p></details>
+<p>The question from the top of the page is still open. AB2 clearly behaves like AB, yet <code>AtoB</code> and <code>BtoA</code> do not exist in it. {{lesson:refinement}} says what “implements” means in that case.</p>
+<h2>Summary</h2>
+<ul class="summary"><li>A recursive definition defines an operator in terms of itself on a smaller argument. Declare it first with <code>RECURSIVE</code>.</li><li>For constants, <code>v = e</code> lets you replace v with e anywhere. For variables, you need <code>[](v = e)</code>, because the equation must hold in every state.</li><li>In AB2, a damaged message becomes the value <code>Bad</code>. A receiver ignores it.</li><li>TLC will not assume that <code>"Bad"</code> differs from 0. A model value differs from everything else.</li><li>AB2 implements ABSpec for safety. For liveness, no fairness on its actions is enough, because every message may be damaged before it is read.</li><li>Imaginary variables that decide in advance which messages stay good make the fairness condition possible to state.</li><li>AB2 has no <code>AtoB</code> or <code>BtoA</code>, so plain implication cannot say that AB2 implements AB.</li></ul>
+<h2>While you watch</h2>
+<ul>
+<li>This is the first part of the lecture. Run the model with the string <code>"Bad"</code> first, so that you see the error Lamport describes. Then change it to a model value.</li>
+<li>Pause at the <code>TypeOK</code> line for <code>AtoB2</code> when he asks you to, and read the set out loud.</li>
+<li>He leaves AB2P for you to read. His version is the reference.</li>
+</ul>
+<p class="resources"><a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/video/videos.html">Lamport's TLA+ Video Course, lecture 10</a>.</p>

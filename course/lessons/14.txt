@@ -1,0 +1,262 @@
+One key, two people
+chapter 3
+needs 12 13
+can write a lock that lets one person in at a time
+draws A tank room with one key
+breaks The key goes back too early
+write The step that hands the key back
+longer mutex
+problems ps-b1-redislock ps-l8-dialog
+
+@spec early
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Alone
+@expect breaks invariant 6
+@label TakeKey $1 takes the key
+@label GoIn $1 goes in
+@label GoOut $1 comes out
+@label HandBack $1 hangs the key back
+EXTENDS Integers, FiniteSets
+VARIABLES key, inside
+
+People == {"Ada", "Ben"}
+
+Init == /\ key = "hook"                \* At the start, the key hangs on the hook
+        /\ inside = {}                 \* and nobody is in the tank room.
+
+TakeKey(p) == /\ key = "hook"          \* A person p can take the key only from the hook.
+              /\ key' = p              \* Now p has it.
+              /\ UNCHANGED inside
+
+GoIn(p) == /\ key = p                  \* Only the person with the key can go in.
+           /\ p \notin inside
+           /\ inside' = inside \cup {p}
+           /\ UNCHANGED key
+
+GoOut(p) == /\ p \in inside            \* A person who is inside can always come out.
+            /\ inside' = inside \ {p}
+            /\ UNCHANGED key
+
+HandBack(p) == /\ key = p              \* The person with the key can hang it back. Nobody asks where that person is.
+               /\ key' = "hook"
+               /\ UNCHANGED inside
+
+Next == \E p \in People : TakeKey(p) \/ GoIn(p) \/ GoOut(p) \/ HandBack(p)
+
+Alone == Cardinality(inside) <= 1      \* The promise: at most one person is in the tank room.
+@end
+
+@spec room
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Alone
+@expect holds 5
+@label TakeKey $1 takes the key
+@label GoIn $1 goes in
+@label GoOut $1 comes out
+@label HandBack $1 hangs the key back
+EXTENDS Integers, FiniteSets
+VARIABLES key, inside
+
+People == {"Ada", "Ben"}
+Init == key = "hook" /\ inside = {}
+
+TakeKey(p) == key = "hook" /\ key' = p /\ UNCHANGED inside
+GoIn(p) == key = p /\ p \notin inside /\ inside' = inside \cup {p} /\ UNCHANGED key
+GoOut(p) == p \in inside /\ inside' = inside \ {p} /\ UNCHANGED key
+
+HandBack(p) == /\ key = p
+               /\ p \notin inside      \* Only a person who is outside can hang the key back.
+               /\ key' = "hook"
+               /\ UNCHANGED inside
+
+Next == \E p \in People : TakeKey(p) \/ GoIn(p) \/ GoOut(p) \/ HandBack(p)
+
+Alone == Cardinality(inside) <= 1
+@end
+
+@spec shut
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Alone
+@set CHECK_DEADLOCK FALSE
+@expect holds 3
+@label TakeKey $1 takes the key
+@label GoIn $1 goes in
+EXTENDS Integers, FiniteSets
+VARIABLES key, inside
+
+People == {"Ada", "Ben"}
+Init == key = "hook" /\ inside = {}
+
+TakeKey(p) == key = "hook" /\ key' = p /\ UNCHANGED inside
+GoIn(p) == key = "hook" /\ key = p /\ inside' = inside \cup {p} /\ UNCHANGED key
+
+Next == \E p \in People : TakeKey(p) \/ GoIn(p)
+
+Alone == Cardinality(inside) <= 1
+@end
+
+@spec yours
+@from room HandBack
+@end
+
+@spec holder
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Holder
+@from room Alone
+@end
+
+@spec window
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Holder
+@label TakeKey $1 takes the key
+@label GoIn $1 goes in
+@label Climb $1 climbs in through the window
+@label GoOut $1 comes out
+@label HandBack $1 hangs the key back
+EXTENDS Integers, FiniteSets
+VARIABLES key, inside
+
+People == {"Ada", "Ben"}
+Init == key = "hook" /\ inside = {}
+TakeKey(p) == key = "hook" /\ key' = p /\ UNCHANGED inside
+GoIn(p) == key = p /\ inside = {} /\ inside' = {p} /\ UNCHANGED key
+Climb(p) == key = "hook" /\ inside = {} /\ inside' = {p} /\ UNCHANGED key
+GoOut(p) == p \in inside /\ inside' = {} /\ UNCHANGED key
+HandBack(p) == key = p /\ p \notin inside /\ key' = "hook" /\ UNCHANGED inside
+Next == \E p \in People : TakeKey(p) \/ GoIn(p) \/ Climb(p) \/ GoOut(p) \/ HandBack(p)
+
+%%
+@end
+
+@spec every
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Right
+EXTENDS Integers, FiniteSets
+VARIABLES key, inside
+
+People == {"Ada", "Ben"}
+Init == key \in People \cup {"hook"} /\ inside \in SUBSET People
+Next == UNCHANGED <<key, inside>>
+
+%%
+Right == Holder = (inside \subseteq {key})
+@end
+
+A lab has one tank room. It is so small that two people in it would knock something over. So there is one key, on a hook by the door. You may go in only with the key.
+
+One key, so one person. That sounds safe. Try to get both of them in.
+
+@bench early tank
+bad: Ada and Ben are both in the tank room.
+Four kinds of step. Every line you see is checked before the button lights up.
+
+= What the key promises
+
+The key is a {lock}. Between `TakeKey` and `HandBack` the room belongs to one person. In {lesson 13} we closed the gap by making one step of two. Here that is impossible: the work in the room takes time. So we let many steps happen in between, and use the key to keep others out.
+
+@def lock
+Something only one person can hold at a time. Whoever wants to do the work must hold it first.
+not: A wall. A lock stops only the people who ask for it. Somebody who climbs in through the window never touches the key.
+
+Now read `HandBack` in the spec above. Its guard asks one thing: do you have the key? It doesn’t ask whether you have left the room. So Ada can go in, put her arm out of the door and hang the key back.
+
+= One line more
+
+@pair early room tank code=HandBack
+left: Fails: any time
+right: Works: only from outside
+bad: Ada and Ben are both in the tank room.
+The right side has one more guard. Play the same steps there and see which button stays grey.
+
+In programs this mistake has many faces. A program gives the lock back in one place and goes on writing in another. Or the lock runs out by itself after 30 seconds, and the work takes 31. You meet that one again in {lesson 33}.
+
+= A safe room that is no use
+
+Look at this room. Its promise holds, and the checker says so.
+
+@bench shut tank
+Nobody can ever go in. At most one person is in the room.
+
+`GoIn` wants the key on the hook and in p’s hand at the same time. That is never true. A lock that never opens keeps its promise perfectly.
+
+So always ask a second question: can the good thing happen at all? There is a simple trick. Promise that it *never* happens, and hope that the checker catches you.
+
+@code
+Nobody == inside = {}
+:The room is always empty. For a room that works, this must fail, and the failed run shows how someone gets in.
+
+@ask useful: You check `Nobody` in the good room. The checker says that the promise breaks after 3 states. What do you know now?
+- The lock is broken | A broken promise is bad only if you wanted it to hold.
++ Somebody can get into the room | The run shows it: take the key, go in. Now you know that `Alone` isn’t true just because nothing ever happens.
+- Everybody gets a turn | One person got in once. Whether everybody gets a turn is another question. That comes in chapter 5.
+
+@exercise back: Hand the key back
+Write `HandBack(p)`. The person with the key can hang it back, but only from outside the room.
+@draw tank
+@given
+TakeKey(p) == /\ key = "hook"
+              /\ key' = p
+              /\ UNCHANGED inside
+@start
+HandBack(p) == 
+@answer
+HandBack(p) == /\ key = p
+               /\ p \notin inside
+               /\ key' = "hook"
+               /\ UNCHANGED inside
+@hint There are two guards. Who has the key, and where is that person?
+@hint “p is not in the room” is written `p \notin inside`.
+@hint The key goes to "hook", and nobody moves.
+@in yours holds
+@same
+@wrong Doesn’t ask where p is
+HandBack(p) == /\ key = p
+               /\ key' = "hook"
+               /\ UNCHANGED inside
+@wrong Lets anybody hang it back
+HandBack(p) == /\ p \notin inside
+               /\ key' = "hook"
+               /\ UNCHANGED inside
+@wrong Asks for the wrong place
+HandBack(p) == /\ key = p
+               /\ p \in inside
+               /\ key' = "hook"
+               /\ UNCHANGED inside
+@wrong Gives the key to the next person
+HandBack(p) == /\ key = p
+               /\ p \notin inside
+               /\ key' \in People
+               /\ UNCHANGED inside
+@end
+
+@exercise holder: Why it works
+`Alone` says that the room is safe. It doesn’t say why. Write a stronger promise, `Holder`: every person who is inside has the key. There is one key, so two people can’t be inside.
+@draw tank
+@start
+Holder == 
+@answer
+Holder == \A p \in inside : key = p
+@hint You are saying something about every person in a set. That is \A.
+@hint The set is inside.
+@in holder holds: This room is good. Your promise is false in the last state below, and that state is allowed.
+@in window breaks invariant: In this room somebody can climb in through the window, without the key. Your promise doesn’t notice.
+@in every holds: Look at this room. Has everybody who is inside got the key? Your promise says something else.
+@right As a smaller set
+Holder == inside \subseteq {key}
+@wrong Only asks that somebody has it
+Holder == inside /= {} => key /= "hook"
+@wrong The same promise as before
+Holder == Cardinality(inside) <= 1
+@wrong Turned round
+Holder == \A p \in People : key = p => p \in inside
+@wrong Says that somebody is inside
+Holder == \E p \in inside : key = p
+@wrong Says that everybody has it
+Holder == \A p \in People : key = p
+@end

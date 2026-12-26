@@ -1,0 +1,143 @@
+An old key
+chapter 7
+needs 14 17
+can stop somebody who doesn’t know that their time is over
+draws A hotel door that remembers a number
+breaks Last night’s guest walks in
+write The rule for the door
+longer fencing
+problems ps-b4-lease
+
+@spec trusting
+@set INIT Init
+@set NEXT Next
+@set PROPERTY NeverBack
+@expect breaks step 6
+@label Give $1 gets a new card
+@label Open $1 opens the door
+@label Leave The guest goes out
+EXTENDS Integers
+VARIABLES card, next, door, inside
+vars == <<card, next, door, inside>>
+
+Guests == {"Ada", "Ben"}
+
+Init == /\ card = [g \in Guests |-> 0]  \* 0 means: no card.
+        /\ next = 1
+        /\ door = 0                    \* The door remembers the number of the last card.
+        /\ inside = "nobody"
+
+Give(g) == /\ next <= 3
+           /\ card' = [card EXCEPT ![g] = next]
+           /\ next' = next + 1         \* Every card gets a bigger number than the one before.
+           /\ UNCHANGED <<door, inside>>
+
+Open(g) == /\ inside = "nobody" /\ card[g] > 0  \* Any card opens the door.
+           /\ inside' = g
+           /\ door' = card[g]
+           /\ UNCHANGED <<card, next>>
+
+Leave == /\ inside /= "nobody"
+         /\ inside' = "nobody"
+         /\ UNCHANGED <<card, next, door>>
+
+Next == Leave \/ \E g \in Guests : Give(g) \/ Open(g)
+
+NeverBack == [][door' >= door]_door    \* The promise: after a new card, no older card opens the door.
+@end
+
+@spec careful
+@from trusting
+@set INIT Init
+@set NEXT Next
+@set PROPERTY NeverBack
+@set CHECK_DEADLOCK FALSE
+@expect holds 71
+Open(g) == /\ inside = "nobody" /\ card[g] > 0
+           /\ card[g] >= door          \* A card older than the last one doesn’t open the door.
+           /\ inside' = g
+           /\ door' = card[g]
+           /\ UNCHANGED <<card, next>>
+@end
+
+@spec yours
+@from careful Open
+@end
+
+Ada has a hotel room until noon. At noon the desk gives the room to Ben. But Ada has fallen asleep by the pool, and still has the card. When Ada wakes up, nobody has told Ada anything.
+
+@bench trusting hotel code=Open
+bad: Ben has the room now, and Ada’s old card still opens it.
+Give Ada a card, then Ben. Let Ben go in and out.
+
+= Nobody can wait for ever
+
+In {lesson 14} a key came back before the next person got it. That is safe, but what if somebody walks off with the key? Then the room stays shut for ever. So hotels, and computers, give out keys that end at a certain time. After that the room goes to somebody else.
+
+@def lease
+A key that stops working at a certain time.
+not: A key that somebody gives back.
+
+Now there is a new danger. The one who had the key may not know that the time is over. Ada slept. A computer can sleep too: it stops for a minute, wakes up, and goes on with the next line as if nothing had happened. Asking “Is my time over?” doesn’t help either. You can fall asleep right after the answer.
+
+= The door must know
+
+Ada can’t know it, so the door must. Each new card has a bigger number. The door remembers the number of the last card that opened it, and turns away every smaller one.
+
+@pair trusting careful hotel code=Open
+left: Fails: any card will do
+right: Works: no older card
+bad: Ben has the room now, and Ada’s old card still opens it.
+One comparison at the door.
+
+@def fencing token
+A number that grows each time the key is given out. What the key protects refuses old numbers.
+not: A password. Everybody may know the number.
+
+@ask first: Ada has card 1. Ben gets card 2 and hasn’t opened the door yet. Can Ada still get in?
+- No, card 1 is over | The desk knows that. The door doesn’t. It has only ever seen card 1.
++ Yes | The door hears about card 2 when Ben first uses it. From then on card 1 is refused. So nothing of Ben’s can be spoiled by Ada after Ben has been there.
+- Only if Ada is quick | It has nothing to do with time. It is only about which card came to the door first.
+
+@exercise open: The rule for the door
+Write `Open(g)`. The room must be empty. The guest must have a card, and it must not be older than the last one that opened the door. A guest may come back with the same card. Then the guest is inside, and the door remembers the card.
+@draw hotel
+@given
+Leave == /\ inside /= "nobody"
+         /\ inside' = "nobody"
+         /\ UNCHANGED <<card, next, door>>
+@start
+Open(g) == /\ inside = "nobody" /\ card[g] > 0
+@answer
+Open(g) == /\ inside = "nobody" /\ card[g] > 0
+           /\ card[g] >= door
+           /\ inside' = g
+           /\ door' = card[g]
+           /\ UNCHANGED <<card, next>>
+@hint Compare `card[g]` with `door`.
+@in yours holds
+@same
+@stutter
+@wrong Any card will do
+Open(g) == /\ inside = "nobody" /\ card[g] > 0
+           /\ inside' = g
+           /\ door' = card[g]
+           /\ UNCHANGED <<card, next>>
+@wrong Nobody can come back with the same card
+Open(g) == /\ inside = "nobody" /\ card[g] > 0
+           /\ card[g] > door
+           /\ inside' = g
+           /\ door' = card[g]
+           /\ UNCHANGED <<card, next>>
+@wrong The door doesn’t remember
+Open(g) == /\ inside = "nobody" /\ card[g] > 0
+           /\ card[g] >= door
+           /\ inside' = g
+           /\ UNCHANGED <<card, next, door>>
+@wrong Asks the desk, which a door can’t do
+Open(g) == /\ inside = "nobody" /\ card[g] > 0
+           /\ card[g] = next - 1
+           /\ inside' = g
+           /\ door' = card[g]
+           /\ UNCHANGED <<card, next>>
+@end

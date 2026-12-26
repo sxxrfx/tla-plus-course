@@ -1,0 +1,249 @@
+Money between two banks
+chapter 7
+needs 29 32
+can write, check and compare a whole design on your own
+draws Two banks and the money in the air
+breaks A coin that is paid out twice
+write A whole spec from an empty page
+longer capstone composition
+problems ps-final-capstone
+
+@spec map
+@set SPECIFICATION Spec
+@set CHECK_DEADLOCK FALSE
+@expect holds 4
+@label Pay One coin changes hands
+EXTENDS Integers
+VARIABLES here, there
+
+Init == here = 3 /\ there = 0
+Pay == /\ here > 0
+       /\ here' = here - 1             \* One coin less here
+       /\ there' = there + 1           \* and one more there, in one step.
+Spec == Init /\ [][Pay]_<<here, there>>
+@end
+
+@spec banks
+@with map
+@set SPECIFICATION Spec
+@set PROPERTY Promise
+@set CHECK_DEADLOCK FALSE
+@expect holds 15
+@label Send Ada’s bank sends letter $1
+@label Get Ben’s bank gets letter $1
+EXTENDS Integers, FiniteSets
+VARIABLES ada, ben, sky, book
+vars == <<ada, ben, sky, book>>
+
+Init == ada = 3 /\ ben = 0 /\ sky = {} /\ book = {}
+
+Send(n) == /\ n = Cardinality(sky) + 1 /\ ada > 0
+           /\ ada' = ada - 1           \* The coin leaves Ada’s bank,
+           /\ sky' = sky \cup {n}      \* in a letter with a stamp. Letters can come twice.
+           /\ UNCHANGED <<ben, book>>
+
+Get(n) == /\ n \in sky /\ n \notin book  \* Only a stamp that isn’t in the book
+          /\ book' = book \cup {n}
+          /\ ben' = ben + 1            \* brings a coin.
+          /\ UNCHANGED <<ada, sky>>
+
+Next == \E n \in 1..3 : Send(n) \/ Get(n)
+Spec == Init /\ [][Next]_vars
+
+Way == Cardinality(sky \ book)         \* The coins that are still on their way.
+Big == INSTANCE Map WITH here <- ada + Way, there <- ben
+Promise == Big!Spec
+@end
+
+@spec careless
+@with map
+@from banks
+@expect breaks step 4
+Get(n) == /\ n \in sky
+          /\ book' = book \cup {n}
+          /\ ben' = ben + 1
+          /\ UNCHANGED <<ada, sky>>
+@end
+
+@spec yours
+@with map
+@from banks Big
+@end
+
+@spec wrongly
+@with map
+@from careless Big
+@end
+
+@spec empty
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Safe
+@set CHECK_DEADLOCK FALSE
+%%
+@end
+
+@spec meaning
+@set INIT Anywhere
+@set NEXT Stay
+@set INVARIANT Says
+@set CHECK_DEADLOCK FALSE
+%%
+Anywhere == coin \in 0..1 /\ cans \in 0..3
+Stay == UNCHANGED <<coin, cans>>
+Says == Safe => (coin = 1 => cans > 0)
+@end
+
+@spec other
+@with map
+@from banks Big
+@set SPECIFICATION Spec
+@set PROPERTY Other
+@set CHECK_DEADLOCK FALSE
+Other == [][(\E n \in 1..3 : Send(n)) => Big!Pay]_vars
+@end
+
+Ada pays Ben. Ada’s money is in one bank, and Ben’s is in another. The two banks can only send each other letters, and letters get lost, come late, and come twice.
+
+You know everything you need for this one. Let us do it in the order in which you would do it at work.
+
+= What does the customer see?
+
+Start with the simple spec. There is money here, and money there. A payment is one step.
+
+@bench map banks code=Pay
+The map. It knows nothing about letters.
+
+It says all that matters. No coin is lost, and none is made. If the real machine keeps to this map, everybody will be happy.
+
+= What really happens?
+
+Now the machine. A coin leaves Ada’s bank in a letter with a stamp. The letter may arrive again and again, as in {lesson 32}. Ben’s bank has a book of stamps.
+
+@bench banks banks code=Send,Get
+Send, and get. In between, the money is in neither bank.
+
+= How do the two fit?
+
+The coin on its way is in no bank, like the coin in the hand in {lesson 29}. The phrase book must say where it counts. We say that it still counts as “here” until it has arrived.
+
+@read banks Way Big Promise
+
+Then `Send` changes nothing on the map, and `Get` is the payment. Let us see what the map says about a bank that doesn’t look into its book.
+
+@pair careless banks banks code=Get
+left: Fails: pays every letter
+right: Works: looks into the book
+bad: One coin was sent, and two were paid out.
+The map finds the mistake, and it knows nothing about letters.
+
+@exercise tie: Where does a coin on its way count?
+There is more than one good phrase book. In ours a coin on its way still counts as “here”. Write the other one: as soon as it is sent, it counts as “there”. `Way` is the number of coins on their way.
+@draw banks
+@given
+Way == Cardinality(sky \ book)
+@start
+Big == INSTANCE Map WITH here <- , there <- 
+@answer
+Big == INSTANCE Map WITH here <- ada, there <- ben + Way
+@hint Now `Send` is the payment on the map, and `Get` changes nothing there.
+@in yours holds: These banks are fine. In your phrase book a coin gets lost, or counts twice.
+@in wrongly breaks step: This bank pays out a coin twice, and your phrase book doesn’t notice.
+@in other holds: Ada’s bank has just sent a coin. In your phrase book it still counts as “here”, as in ours. Write the other one.
+@wrong Ours again
+Big == INSTANCE Map WITH here <- ada + Way, there <- ben
+@wrong Forgets the coins on their way
+Big == INSTANCE Map WITH here <- ada, there <- ben
+@wrong Counts them on both sides
+Big == INSTANCE Map WITH here <- ada + Way, there <- ben + Way
+@wrong Doesn’t look at Ben’s bank at all
+Big == INSTANCE Map WITH here <- ada, there <- 3 - ada
+@end
+
+= An empty page
+
+The last exercise has no given lines. This is how you start in real life: with a machine, and an empty page. Four questions help.
+
+*What can change?* These are the variables. *How does it start?* *Which steps are there*, when can each one happen, and what does it change? *What must always be true?*
+
+@exercise own: A drinks machine
+The machine holds three cans. You put in a coin, and it gives you a can. Use the names `coin` (0 or 1) and `cans`. `Pay` puts a coin in, if there is none in it and a can is left. `Give` takes the coin and gives a can. Write `Init`, `Pay`, `Give`, `Next`, and a promise `Safe`: whoever has paid can still get a can.
+@draw none
+@start
+EXTENDS Integers
+VARIABLES coin, cans
+
+Init == 
+@answer
+EXTENDS Integers
+VARIABLES coin, cans
+
+Init == coin = 0 /\ cans = 3
+
+Pay == /\ coin = 0 /\ cans > 0
+       /\ coin' = 1
+       /\ cans' = cans
+Give == /\ coin = 1
+        /\ coin' = 0
+        /\ cans' = cans - 1
+
+Next == Pay \/ Give
+
+Safe == coin = 1 => cans > 0
+@hint Begin with `Init == coin = 0 /\ cans = 3`.
+@hint Each step must say what happens to both variables.
+@hint `Safe` has the form: if there is a coin in the machine, then …
+@in empty holds
+@in meaning holds: Your `Safe` is true in a state in which somebody has paid and no can is left.
+@same
+@stutter
+@right The other variable first
+EXTENDS Integers
+VARIABLES cans, coin
+Init == coin = 0 /\ cans = 3
+Pay == coin = 0 /\ cans > 0 /\ coin' = 1 /\ cans' = cans
+Give == coin = 1 /\ coin' = 0 /\ cans' = cans - 1
+Next == Pay \/ Give
+Safe == coin = 1 => cans > 0
+@right With a good end
+EXTENDS Integers
+VARIABLES coin, cans
+Init == coin = 0 /\ cans = 3
+Pay == coin = 0 /\ cans > 0 /\ coin' = 1 /\ cans' = cans
+Give == coin = 1 /\ coin' = 0 /\ cans' = cans - 1
+Done == coin = 0 /\ cans = 0 /\ UNCHANGED <<coin, cans>>
+Next == Pay \/ Give \/ Done
+Safe == coin = 1 => cans > 0
+@wrong Takes money when it is empty
+EXTENDS Integers
+VARIABLES coin, cans
+Init == coin = 0 /\ cans = 3
+Pay == coin = 0 /\ coin' = 1 /\ cans' = cans
+Give == coin = 1 /\ cans > 0 /\ coin' = 0 /\ cans' = cans - 1
+Next == Pay \/ Give
+Safe == coin = 1 => cans > 0
+@wrong Promises nothing
+EXTENDS Integers
+VARIABLES coin, cans
+Init == coin = 0 /\ cans = 3
+Pay == coin = 0 /\ cans > 0 /\ coin' = 1 /\ cans' = cans
+Give == coin = 1 /\ coin' = 0 /\ cans' = cans - 1
+Next == Pay \/ Give
+Safe == cans >= 0
+@wrong Keeps the coin in
+EXTENDS Integers
+VARIABLES coin, cans
+Init == coin = 0 /\ cans = 3
+Pay == coin = 0 /\ cans > 0 /\ coin' = 1 /\ cans' = cans
+Give == coin = 1 /\ cans > 0 /\ coin' = 1 /\ cans' = cans - 1
+Next == Pay \/ Give
+Safe == coin = 1 => cans > 0
+@end
+
+= What now?
+
+Take something you know well: a lift, a game, a queue at work, a program that went wrong once. Write down what can change. Open Practice, and begin with two people and two of everything.
+
+For big specs you need the big checker. It is called TLC, it is free, and it reads the same files. Everything in this course is written so that it runs there too.
+
+And when a check fails, be glad. It has cost you a minute, and nobody was hurt.

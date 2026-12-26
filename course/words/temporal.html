@@ -1,0 +1,64 @@
+<h1>A whole specification can be one formula.</h1>
+<p class="lead">So far you have given TLC two formulas: an initial-state formula and a next-state formula, as you did for TwoPhase in {{lesson:transactions}}. A single formula can say both, if it is a formula that is true or false of a whole behavior. To write it, you first sort expressions by how much of a behavior they need. Then you add one new operator, <em>always</em>.</p>
+<div class="goals" data-need="initial-state formula,next-state formula,stuttering step,tuple,action,invariant,deadlock"><ul><li>Read <code>P =&gt; Q</code> from its truth table.</li><li>Sort expressions into four kinds: constant, state, action and temporal.</li><li>Read <code>Init /\ [][Next]_vars</code> as one formula about a whole behavior.</li><li>Explain what the subscript allows, and why stuttering is not deadlock.</li><li>State an invariant as a theorem, and check it with TLC as a property.</li></ul></div>
+<!--fig:levels-->
+<h2>Implication, briefly</h2>
+<p>Everything in this lesson and the next is stated with <code>=&gt;</code>, read “implies”. <code>P =&gt; Q</code> means: if P is true, then Q is true; if P is false, we know nothing. In mathematics, “we know nothing” is the value TRUE. So <code>P =&gt; Q</code> equals <code>IF P THEN Q ELSE TRUE</code>.</p>
+<div class="table-wrap"><table><thead><tr><th>P</th><th>Q</th><th>P =&gt; Q</th><th>~Q =&gt; ~P</th></tr></thead><tbody>
+<tr><td>TRUE</td><td>TRUE</td><td>TRUE</td><td>TRUE</td></tr>
+<tr><td>TRUE</td><td>FALSE</td><td>FALSE</td><td>FALSE</td></tr>
+<tr><td>FALSE</td><td>TRUE</td><td>TRUE</td><td>TRUE</td></tr>
+<tr><td>FALSE</td><td>FALSE</td><td>TRUE</td><td>TRUE</td></tr>
+</tbody></table></div>
+<p>The last two columns of the table match, so <code>P =&gt; Q</code> equals <code>~Q =&gt; ~P</code>. This means “if it is raining, the ground is wet” says the same as “if the ground is not wet, it is not raining”. That sounds wrong, because in everyday speech “if” suggests a cause. In mathematics, an implication claims only that two facts go together. It says nothing about cause.</p>
+<h2>Four kinds of expression</h2>
+<p>In this lesson, an <em>expression</em> is always complete. After you expand all definitions, it contains only these things: built-in operators, numbers and strings, declared constants and variables, and names that are bound inside the expression itself. For example, <code>\E v \in Nat : x' = x + v</code> is complete. Its part <code>x' = x + v</code> is not, because <code>v</code> is bound outside that part. A <em>formula</em> is an expression whose value is TRUE or FALSE.</p>
+<p>{{fig:levels}} sorts expressions into four kinds, from the inside out:</p>
+<ul>
+<li><strong>Constant.</strong> It has no declared variables, no <code>'</code> and no <code>UNCHANGED</code>. An <code>ASSUME</code> must be a constant formula.</li>
+<li><strong>State.</strong> It may also contain declared variables, so it has a value in each state. For example, if a state gives <code>v</code> the value Nat and <code>w</code> the value -42, then <code>v \cup {w}</code> has the value <code>Nat \cup {-42}</code> in that state.</li>
+<li><strong>Action.</strong> It may also contain <code>'</code> and <code>UNCHANGED</code>, so it has a value on a step, which is a pair of states. For example, if state s gives <code>p</code> the value 42 and state t gives <code>q</code> the value 24, then <code>p - q'</code> has the value 18 on the step from s to t. An action formula is called an <em>action</em> for short.</li>
+<li><strong>Temporal.</strong> This kind is new. It has a value on a whole behavior. In TLA+, temporal expressions are always formulas.</li>
+</ul>
+<p>Each kind is a special case of the next one. For example, a state expression is an action expression whose value depends only on the first state of the step. You may also prime any state expression, not just a variable. <code>e'</code> on a step means the value of <code>e</code> in the second state. So <code>UNCHANGED &lt;&lt;x, y, z&gt;&gt;</code> is <code>&lt;&lt;x, y, z&gt;&gt;' = &lt;&lt;x, y, z&gt;&gt;</code>, which equals <code>(x' = x) /\ (y' = y) /\ (z' = z)</code>.</p>
+<div class="callout def"><p>A <dfn>state formula</dfn> is true or false in one state.</p><p>A <dfn>temporal formula</dfn> is true or false of a whole behavior.</p></div>
+<h2>From two formulas to one</h2>
+<p>We want a formula TPSpec that is true on a behavior exactly when two things hold: <code>TPInit</code> is true in the first state, and <code>TPNext</code> is true on every step. {{fig:trace}} shows both jobs on a real TLC trace.</p>
+<p>The first job needs nothing new. A state formula counts as a temporal formula: it is true on a behavior when it is true in the first state. The second job needs the <em>always</em> operator, typed <code>[]</code>. <code>[]TPNext</code> is true on a behavior when <code>TPNext</code> is true on every step.</p>
+<div class="callout def"><p><code>[]F</code>, read “<dfn class="plain">always</dfn> F”, is true on a behavior when F is true at every point of that behavior.</p></div>
+<!--fig:trace-->
+<p>So you might expect <code>TPSpec == TPInit /\ []TPNext</code>. That is almost right. Here is the definition at the end of the module TwoPhase:</p>
+<pre><code>TPSpec == TPInit /\ [][TPNext]_&lt;&lt;rmState, tmState, tmPrepared, msgs&gt;&gt;</code></pre>
+<p>When you apply <em>always</em> to a state formula, you need no brackets and no subscript. <code>[]TPTypeOK</code> means that <code>TPTypeOK</code> is true in every state, because its value on each step depends only on the first state of that step.</p>
+<h2>The subscript allows stuttering</h2>
+<p><code>[TPNext]_vars</code> is short for <code>TPNext \/ UNCHANGED vars</code>, where <code>vars</code> is the tuple of all the spec's variables. You met stuttering steps in {{lesson:messages}}: a step that leaves every variable unchanged. So the formula says that every step is either a <code>TPNext</code> step or a step that changes nothing. In {{fig:stutter}}, the two stuttering columns are allowed, and the red column is not.</p>
+<!--fig:stutter-->
+<p>Why should a spec allow steps that do nothing? That is the subject of {{lesson:implementation}}. For now, notice two consequences. A formula of this form can never <em>require</em> anything to happen. And a pause can never break it.</p>
+<details class="answer"><summary>Predict: TPSpec has the variables rmState, tmState, tmPrepared and msgs. Is a step that changes only tmPrepared always allowed?</summary><p>No. It is not a stuttering step, because tmPrepared changed. It is allowed only if it is a <code>TPNext</code> step. That means it must be <code>TMRcvPrepared(r)</code> for an RM whose Prepared message is in msgs, while tmState is "init".</p></details>
+<h3>Stuttering is not deadlock</h3>
+<p>When TLC reports a deadlock, it is talking about <code>Next</code> only: a reachable state with no <code>Next</code> step out of it. Take SimpleProgram from {{lesson:program}}. TLC reports “Deadlock reached” at <code>pc = "done"</code>, just as the solid wires in {{fig:deadlock}} predict. The dashed loops do not count, even though the formula allows them.</p>
+<!--fig:deadlock-->
+<p>You could silence that report by writing the loop into the next-state formula: <code>Next \/ UNCHANGED vars</code>. TLC then finishes with no error and 2003 distinct states. But nothing got better. The program still stops there, and a stuck protocol patched this way looks healthy.</p>
+<p>A related problem is <strong>livelock</strong>: the system takes <code>Next</code> steps forever, but makes no useful progress, like two people in a corridor who keep stepping aside the same way. Neither the deadlock check nor the stuttering rule catches it. Properties that do catch it arrive in {{lesson:fairness}}.</p>
+<div class="callout def"><p><dfn>Livelock</dfn> means that the system keeps taking steps forever but makes no useful progress.</p></div>
+<h2>Theorems, and how to check them</h2>
+<p><code>THEOREM TF</code> claims that the temporal formula TF is true on <em>every</em> possible behavior, not just on the behaviors of some spec. So you use implication to talk about a spec:</p>
+<pre><code>THEOREM TPSpec =&gt; []TPTypeOK</code></pre>
+<p>This says: for every behavior, if it satisfies TPSpec, then <code>TPTypeOK</code> is true in all its states. That is exactly what “<code>TPTypeOK</code> is an invariant of TPSpec” means.</p>
+<div class="callout def"><p>A <dfn class="plain">theorem</dfn> is a temporal formula that is claimed to be true on every possible behavior.</p></div>
+<p>TLC does not read theorems. They tell your reader what you expect to be true. To check this one, give TLC TPSpec as the spec and <code>[]TPTypeOK</code> as a property. In the Toolbox, that is the Properties list. With the VS Code extension or the command line, a <code>.cfg</code> file says the same thing. A property there must be a defined name, so a small extra module adds <code>AlwaysTypeOK == []TPTypeOK</code>:</p>
+<pre><code>SPECIFICATION TPSpec
+CONSTANT RM = {r1, r2, r3}
+INVARIANT TPTypeOK
+PROPERTY AlwaysTypeOK</code></pre>
+<p>With this configuration, TLC finds no error: 1146 states generated, 288 distinct, and a depth of 11. Because this is an invariance property, the <code>INVARIANT</code> line alone would have been enough. The two lines make the same claim at two different levels.</p>
+<div class="quiz" data-answer="1" data-explain="An implication with a false left side is true, so a behavior that does not satisfy TPSpec satisfies the implication no matter what its states contain."><fieldset><legend>A behavior starts with tmState = "ouch", so it does not satisfy TPSpec. Is <code>TPSpec =&gt; []TPTypeOK</code> true on it?</legend><label><input type="radio" name="q-temporal" value="0">No, TPTypeOK fails on that state</label><label><input type="radio" name="q-temporal" value="1">Yes, the left side is false</label><label><input type="radio" name="q-temporal" value="2">It has no value, since the behavior is not allowed</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li><code>P =&gt; Q</code> is false only when P is true and Q is false.</li><li>A state formula has a value in one state. An action has a value on one step. A temporal formula has a value on a whole behavior.</li><li><code>[]F</code>, “always F”, is true on a behavior when F is true at every point of it.</li><li>A spec is one temporal formula: <code>Init /\ [][Next]_vars</code>.</li><li><code>[Next]_vars</code> means <code>Next \/ UNCHANGED vars</code>. So every step is a <code>Next</code> step or a stuttering step.</li><li>A formula of this form can never require anything to happen.</li><li><code>THEOREM Spec =&gt; []Inv</code> says that Inv is an invariant of Spec. TLC checks it when you list <code>[]Inv</code> as a property.</li></ul>
+<h2>While you watch</h2>
+<ul>
+<li>Notice how often the lecture reduces a new idea to substitution or to a definition. Pause at the implication example, and substitute the other three pairs of values yourself.</li>
+<li>Lamport asks you to ignore the subscript for now. This lesson has already told you what it is short for. The next part of the lecture, and the next lesson, explain why it must be there.</li>
+<li>The lecture says “module-closed” and “module-complete” for what this lesson calls a complete expression. The lecture checks the theorem in the Toolbox. The <code>.cfg</code> file above is the same check.</li>
+</ul>
+<p class="resources"><a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/video/videos.html">Lamport's TLA+ Video Course, lecture 8</a>.</p>

@@ -1,0 +1,219 @@
+Agree on one thing
+chapter 4
+needs 21
+can say what agreement means and read the rules of Paxos
+draws Numbered ballots in a box
+breaks Two ballots choose two values
+write The promise that only one value wins
+longer consensus
+problems ps-l7-paxos-booking ps-l7-election ps-final-raft ps-l10-rlog
+
+@spec forgets
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Agreement
+@set CHECK_DEADLOCK FALSE
+@expect breaks invariant 9
+@label Hear Clerk $1 promises ballot $2
+@label Start Leader $1 starts
+@label Vote Clerk $1 votes in ballot $2
+EXTENDS Integers, FiniteSets
+VARIABLES word, plan, box
+
+Clerks == 1..3
+Ballots == 1..2                        \* Two leaders, with ballots 1 and 2.
+Wish == <<"Ada", "Ben">>               \* Leader 1 wants Ada. Leader 2 wants Ben.
+Majority(Q) == Cardinality(Q) * 2 > 3
+
+Init == /\ word = [c \in Clerks |-> 0]     \* No clerk has promised anything,
+        /\ plan = [b \in Ballots |-> "none"]  \* no leader has started,
+        /\ box = {}                        \* and the box is empty.
+
+Hear(c, b) == /\ b > word[c]               \* A clerk gives its word to ballot b: “I will ignore every smaller number.”
+              /\ word' = [word EXCEPT ![c] = b]
+              /\ UNCHANGED <<plan, box>>
+
+Start(b) == /\ plan[b] = "none"
+            /\ \E Q \in SUBSET Clerks :
+                 /\ Majority(Q)
+                 /\ \A c \in Q : word[c] >= b      \* A majority has given its word to b.
+                 /\ LET old == {v \in box : v.by \in Q /\ v.nr < b}  \* What have they voted for before?
+                    IN plan' = [plan EXCEPT ![b] =
+                         IF old = {} THEN Wish[b]  \* Nothing: the leader is free.
+                         ELSE (CHOOSE v \in old : \A w \in old : w.nr <= v.nr).for]  \* Something: go on with the newest of it.
+            /\ UNCHANGED <<word, box>>
+
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ [by |-> c, nr |-> b, for |-> plan[b]] \notin box
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+              /\ UNCHANGED <<word, plan>>
+
+Next == \/ \E b \in Ballots : Start(b)
+        \/ \E c \in Clerks, b \in Ballots : Hear(c, b) \/ Vote(c, b)
+
+Chosen(x) == \E b \in Ballots : Majority({c \in Clerks : [by |-> c, nr |-> b, for |-> x] \in box})  \* A majority has voted for x in the same ballot.
+Agreement == \A x, y \in {"Ada", "Ben"} : Chosen(x) /\ Chosen(y) => x = y  \* The promise: if two values are chosen, they are the same one.
+@end
+
+@spec keeps
+@from forgets
+@expect holds 403
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ word[c] <= b              \* The clerk keeps its word: no vote in a smaller ballot.
+              /\ [by |-> c, nr |-> b, for |-> plan[b]] \notin box
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+              /\ word' = [word EXCEPT ![c] = b]
+              /\ UNCHANGED plan
+@end
+
+@spec agree
+@from keeps Agreement
+@end
+
+@spec disagree
+@from forgets Agreement
+@end
+
+@spec split
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Agreement
+@label Fill The box is full
+EXTENDS Integers, FiniteSets
+VARIABLE box
+Clerks == 1..3
+Ballots == 1..2
+Majority(Q) == Cardinality(Q) * 2 > 3
+Chosen(x) == \E b \in Ballots : Majority({c \in Clerks : [by |-> c, nr |-> b, for |-> x] \in box})
+Init == box = {}
+Next == box' = {[by |-> 1, nr |-> 1, for |-> "Ada"], [by |-> 2, nr |-> 1, for |-> "Ada"], [by |-> 3, nr |-> 1, for |-> "Ben"]}
+
+%%
+@end
+
+@spec voting
+@from keeps Vote
+@end
+
+Now two leaders work at the same time, and neither knows about the other. Leader 1 wants to give the seat to Ada, leader 2 to Ben. The clerks must still end up with one answer.
+
+Each leader has a number, and its votes are called a ballot. Let leader 1 start, then leader 2, and then let the old votes for leader 1 arrive late.
+
+@bench forgets box code=Hear,Start,Vote
+bad: Ballot 1 chose one value, and ballot 2 chose another.
+Three clerks, two ballots, and one box for all votes.
+
+= What agreement means
+
+A value is *chosen* when a majority of clerks has voted for it in the same ballot. Nobody needs to notice. It is a fact about the box.
+
+@read keeps Chosen Agreement
+
+@def consensus
+A group of machines choose one value, and never choose a second one.
+not: Everybody has the same opinion. The clerks may vote for different things in different ballots. Only what is chosen counts.
+
+The promise doesn’t say that something *is* chosen. An empty box keeps it too. Whether something is chosen in the end is a question for chapter 5.
+
+= A clerk keeps its word
+
+The new leader asks a majority, as in {lesson 21}. That isn’t enough any more. A clerk may tell leader 2 “I have voted for nothing”, and a moment later vote for leader 1. Then leader 2 has relied on an answer that is no longer true. You know this mistake. It is the old look from {lesson 13}, in a bigger coat.
+
+So the answer comes with a promise. Read `Hear` once more: a clerk that answers ballot 2 gives its word to ignore every smaller number from now on.
+
+@pair forgets keeps box code=Vote
+left: Fails: breaks its word
+right: Works: keeps its word
+bad: Ballot 1 chose one value, and ballot 2 chose another.
+One line more on the right: the number must be at least as big as the clerk’s word.
+
+This is *Paxos*, by Leslie Lamport, who also made TLA+. Raft and most other systems that keep several copies of important data rest on the same two ideas: ask a majority, and keep your word. In books you will find other names for the steps.
+
+@table Here | In the books
+A clerk | An acceptor
+`Hear(c, b)` | Phase 1: “prepare” and “promise”
+`Start(b)` | Phase 2a: the leader proposes a value
+`Vote(c, b)` | Phase 2b: an acceptor accepts it
+`word[c]` | `maxBal[a]`, the biggest ballot it has seen
+
+Here a leader reads the clerks’ votes straight from the box. In the real thing those answers are letters, as in {lesson 17}, and they can be late, lost or doubled. The longer text shows that spec.
+
+@ask free: Leader 2 has asked clerks 2 and 3. Clerk 2 has voted for Ada in ballot 1. Clerk 3 has voted for nothing. What must leader 2 propose?
+- Ben, because Ada wasn’t chosen: only one vote | Leader 2 can’t know that. Clerk 1 wasn’t asked, and may have voted for Ada as well. Then Ada is chosen.
++ Ada | It might be chosen already, so the only safe thing is to go on with it.
+- Nothing, until clerk 1 answers | Clerk 1 may be broken for ever. Two of three are enough.
+
+@exercise agreement: Only one value wins
+Write the promise `Agreement`: if two values are chosen, they are the same value. `Chosen(x)` is there for you. The only values are "Ada" and "Ben".
+@draw box
+@given
+Chosen(x) == \E b \in Ballots : Majority(
+  {c \in Clerks : [by |-> c, nr |-> b, for |-> x] \in box})
+@start
+Agreement == 
+@answer
+Agreement == \A x, y \in {"Ada", "Ben"} : Chosen(x) /\ Chosen(y) => x = y
+@hint Take any two values x and y from {"Ada", "Ben"}.
+@hint If both are chosen, then what? “If … then” is `=>`.
+@in agree holds: In this spec only one value is ever chosen. Your promise is false in the last state below, and that state is fine.
+@in split holds: Here one clerk voted for Ben, and Ada is chosen. That is fine, and your promise forbids it.
+@in disagree breaks invariant: In this spec two values can both be chosen. Your promise doesn’t notice.
+@wrong Wants something to be chosen
+Agreement == Chosen("Ada") \/ Chosen("Ben")
+@wrong Forbids every choice
+Agreement == ~Chosen("Ada") /\ ~Chosen("Ben")
+@wrong Wants all votes to be the same
+Agreement == \A v, w \in box : v.for = w.for
+@wrong Is always true
+Agreement == \A x \in {"Ada", "Ben"} : Chosen(x) => x = x
+@end
+
+@exercise vote: Keep your word
+Write `Vote(c, b)`: the clerk c votes for the plan of ballot b. Ballot b must have a plan, and c votes only if that doesn’t break its word. By voting, c gives its word to b. To vote twice changes nothing, so you needn’t forbid it.
+@draw box
+@given
+Hear(c, b) == /\ b > word[c]
+              /\ word' = [word EXCEPT ![c] = b]
+              /\ UNCHANGED <<plan, box>>
+@start
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+@answer
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+              /\ b >= word[c]
+              /\ word' = [word EXCEPT ![c] = b]
+              /\ UNCHANGED plan
+@hint Which number has c promised? That is `word[c]`. The ballot b must not be smaller.
+@hint Then there are two more lines: the new word of c, and what stays the same.
+@in voting holds
+@same
+@stutter
+@right Doesn’t vote twice
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ [by |-> c, nr |-> b, for |-> plan[b]] \notin box
+              /\ word[c] <= b
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+              /\ word' = [word EXCEPT ![c] = b]
+              /\ UNCHANGED plan
+@wrong Breaks its word
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+              /\ UNCHANGED <<word, plan>>
+@wrong Votes, but gives no word
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+              /\ b >= word[c]
+              /\ UNCHANGED <<word, plan>>
+@wrong Never votes where it promised
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+              /\ b > word[c]
+              /\ word' = [word EXCEPT ![c] = b]
+              /\ UNCHANGED plan
+@wrong Goes back to an older word
+Vote(c, b) == /\ plan[b] /= "none"
+              /\ box' = box \cup {[by |-> c, nr |-> b, for |-> plan[b]]}
+              /\ word' = [word EXCEPT ![c] = b]
+              /\ UNCHANGED plan
+@end

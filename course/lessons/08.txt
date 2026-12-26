@@ -1,0 +1,166 @@
+Look in every state
+chapter 2
+needs 7
+can say what a checker does, and what its answer means
+draws A house with its lights lit one by one
+breaks A room nobody looked in
+write The settings for your first check
+film l3
+longer tools counter
+problems ps-l3-euclid
+
+@spec search
+@set INIT Init
+@set NEXT Next
+@set INVARIANT NotInRoom3
+@set CHECK_DEADLOCK FALSE
+@expect holds 8
+@label Visit Look in room $1
+EXTENDS Integers
+VARIABLES seen, todo
+
+Rooms == 1..6
+Doors == {<<1, 2>>, <<1, 4>>, <<2, 5>>, <<4, 5>>, <<3, 6>>}  \* Which rooms have a door between them.
+Beside(r) == {s \in Rooms : <<r, s>> \in Doors \/ <<s, r>> \in Doors}  \* All rooms beside r.
+
+Init == /\ seen = {}                          \* No room has been looked in,
+        /\ todo = {1}                         \* and the front door leads to room 1.
+
+Visit(r) == /\ r \in todo                     \* Take a room from the list.
+            /\ seen' = seen \cup {r}          \* Now it has been looked in.
+            /\ todo' = (todo \cup Beside(r)) \ (seen \cup {r})  \* Put the rooms beside it on the list, unless we know them.
+
+Next == \E r \in Rooms : Visit(r)
+
+NotInRoom3 == 3 \notin seen                   \* The promise: nobody ever comes to room 3.
+@end
+
+@spec counter
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Small
+@expect holds 6
+@label Add Press the button
+@label Clear Start at 0 again
+EXTENDS Integers
+VARIABLE n
+
+Init == n = 0
+
+Add == n < 5 /\ n' = n + 1
+Clear == n = 5 /\ n' = 0
+
+Next == Add \/ Clear
+
+Small == n <= 5
+@end
+
+@spec tally
+@set %%
+EXTENDS Integers
+VARIABLE people
+
+Begin == people = 0
+
+Enter == people < 3 /\ people' = people + 1
+Leave == people > 0 /\ people' = people - 1
+Move == Enter \/ Leave
+
+NotTooMany == people <= 3
+@end
+
+@spec crowd
+@set %%
+EXTENDS Integers
+VARIABLE people
+
+Begin == people = 0
+
+Enter == people' = people + 1 /\ people < 4
+Leave == people > 0 /\ people' = people - 1
+Move == Enter \/ Leave
+
+NotTooMany == people <= 3
+@end
+
+You have lost your keys somewhere in a house. You could look in the rooms you like best. Or you could look in every room you can get to. Only the second way lets you say “they are not here”.
+
+@bench search rooms words
+hello: Room 1 is on the list. Look in it.
+good: Rooms beside this one went on the list.
+end: The list is empty. You have looked in every room you can get to.
+A house with six rooms. Lit rooms have been looked in. Rooms with a mark are on the list.
+
+You never came to rooms 3 and 6. They exist, but no door leads there from the front door.
+
+= What the checker does
+
+A {checker} does the same with states. It begins with every state that `Init` allows. From each one it takes every step that `Next` allows. A state it hasn’t seen goes on the list. When the list is empty, it has been in every state the machine can reach.
+
+In each new state it tests your {promise}. If the promise is false there, it stops and shows you how it got there.
+
+@def reachable
+A state is reachable when some run of the machine leads to it.
+not: Every state you can write down. Room 3 is in the house, and nobody gets there.
+
+The usual checker for TLA+ is called TLC. This page has a small one of its own. We compare the two again and again, and they give the same answers for every spec in this course that both of them can finish.
+
+@bench counter none code=Init,Add,Clear,Small
+hello: Press “Check every state” to let the checker look.
+A counter with one button. It has six states.
+
+= What the answer means
+
+When the checker says “it holds in every state”, that is not a guess. It has looked at every state of this spec. It means three things, and no more.
+
+The promise holds for this spec. If the spec isn’t like your real machine, the answer says nothing about your machine.
+
+It holds for the sizes you chose. A house with six rooms says nothing about a house with sixty. {Lesson 31} comes back to that.
+
+It checked only what you asked. If you forgot to name a promise, nobody looked.
+
+@ask tests: A test pressed the button 1,000 times in a row and `n` was never more than 5. What does the checker know that the test doesn’t?
+- Nothing. 1,000 is a lot | The number of presses doesn’t matter. The test followed one run. A machine with two buttons has many more.
++ That no run at all ends above 5 | It went to every state that any run can reach.
+- That the real counter works | It only knows the spec. Whether the spec fits the real thing is for you to decide.
+
+= Tell it what to look at
+
+A spec can hold many definitions. The checker needs to know which one is the start, which one is the step, and what the promises are. That is a second small text, the settings.
+
+@code
+INIT Init
+NEXT Next
+INVARIANT Small
+:Start with Init, take the steps of Next, and test Small in every state.
+
+`INVARIANT` is the usual word for a promise about every state. Something that doesn’t vary is invariant.
+
+@exercise settings: Your first check
+A door counter for a small room. This time the definitions have other names: `Begin` is the start, `Move` is the step, and `NotTooMany` is the promise. Write the three lines of the settings.
+@given
+Begin == people = 0
+Move == Enter \/ Leave
+NotTooMany == people <= 3
+@start
+INIT 
+@answer
+INIT Begin
+NEXT Move
+INVARIANT NotTooMany
+@hint Three lines. Each one is a word in capitals and then a name from the spec.
+@hint INIT names the start, NEXT the step, and INVARIANT the promise.
+@in tally holds
+@in crowd breaks invariant: This room lets a fourth person in, and your settings let that pass. Did you name the promise?
+@wrong Forgets the promise
+INIT Begin
+NEXT Move
+@wrong Uses the usual names
+INIT Init
+NEXT Next
+INVARIANT NotTooMany
+@wrong Mixes up start and step
+INIT Move
+NEXT Begin
+INVARIANT NotTooMany
+@end

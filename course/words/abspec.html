@@ -1,0 +1,78 @@
+<h1>First say what a channel should accomplish.</h1>
+<p class="lead">You can now read a spec in two ways: as what a system may do, and as a formula that another spec can imply. The next lessons use one small protocol that sends data across a channel that loses messages. Before you see how the protocol works, you write down what it should achieve. That needs one more data structure: sequences.</p>
+<div class="goals" data-need="tuple,function,model value,invariant,implements"><ul><li>Read and write finite sequences and the operators of the <code>Sequences</code> module.</li><li>Define your own operator on sequences, and test it by asking TLC for its value.</li><li>Write a spec that says what a channel must achieve, with no messages in it.</li><li>Explain why each value travels with a bit that flips.</li></ul></div>
+<!--fig:send-->
+<h2>Finite sequences</h2>
+<p>A <em>finite sequence</em> is another name for a tuple. Programmers would call it a list. <code>&lt;&lt;-3, "xyz", {0, 2}&gt;&gt;</code> is a sequence of length 3. A sequence of length N is a function whose domain is <code>1..N</code>. So <code>&lt;&lt;-3, "xyz", {0, 2}&gt;&gt;[2]</code> is <code>"xyz"</code>, and <code>[i \in 1..N |-&gt; i^2]</code> is the sequence of the first N square numbers.</p>
+<div class="callout def"><p>A <dfn class="plain">sequence</dfn> is an ordered list of values. It is a function whose domain is <code>1..N</code>, where N is its length.</p></div>
+<p>The standard module <code>Sequences</code> defines the operators. The values in this table come from TLC, using the evaluation trick described below:</p>
+<div class="table-wrap"><table><thead><tr><th>Expression</th><th>Value</th></tr></thead><tbody>
+<tr><td><code>Head(&lt;&lt;"Fred", "Mary", "Ted"&gt;&gt;)</code></td><td><code>"Fred"</code></td></tr>
+<tr><td><code>Tail(&lt;&lt;"Fred", "Mary", "Ted"&gt;&gt;)</code></td><td><code>&lt;&lt;"Mary", "Ted"&gt;&gt;</code></td></tr>
+<tr><td><code>Append(&lt;&lt;3, 2, 1&gt;&gt;, "a")</code></td><td><code>&lt;&lt;3, 2, 1, "a"&gt;&gt;</code></td></tr>
+<tr><td><code>&lt;&lt;3, 2, 1&gt;&gt; \o &lt;&lt;"a", "b"&gt;&gt;</code></td><td><code>&lt;&lt;3, 2, 1, "a", "b"&gt;&gt;</code></td></tr>
+<tr><td><code>Len(&lt;&lt;3, 2, 1&gt;&gt;)</code></td><td><code>3</code></td></tr>
+<tr><td><code>1..0</code>, the domain of <code>&lt;&lt;&gt;&gt;</code></td><td><code>{}</code></td></tr>
+</tbody></table></div>
+<p><code>Seq(S)</code> is the set of all finite sequences whose elements are in S. It is an infinite set: <code>Seq({3})</code> contains <code>&lt;&lt;&gt;&gt;</code>, <code>&lt;&lt;3&gt;&gt;</code>, <code>&lt;&lt;3, 3&gt;&gt;</code>, and so on. Sequences are the last commonly used data type you need.</p>
+<p>The protocol will need to delete a message from the middle of a channel. No built-in operator does this, so we define one. We write a function on a domain that is one element shorter, and work out what each position holds:</p>
+<pre><code>Remove(i, seq) ==
+  [j \in 1..(Len(seq) - 1) |-&gt; IF j &lt; i THEN seq[j] ELSE seq[j + 1]]</code></pre>
+<!--fig:remove-->
+<p>A definition like this deserves a test, and you do not need a behavior to run one. In the Toolbox, type an expression into a model's results page, and TLC computes its value. In a plain module, write <code>ASSUME PrintT(Remove(3, &lt;&lt;1, 2, 3, 4&gt;&gt;))</code> after <code>EXTENDS TLC</code>. TLC prints <code>&lt;&lt;1, 2, 4&gt;&gt;</code> while it checks the assumptions.</p>
+<h3>The Cartesian product</h3>
+<p><code>S \X T</code> is the set of all pairs <code>&lt;&lt;a, b&gt;&gt;</code> with a in S and b in T. For example, <code>(1..3) \X {"a", "b"}</code> has 3 × 2 = 6 elements. Keep the parentheses. Without them, TLA+ reads the expression as <code>1..(3 \X {"a", "b"})</code>, and TLC stops with an error. <code>S \X T \X U</code> is the set of triples, as you would expect.</p>
+<div class="callout def"><p>The <dfn>Cartesian product</dfn> <code>S \X T</code> is the set of all pairs whose first element is in S and whose second element is in T.</p></div>
+<h2>What must the protocol achieve?</h2>
+<p>A sender, A, sends a sequence of data items to a receiver, B. An obvious model uses two variables, <code>AVar</code> and <code>BVar</code>. A sets <code>AVar</code> to the string it wants to send. Then B sets <code>BVar</code> equal to it. If you watched this happen, you would see Fred, Mary, Ted, Ann. But suppose A wants to send Mary twice in a row. Nothing would change. And if nothing changed, nothing can have been sent.</p>
+<p>So something must change when a value is sent again. The lecture makes each variable a pair: the value, and one bit that flips every time A chooses a value. {{fig:send}} sends Fred, Mary, Mary this way. The spec is short:</p>
+<pre><code>------------------------------- MODULE ABSpec -------------------------------
+EXTENDS Integers
+CONSTANT Data
+VARIABLES AVar, BVar
+
+TypeOK == /\ AVar \in Data \X {0, 1}
+          /\ BVar \in Data \X {0, 1}
+
+vars == &lt;&lt;AVar, BVar&gt;&gt;
+
+Init == /\ AVar \in Data \X {1}
+        /\ BVar = AVar
+
+A == /\ AVar = BVar
+     /\ \E d \in Data : AVar' = &lt;&lt;d, 1 - AVar[2]&gt;&gt;
+     /\ BVar' = BVar
+
+B == /\ AVar # BVar
+     /\ BVar' = AVar
+     /\ AVar' = AVar
+
+Next == A \/ B
+
+Spec == Init /\ [][Next]_vars
+
+Inv == (AVar[2] = BVar[2]) =&gt; (AVar = BVar)
+
+FairSpec == Spec /\ WF_vars(Next)
+=============================================================================</code></pre>
+<p>The last line uses <code>WF</code>, which {{lesson:fairness}} explains. Ignore it for now. <code>1 - AVar[2]</code> flips the bit: 0 becomes 1, and 1 becomes 0. An A step needs the two variables to be equal, because B must have received the last value. A B step needs them to be unequal, and copies <code>AVar</code> into <code>BVar</code>. There is no channel, no message and no resending here. Those belong to <em>how</em> the protocol works, not to <em>what</em> it must achieve.</p>
+<!--fig:machine-->
+<h2>Check it</h2>
+<p>A spec is not right just because its types are right. To find errors, check formulas that ought to be invariants. Here that formula is <code>Inv</code>: if the two bits agree, then the two pairs agree. Make sure you see why it should hold before you run it. The bits differ only between an A step and the B step that follows it.</p>
+<pre><code>SPECIFICATION Spec
+CONSTANT Data = {d1, d2, d3}
+INVARIANT TypeOK
+INVARIANT Inv</code></pre>
+<p><code>d1</code>, <code>d2</code> and <code>d3</code> are model values, as you used for <code>RM</code>. TLC finds no error: 39 states generated, 24 distinct, and a depth of 4.</p>
+<details class="answer"><summary>Predict: where do the 24 states come from?</summary><p>There are 3 × 2 = 6 possible pairs. When the two variables agree, there is one state for each pair, which gives 6. When they differ, the bits must differ, by <code>Inv</code>. Then AVar can be any of the 6 pairs, and BVar can be any of the 3 pairs with the other bit, which gives 18. And 6 + 18 = 24.</p></details>
+<div class="quiz" data-answer="1" data-explain="BVar must be unchanged by A, and A requires AVar = BVar, so a new A step cannot happen before B copies. The value in AVar can't be overwritten unreceived."><fieldset><legend>A has just set AVar to &lt;&lt;"Mary", 1&gt;&gt; and B has not copied it. Can A now replace it with &lt;&lt;"Ted", 0&gt;&gt;?</legend><label><input type="radio" name="q-abspec" value="0">Yes, A may always choose a new value</label><label><input type="radio" name="q-abspec" value="1">No, action A is not enabled while AVar # BVar</label><label><input type="radio" name="q-abspec" value="2">Only if Ted is in Data</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<p>Like every spec so far, <code>Spec</code> says only what <em>may</em> happen. A behavior may stop right after A sets <code>AVar</code>, so that nothing is ever received. {{lesson:fairness}} fixes that.</p>
+<h2>Summary</h2>
+<ul class="summary"><li>A sequence is an ordered list. It is a function whose domain is <code>1..N</code>.</li><li>The <code>Sequences</code> module gives <code>Len</code>, <code>Head</code>, <code>Tail</code>, <code>Append</code> and <code>\o</code>. <code>Seq(S)</code> is the set of all finite sequences over S.</li><li>You can test a definition without a behavior, by asking TLC to print the value of an expression.</li><li><code>S \X T</code> is the set of all pairs with the first element from S and the second from T.</li><li>ABSpec says what the protocol must achieve: B's value follows A's value. It has no channel and no resending.</li><li>Each value carries a bit that flips on every send, so that sending the same value twice is still a change.</li><li>ABSpec says only what may happen. A behavior may stop before anything is received.</li></ul>
+<h2>While you watch</h2>
+<ul>
+<li>This lesson covers the first half of the lecture's first part: sequences, the product, ABSpec, and the checks of the type and of <code>Inv</code>. The second half goes with {{lesson:fairness}}.</li>
+<li>Pause at <code>Remove</code> and try to fill in the dots yourself before Lamport shows the definition. Pause again at the animation where Mary is sent twice, and say what you would add to make the second send visible.</li>
+<li>He downloads ABSpec, makes a model with a few model values, and asks you to run it. Do so, in the Toolbox as he shows, or in VS Code with the configuration above.</li>
+</ul>
+<p class="resources"><a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/video/videos.html">Lamport's TLA+ Video Course, lecture 9</a>.</p>

@@ -1,0 +1,228 @@
+<h1>Paxos Commit keeps the decision alive when the transaction manager doesn't.</h1>
+<p class="lead">In two-phase commit, one process holds the decision. If that process stops, the prepared RMs wait forever. Lecture 7 starts with this problem, shows why the obvious fix is wrong, and then reads the spec of Paxos Commit. Paxos Commit is a real algorithm by Jim Gray and Leslie Lamport. Its spec also introduces the last TLA+ constructs you need.</p>
+<div class="goals" data-need="acceptor,quorum,two-phase commit,transaction manager,symmetry set,record"><ul><li>Show how two-phase commit gets stuck when the transaction manager stops.</li><li>Explain why a backup transaction manager can break agreement.</li><li>Follow one RM's decision through acceptors, ballots and leaders.</li><li>Read <code>CHOOSE</code>, <code>LET</code> and nested <code>EXCEPT</code>.</li><li>Say what a very small model can and cannot show.</li></ul></div>
+<!--fig:block-->
+<p>{{fig:block}} is a TLC trace of TwoPhase with one extra action, <code>TMCrash</code>, and two RMs. It takes 4 states to reach the bottom of {{fig:block}}. There, r1 and r2 are both prepared. The only actions that can move a prepared RM need a <code>Commit</code> or <code>Abort</code> message, and only the TM can send those. We checked the property “once stuck, no step changes anything”, and TLC found no error in 112 distinct states. <code>TCConsistent</code> holds as well. Nothing is wrong, except that nothing happens.</p>
+<h2>While you watch</h2>
+<p>Lamport says clearly that the lecture is about TLA+, and that the paper explains the algorithm. So he walks through the operators and does not explain the protocol. This lesson uses the opposite order: first the idea, with figures, then the operators. Follow the spec with him at the definition of <code>Phase2a</code>. When he reaches the model values, pause and decide whether <code>Acceptor</code> can be a symmetry set before he answers. {{lesson:consensus}} covers one Paxos decision on its own. Reaching one decision is called <span class="soon">consensus</span>.</p>
+<h2>The fix that fails</h2>
+<p>The textbook answer is a backup TM that takes over when the main TM fails. It is simple to build and simple to test. Then one day the main TM decides to commit and pauses for a moment. The backup concludes that the main TM has died.</p>
+<!--fig:backup-->
+<p>The run in {{fig:backup}} came from TwoPhase plus a <code>BackupAbort</code> action, with two RMs. TLC reports a violation of <code>TCConsistent</code> with the trace of 9 states shown above. The backup cannot tell a slow TM from a dead one, and messages from both TMs are valid. Testing will rarely catch this, because it needs an unusual pause at exactly the wrong moment. A spec finds it.</p>
+<h2>The idea: several acceptors remember each RM's vote</h2>
+<p>Paxos Commit replaces the TM's single memory with a set of <strong>acceptors</strong> that has the overlap property from {{lesson:replication}}. It runs one separate decision, called an <strong>instance</strong>, for each RM. The result of each instance is either <code>"prepared"</code> or <code>"aborted"</code>. The field <code>ins</code> in each message says which RM's instance it belongs to.</p>
+<p>A <strong>leader</strong> is any process that believes it is in charge. The spec does not care who it is or how many leaders there are. Several may act at the same time. Here is the normal case for one RM's instance.</p>
+<!--fig:flow-->
+<p>Follow the shuttles in {{fig:flow}}:</p>
+<ol><li>r1 votes by sending a <code>phase2a</code> message in <strong>ballot</strong> 0. Ballot 0 is reserved for the RM itself.</li><li>Each acceptor records the vote and announces it in a <code>phase2b</code> message.</li><li>Once a majority has voted for the same value in the same ballot, that value is <strong>chosen</strong>. a3 was slow, and it did not matter.</li><li>When every instance has chosen <code>"prepared"</code>, a leader may send <code>Commit</code>. If any instance chose <code>"aborted"</code>, it may send <code>Abort</code>.</li></ol>
+<div class="callout def"><p>An <dfn class="plain">instance</dfn> is one separate decision. Paxos Commit runs one instance for each RM.</p><p>A <dfn>leader</dfn> is any process that believes it is in charge of getting a decision made.</p><p>A <dfn>ballot</dfn> is a numbered attempt to get one value chosen.</p><p>A value is <dfn class="plain">chosen</dfn> once a majority of acceptors has voted for it in the same ballot.</p></div>
+<p>No single process has to survive for this to work.</p>
+<h3>What a new ballot does</h3>
+<p>If an RM's vote seems stuck, a leader starts a higher ballot by sending <code>Phase1a</code>. An acceptor that receives this message promises to ignore lower ballots, by raising its <code>mbal</code>, and reports its last vote in <code>Phase1b</code>. Once the leader has heard from a majority, it sends one value in <code>Phase2a</code>:</p>
+<ul><li>If anyone reported a vote, it sends the value from the highest ballot reported.</li><li>If nobody reported a vote, it sends <code>"aborted"</code>. An RM with no recorded vote cannot be assumed to be prepared.</li></ul>
+<!--fig:overlap-->
+<p>On the left of {{fig:overlap}}, a1 and a2 voted <code>"prepared"</code> in ballot 0, so <code>"prepared"</code> is chosen. A leader in ballot 1 hears from a2 and a3. The overlap is a2, and a2's report forces the leader to send <code>"prepared"</code> too. So the old result survives without the old leader. On the right, there is no such acceptor, and the leader hears nothing. That is the experiment at the end of this lesson.</p>
+<h2>The spec's new constructs</h2>
+<pre><code>Maximum(S) == IF S = {} THEN -1
+                        ELSE CHOOSE n \in S : \A m \in S : n &gt;= m</code></pre>
+<p><strong>CHOOSE.</strong> <code>CHOOSE v \in S : P</code> means “some value v in S for which P is true”. If there are several such values, TLA+ does not say which one you get. If there are none, the value is not specified, and TLC reports an error.</p>
+<p><code>CHOOSE</code> is not random. Like any expression, it always equals itself, so TLC gets the same answer every time. So <code>x' \in 1..99</code> allows 99 next values, but <code>x' = CHOOSE i \in 1..99 : TRUE</code> allows just one. Use <code>CHOOSE</code> in two situations: when exactly one value qualifies, as in <code>Maximum</code>, or when the rest of the expression does not depend on which value you get. Here is an example of the second kind:</p>
+<pre><code>Phase2a(bal, r) ==
+  /\ ~\E m \in msgs : /\ m.type = "phase2a"
+                      /\ m.bal = bal
+                      /\ m.ins = r
+  /\ \E MS \in Majority :
+       LET mset == {m \in msgs : /\ m.type = "phase1b"
+                                 /\ m.ins = r
+                                 /\ m.mbal = bal
+                                 /\ m.acc \in MS}
+           maxbal == Maximum({m.bal : m \in mset})
+           val == IF maxbal = -1
+                    THEN "aborted"
+                    ELSE (CHOOSE m \in mset : m.bal = maxbal).val
+       IN  /\ \A ac \in MS : \E m \in mset : m.acc = ac
+           /\ Send([type |-&gt; "phase2a", ins |-&gt; r, bal |-&gt; bal, val |-&gt; val])
+  /\ UNCHANGED &lt;&lt;rmState, aState&gt;&gt;</code></pre>
+<p><strong>LET-IN</strong> makes definitions that are local to one expression. <code>mset</code> filters, and <code>{m.bal : m \in mset}</code> maps. These are the two ways of building sets from {{lesson:replication}}. Several messages in <code>mset</code> may share the highest ballot, so <code>CHOOSE</code> may have several options. But the lecture points out that in every reachable state, they all have the same <code>val</code>. Lamport calls this the most subtle part of the algorithm.</p>
+<p><strong>Nested EXCEPT.</strong> The acceptors' state is <code>aState[r][a]</code>: a record for each acceptor in each instance, with the fields <code>mbal</code>, <code>bal</code> and <code>val</code>.</p>
+<pre><code>aState' = [aState EXCEPT ![m.ins][acc].mbal = m.bal,
+                         ![m.ins][acc].bal  = m.bal,
+                         ![m.ins][acc].val  = m.val]</code></pre>
+<p>Read it as three assignments, one to each field of <code>aState[m.ins][acc]</code>. The first form is short for nested <code>EXCEPT</code>s, one for each level. Lamport's advice is to remember the pattern rather than work it out each time.</p>
+<details class="answer"><summary>Show the complete module that was checked</summary><pre><code>----------------------------- MODULE PaxosCommit ----------------------------
+EXTENDS Integers
+
+Maximum(S) == IF S = {} THEN -1
+                        ELSE CHOOSE n \in S : \A m \in S : n &gt;= m
+
+CONSTANTS RM,        \* The set of resource managers
+          Acceptor,  \* The set of acceptors
+          Majority,  \* The sets of acceptors that count as a majority
+          Ballot     \* The set of ballot numbers
+
+ASSUME /\ Ballot \subseteq Nat
+       /\ 0 \in Ballot
+       /\ Majority \subseteq SUBSET Acceptor
+       /\ \A MS1, MS2 \in Majority : MS1 \cap MS2 # {}
+
+Messages ==
+  [type : {"phase1a"}, ins : RM, bal : Ballot \ {0}]
+    \cup
+  [type : {"phase1b"}, ins : RM, mbal : Ballot, bal : Ballot \cup {-1},
+   val : {"prepared", "aborted", "none"}, acc : Acceptor]
+    \cup
+  [type : {"phase2a"}, ins : RM, bal : Ballot, val : {"prepared", "aborted"}]
+    \cup
+  [type : {"phase2b"}, acc : Acceptor, ins : RM, bal : Ballot,
+   val : {"prepared", "aborted"}]
+    \cup
+  [type : {"Commit", "Abort"}]
+-----------------------------------------------------------------------------
+VARIABLES rmState, aState, msgs
+
+PCTypeOK ==
+  /\ rmState \in [RM -&gt; {"working", "prepared", "committed", "aborted"}]
+  /\ aState \in [RM -&gt; [Acceptor -&gt; [mbal : Ballot,
+                                     bal  : Ballot \cup {-1},
+                                     val  : {"prepared", "aborted", "none"}]]]
+  /\ msgs \subseteq Messages
+
+PCInit ==
+  /\ rmState = [r \in RM |-&gt; "working"]
+  /\ aState = [r \in RM |-&gt;
+                 [ac \in Acceptor |-&gt; [mbal |-&gt; 0, bal |-&gt; -1, val |-&gt; "none"]]]
+  /\ msgs = {}
+
+Send(m) == msgs' = msgs \cup {m}
+-----------------------------------------------------------------------------
+\* Resource manager actions. RMs vote by sending a ballot 0 phase 2a message.
+RMPrepare(r) ==
+  /\ rmState[r] = "working"
+  /\ rmState' = [rmState EXCEPT ![r] = "prepared"]
+  /\ Send([type |-&gt; "phase2a", ins |-&gt; r, bal |-&gt; 0, val |-&gt; "prepared"])
+  /\ UNCHANGED aState
+
+RMChooseToAbort(r) ==
+  /\ rmState[r] = "working"
+  /\ rmState' = [rmState EXCEPT ![r] = "aborted"]
+  /\ Send([type |-&gt; "phase2a", ins |-&gt; r, bal |-&gt; 0, val |-&gt; "aborted"])
+  /\ UNCHANGED aState
+
+RMRcvCommitMsg(r) ==
+  /\ [type |-&gt; "Commit"] \in msgs
+  /\ rmState' = [rmState EXCEPT ![r] = "committed"]
+  /\ UNCHANGED &lt;&lt;aState, msgs&gt;&gt;
+
+RMRcvAbortMsg(r) ==
+  /\ [type |-&gt; "Abort"] \in msgs
+  /\ rmState' = [rmState EXCEPT ![r] = "aborted"]
+  /\ UNCHANGED &lt;&lt;aState, msgs&gt;&gt;
+-----------------------------------------------------------------------------
+\* Leader actions: any process that believes it is the leader may do these.
+Phase1a(bal, r) ==
+  /\ Send([type |-&gt; "phase1a", ins |-&gt; r, bal |-&gt; bal])
+  /\ UNCHANGED &lt;&lt;rmState, aState&gt;&gt;
+
+Phase2a(bal, r) ==
+  /\ ~\E m \in msgs : /\ m.type = "phase2a"
+                      /\ m.bal = bal
+                      /\ m.ins = r
+  /\ \E MS \in Majority :
+       LET mset == {m \in msgs : /\ m.type = "phase1b"
+                                 /\ m.ins = r
+                                 /\ m.mbal = bal
+                                 /\ m.acc \in MS}
+           maxbal == Maximum({m.bal : m \in mset})
+           val == IF maxbal = -1
+                    THEN "aborted"
+                    ELSE (CHOOSE m \in mset : m.bal = maxbal).val
+       IN  /\ \A ac \in MS : \E m \in mset : m.acc = ac
+           /\ Send([type |-&gt; "phase2a", ins |-&gt; r, bal |-&gt; bal, val |-&gt; val])
+  /\ UNCHANGED &lt;&lt;rmState, aState&gt;&gt;
+
+PCDecide ==
+  /\ LET Decided(r, v) ==
+           \E b \in Ballot, MS \in Majority :
+             \A ac \in MS : [type |-&gt; "phase2b", ins |-&gt; r,
+                             bal |-&gt; b, val |-&gt; v, acc |-&gt; ac] \in msgs
+     IN  \/ /\ \A r \in RM : Decided(r, "prepared")
+            /\ Send([type |-&gt; "Commit"])
+         \/ /\ \E r \in RM : Decided(r, "aborted")
+            /\ Send([type |-&gt; "Abort"])
+  /\ UNCHANGED &lt;&lt;rmState, aState&gt;&gt;
+-----------------------------------------------------------------------------
+\* Acceptor actions.
+Phase1b(acc) ==
+  \E m \in msgs :
+    /\ m.type = "phase1a"
+    /\ aState[m.ins][acc].mbal &lt; m.bal
+    /\ aState' = [aState EXCEPT ![m.ins][acc].mbal = m.bal]
+    /\ Send([type |-&gt; "phase1b", ins |-&gt; m.ins, mbal |-&gt; m.bal,
+             bal |-&gt; aState[m.ins][acc].bal, val |-&gt; aState[m.ins][acc].val,
+             acc |-&gt; acc])
+    /\ UNCHANGED rmState
+
+Phase2b(acc) ==
+  /\ \E m \in msgs :
+       /\ m.type = "phase2a"
+       /\ aState[m.ins][acc].mbal &lt;= m.bal
+       /\ aState' = [aState EXCEPT ![m.ins][acc].mbal = m.bal,
+                                   ![m.ins][acc].bal  = m.bal,
+                                   ![m.ins][acc].val  = m.val]
+       /\ Send([type |-&gt; "phase2b", ins |-&gt; m.ins, bal |-&gt; m.bal,
+                val |-&gt; m.val, acc |-&gt; acc])
+  /\ UNCHANGED rmState
+-----------------------------------------------------------------------------
+PCNext ==
+  \/ \E r \in RM : \/ RMPrepare(r) \/ RMChooseToAbort(r)
+                   \/ RMRcvCommitMsg(r) \/ RMRcvAbortMsg(r)
+  \/ \E bal \in Ballot \ {0}, r \in RM : Phase1a(bal, r) \/ Phase2a(bal, r)
+  \/ PCDecide
+  \/ \E acc \in Acceptor : Phase1b(acc) \/ Phase2b(acc)
+-----------------------------------------------------------------------------
+TC == INSTANCE TCommit
+TCConsistent == TC!TCConsistent
+=============================================================================</code></pre><p>We adapted this from the official example, using the lecture's names and its <code>Maximum</code>. The lecture imports TCommit with <code>INSTANCE</code>. Here, <code>TC == INSTANCE TCommit</code> stops TCommit's <code>Decide</code> from clashing with this module's names, so the leader's action is called <code>PCDecide</code>.</p></details>
+<h2>Check a small model</h2>
+<p>The lecture's model is the smallest one that could reveal an interesting error:</p>
+<pre><code>---- MODULE MCPaxosCommit ----
+EXTENDS PaxosCommit, TLC
+CONSTANTS a1, a2, a3, r1, r2
+Acceptors == {a1, a2, a3}
+RMs == {r1, r2}
+Majorities == &#123;&#123;a1, a2}, {a1, a3}, {a2, a3}}
+Sym == Permutations(Acceptors) \cup Permutations(RMs)
+====</code></pre>
+<pre><code>INIT PCInit
+NEXT PCNext
+CONSTANTS a1 = a1
+          a2 = a2
+          a3 = a3
+          r1 = r1
+          r2 = r2
+          Acceptor &lt;- Acceptors
+          RM &lt;- RMs
+          Majority &lt;- Majorities
+          Ballot = {0, 1}
+SYMMETRY Sym
+INVARIANT PCTypeOK
+INVARIANT TCConsistent
+CHECK_DEADLOCK FALSE</code></pre>
+<p>Can <code>Acceptor</code> be a symmetry set when a1, a2 and a3 appear in the value of <code>Majority</code>? Yes, because that expression is symmetric: swap a1 and a3, and you get the same set. Here is the full rule promised in {{lesson:transactions}}. Elements of a symmetry set may appear in another constant's value only if that expression is symmetric in them. And those elements, or any constant whose value contains them, must not appear in a <code>CHOOSE</code>. The <code>CHOOSE</code>s in this spec range over messages and numbers, not over <code>RM</code> or <code>Acceptor</code>.</p>
+<p>The result: <strong>no error, 119,992 distinct states</strong> (1,545,109 generated), with <code>PCTypeOK</code> and <code>TCConsistent</code> as invariants. This matches the lecture's figure. Time and memory grow exponentially with the size of the model. Lamport says that one more ballot makes the model much bigger. We did not rerun that model.</p>
+<h2>What good is such a small model?</h2>
+<p>Break the overlap. Delete a2 from the last element, so that <code>Majority</code> is <code>{ {a1, a2}, {a1, a3}, {a3} }</code>. This is no longer symmetric, so <code>Acceptor</code> can no longer be a symmetry set. Also turn the part of <code>ASSUME</code> about <code>Majority</code> into a comment, since TLC would otherwise reject the model. TLC now reports that <code>TCConsistent</code> is violated, with a trace of <strong>14 states</strong>, as in the lecture.</p>
+<div class="table-wrap"><table><thead><tr><th>States</th><th>TLC's actions</th><th>What happened</th></tr></thead><tbody>
+<tr><td>2–3</td><td><code>RMPrepare(r1)</code>, <code>RMPrepare(r2)</code></td><td>Both RMs vote prepared in ballot 0</td></tr>
+<tr><td>4–6</td><td><code>Phase1a(1,r1)</code>, <code>Phase1b(a1)</code>, <code>Phase1b(a2)</code></td><td>A leader polls {a1, a2} for r1; no one has voted</td></tr>
+<tr><td>7</td><td><code>Phase2a(1,r1)</code></td><td>So it sends "aborted" in ballot 1</td></tr>
+<tr><td>8–9</td><td><code>Phase2b(a3)</code> twice</td><td>a3 votes r1 prepared (ballot 0), then aborted (ballot 1)</td></tr>
+<tr><td>10–11</td><td><code>PCDecide</code>, <code>RMRcvAbortMsg(r1)</code></td><td>{a3} "chose" aborted for r1: Abort sent, r1 aborts</td></tr>
+<tr><td>12–14</td><td><code>Phase2b(a3)</code>, <code>PCDecide</code>, <code>RMRcvCommitMsg(r2)</code></td><td>a3's vote for r2 means both instances "chose" prepared: Commit sent, r2 commits</td></tr>
+</tbody></table></div>
+<p>Every <code>phase2b</code> message stays in <code>msgs</code>, so a3's old vote for r1 still counts. A leader that asked {a1, a2} could not see a3. That is the right side of {{fig:overlap}}. Even a very small model catches a real error in a real algorithm.</p>
+<details class="answer"><summary>Predict: does Paxos Commit still get stuck if a majority of the acceptors stops?</summary><p>Yes. No new ballot can complete, so an undecided instance stays undecided. What improves is which failures it survives. Any process can act as leader, and with three acceptors, any single acceptor can fail. <span class="soon">Safety</span>, which means that nothing bad happens, never depended on anyone being alive. The checked model already allows any step to never happen.</p></details>
+<div class="quiz" data-answer="1" data-explain="Ballots allow a new leader to try. Overlap makes it hear from someone who voted, and the Phase2a rule makes it repeat that value."><fieldset><legend>Why can a new leader safely take over in Paxos Commit but not a backup TM in two-phase commit?</legend><label><input type="radio" name="q-paxos-commit" value="0">It waits long enough to be sure the old leader has died</label><label><input type="radio" name="q-paxos-commit" value="1">A majority it asks overlaps any majority that voted, and it must repeat what it hears</label><label><input type="radio" name="q-paxos-commit" value="2">Only one leader can exist at a time</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>In two-phase commit, prepared RMs wait forever if the TM stops. A backup TM is unsafe, because it cannot tell a slow TM from a dead one.</li><li>Paxos Commit stores each RM's vote on a set of acceptors. A value is chosen when a majority votes for it in one ballot.</li><li>A leader that starts a higher ballot first asks a majority what they voted for. It must repeat the value from the highest ballot reported.</li><li>Because majorities overlap, a chosen value is always reported, so a new leader cannot contradict it.</li><li><code>CHOOSE v \in S : P</code> is some fixed value in S that satisfies P. It is not random.</li><li><code>LET</code> makes definitions local to one expression.</li><li>TLC finds no error in 119,992 distinct states. When the overlap is broken, it finds a violation in a trace of 14 states.</li></ul>
+<p class="resources">Read the algorithm: <em>Consensus on Transaction Commit</em>, Jim Gray and Leslie Lamport, ACM TODS 31(1), 2006, linked from <a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/video/videos.html">the lecture page</a>. The official module is in the <a target="_blank" rel="noopener noreferrer" href="https://github.com/tlaplus/Examples">examples repository</a>.</p>

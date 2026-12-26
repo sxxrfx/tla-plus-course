@@ -1,0 +1,142 @@
+<h1>Two-phase commit puts the minister back, as a process with messages.</h1>
+<p class="lead">In TCommit, one step could read the state of every RM. No real system can do that. Lecture 6 replaces that impossible step with a protocol. A <strong>transaction manager</strong>, or TM, collects “prepared” messages from the RMs and then announces the result. First you need one more kind of data, the record, because messages are records.</p>
+<div class="goals" data-need="transaction,resource manager,function,frame condition,enabled,invariant"><ul><li>Read and write records.</li><li>Follow two-phase commit as a sequence of messages between the RMs and a transaction manager.</li><li>Read three new pieces of notation: <code>\cup</code>, <code>\subseteq</code> and <code>UNCHANGED</code>.</li><li>Use a symmetry set to make TLC check fewer states.</li><li>Explain why a prepared RM must wait when the transaction manager is silent.</li></ul></div>
+<!--fig:normal-->
+<p>{{fig:normal}} is a real run of the spec below, printed by TLC with two RMs. It has 8 states. Watch the shuttle carry each message. Notice that an RM sends its “prepared” message and changes its own state in a single step. The TM commits only when <code>tmPrepared</code> contains every RM.</p>
+<div class="callout def"><p>The <dfn>transaction manager</dfn>, or TM, is the process that collects the “prepared” messages of the RMs and announces the result.</p><p><dfn>Two-phase commit</dfn> is the protocol in which every RM first reports that it is prepared, and the TM then tells all of them to commit or to abort.</p></div>
+<h2>While you watch</h2>
+<p>Lecture 6 starts with records, then replays the wedding with text messages. Notice that Lamport drops the minister's “are you prepared?” message, because TCommit does not need it. When he describes each of the remaining actions, stop the video and write the definition yourself, as he asks. Later, check your version by running TLC again. This lesson adds a trace in which an RM aborts, and the lab below. How the spec models messages gets its own lesson, {{lesson:messages}}.</p>
+<h2>Records</h2>
+<pre><code>r == [prof |-&gt; "Fred", num |-&gt; 42]     \* r.prof = "Fred", r.num = 42
+[prof : {"Fred", "Ted"}, num : 0..99]   \* the set of all such records
+[r EXCEPT !.prof = "Red"]               \* same as r except field prof</code></pre>
+<p>A <strong>record</strong> is like a struct in C, except that the order of the fields does not matter. In fact, a record is a function whose domain is a set of strings. <code>r.prof</code> is short for <code>r["prof"]</code>, and <code>!.prof</code> is short for <code>!["prof"]</code>. So you already know how records behave.</p>
+<div class="callout def"><p>A <dfn class="plain">record</dfn> is a value with named fields. It is a function whose domain is a set of strings.</p></div>
+<h2>The spec</h2>
+<pre><code>------------------------------- MODULE TwoPhase -----------------------------
+CONSTANT RM              \* The set of resource managers
+VARIABLES
+  rmState,               \* rmState[r] is the state of RM r
+  tmState,               \* "init" or "done"
+  tmPrepared,            \* the RMs the TM knows are prepared
+  msgs                   \* every message ever sent
+vars == &lt;&lt;rmState, tmState, tmPrepared, msgs&gt;&gt;
+
+Messages == [type : {"Prepared"}, rm : RM] \cup [type : {"Commit", "Abort"}]
+
+TPTypeOK ==
+  /\ rmState \in [RM -&gt; {"working", "prepared", "committed", "aborted"}]
+  /\ tmState \in {"init", "done"}
+  /\ tmPrepared \subseteq RM
+  /\ msgs \subseteq Messages
+
+TPInit ==
+  /\ rmState = [r \in RM |-&gt; "working"]
+  /\ tmState = "init"
+  /\ tmPrepared = {}
+  /\ msgs = {}
+-----------------------------------------------------------------------------
+TMRcvPrepared(r) ==
+  /\ tmState = "init"
+  /\ [type |-&gt; "Prepared", rm |-&gt; r] \in msgs
+  /\ tmPrepared' = tmPrepared \cup {r}
+  /\ UNCHANGED &lt;&lt;rmState, tmState, msgs&gt;&gt;
+
+TMCommit ==
+  /\ tmState = "init"
+  /\ tmPrepared = RM
+  /\ tmState' = "done"
+  /\ msgs' = msgs \cup {[type |-&gt; "Commit"]}
+  /\ UNCHANGED &lt;&lt;rmState, tmPrepared&gt;&gt;
+
+TMAbort ==
+  /\ tmState = "init"
+  /\ tmState' = "done"
+  /\ msgs' = msgs \cup {[type |-&gt; "Abort"]}
+  /\ UNCHANGED &lt;&lt;rmState, tmPrepared&gt;&gt;
+
+RMPrepare(r) ==
+  /\ rmState[r] = "working"
+  /\ rmState' = [rmState EXCEPT ![r] = "prepared"]
+  /\ msgs' = msgs \cup {[type |-&gt; "Prepared", rm |-&gt; r]}
+  /\ UNCHANGED &lt;&lt;tmState, tmPrepared&gt;&gt;
+
+RMChooseToAbort(r) ==
+  /\ rmState[r] = "working"
+  /\ rmState' = [rmState EXCEPT ![r] = "aborted"]
+  /\ UNCHANGED &lt;&lt;tmState, tmPrepared, msgs&gt;&gt;
+
+RMRcvCommitMsg(r) ==
+  /\ [type |-&gt; "Commit"] \in msgs
+  /\ rmState' = [rmState EXCEPT ![r] = "committed"]
+  /\ UNCHANGED &lt;&lt;tmState, tmPrepared, msgs&gt;&gt;
+
+RMRcvAbortMsg(r) ==
+  /\ [type |-&gt; "Abort"] \in msgs
+  /\ rmState' = [rmState EXCEPT ![r] = "aborted"]
+  /\ UNCHANGED &lt;&lt;tmState, tmPrepared, msgs&gt;&gt;
+-----------------------------------------------------------------------------
+TPNext ==
+  \/ TMCommit \/ TMAbort
+  \/ \E r \in RM : TMRcvPrepared(r) \/ RMPrepare(r) \/ RMChooseToAbort(r)
+                     \/ RMRcvCommitMsg(r) \/ RMRcvAbortMsg(r)
+-----------------------------------------------------------------------------
+INSTANCE TCommit
+=============================================================================</code></pre>
+<p>Three pieces of notation are new:</p>
+<ul>
+<li><code>S \cup T</code> (also written <code>\union</code>) is the set of elements that are in S, or in T, or in both. It is the union of the two sets.</li>
+<li><code>S \subseteq T</code> says that every element of S is also in T.</li>
+<li><code>UNCHANGED &lt;&lt;a, b&gt;&gt;</code> says that each listed variable keeps its value. It is a short way to write frame conditions. <code>&lt;&lt;a, b&gt;&gt;</code> is an ordered list of values, called a tuple. <code>vars</code> is the name of the tuple of all four variables.</li>
+</ul>
+<p>The variable <code>msgs</code> holds every message ever sent. A <code>Prepared</code> record goes from an RM to the TM. A <code>Commit</code> or <code>Abort</code> record goes from the TM to all the RMs.</p>
+<div class="callout def"><p>A <dfn>tuple</dfn> is an ordered list of values, written <code>&lt;&lt;a, b&gt;&gt;</code>.</p></div>
+<p>Look at the start of each action. The lines with no primes are its <strong>enabling conditions</strong>: conditions on the first state of the step. They are the guards from {{lesson:actions}}. Put them first. That makes the action easier to read, and TLC often cannot handle the action otherwise.</p>
+<div class="callout def"><p>An <dfn>enabling condition</dfn> is a line of an action that has no primes. It is another name for a guard.</p></div>
+<p>Finally, <code>INSTANCE TCommit</code> brings in TCommit's definitions, including <code>TCConsistent</code>, and applies them to this module's <code>rmState</code>.</p>
+<h2>A trace in which an RM aborts</h2>
+<!--fig:abort-->
+<p>In {{fig:abort}}, r2 aborts on its own. This appears as a note, because no message is sent. In a real system, r2 would tell the TM, but that is an optimization, and the spec leaves it out. r1 is prepared, so it cannot abort by itself. It has to wait to hear from the TM. Nothing makes the TM wait, because <code>TMAbort</code> is enabled whenever <code>tmState = "init"</code>.</p>
+<p>This order is only one of many. We asked TLC for any run with this result. It returned a trace of 5 states in which <code>TMAbort</code> is the very first step, before anyone else has done anything. That is allowed too. {{fig:abort}} shows the order you would expect in practice, and the guards allow both orders.</p>
+<h2>Check it with TLC</h2>
+<pre><code>INIT TPInit
+NEXT TPNext
+CONSTANT RM = {"r1", "r2", "r3"}
+INVARIANT TPTypeOK
+INVARIANT TCConsistent
+CHECK_DEADLOCK FALSE</code></pre>
+<p>The result: <strong>no error, 288 distinct states</strong> (1146 generated). That is the same number the lecture reports. The lecture uses this number to test your own definitions. Paste one of yours in and run TLC again. If it finds no error and again 288 states, your definition is probably correct.</p>
+<h3>Symmetry and model values</h3>
+<!--fig:swap-->
+<p>All the RMs play the same role. Swap r1 and r3 everywhere in a reachable state, as {{fig:swap}} does, and you get another reachable state. Swap them in a whole behavior, and you get another allowed behavior. So TLC does not need to check both. A set with this property is called a <strong>symmetry set</strong>.</p>
+<p>To use a symmetry set, make its elements <strong>model values</strong>. A model value is a special value that is not equal to anything else, written as a bare name. In the Toolbox, you tick “Symmetry set”. With a <code>.cfg</code> file, you need a small extra module:</p>
+<pre><code>---- MODULE MCTwoPhase ----
+EXTENDS TwoPhase, TLC
+CONSTANTS r1, r2, r3
+RMs == {r1, r2, r3}
+Sym == Permutations(RMs)
+====</code></pre>
+<pre><code>INIT TPInit
+NEXT TPNext
+CONSTANTS r1 = r1
+          r2 = r2
+          r3 = r3
+          RM &lt;- RMs
+SYMMETRY Sym
+INVARIANT TPTypeOK
+INVARIANT TCConsistent
+CHECK_DEADLOCK FALSE</code></pre>
+<div class="callout def"><p>A <dfn>symmetry set</dfn> is a set whose elements can be swapped in any reachable state to give another reachable state.</p><p>A <dfn>model value</dfn> is a special value that is equal only to itself, written as a bare name.</p></div>
+<p><code>RM &lt;- RMs</code> replaces the constant <code>RM</code> with the module's definition <code>RMs</code>. <code>Permutations</code> comes from the <code>TLC</code> module. The result: <strong>no error, 80 distinct states</strong> examined, instead of 288. Be careful. If you declare a symmetry set that is not really symmetric, TLC may miss errors. For now, it is safe as long as the model values are not used anywhere else. {{lesson:paxos-commit}} gives the full rule.</p>
+<h2>Is it correct?</h2>
+<p>The run above also checks <code>TCConsistent</code>: one RM cannot commit while another aborts. In fact TwoPhase does more than keep that invariant. It <span class="soon"><em>implements</em></span> TCommit. That claim needs its own definition, which {{lesson:implementation}} gives.</p>
+<div class="lab" id="commit-lab"><h2>Explore the TM's decision</h2><div class="controls"><button id="prepare-a" type="button">Prepare A</button><button id="prepare-b" type="button">Prepare B</button><button id="commit-crash" type="button">Crash coordinator</button><button id="commit-decide" type="button">Commit</button><button id="commit-reset" type="button">Restart</button></div><div id="commit-state" class="readout" aria-live="polite"></div></div>
+<p>In the lab, “coordinator” is the usual industry name for the TM, and participants A and B are RMs. It is a teaching model, not TLC. It leaves out <code>msgs</code> and <code>tmPrepared</code>, and it treats “prepared” as known instantly. Prepare both RMs, then crash the coordinator. No commit can happen, and nothing lets a prepared RM move. Agreement is not broken, but the transaction is stuck. That is where {{lesson:paxos-commit}} begins.</p>
+<details class="answer"><summary>Predict: both RMs are prepared and the TM has gone silent. Is it safe for an RM to abort on its own?</summary><p>No. The TM may already have sent <code>Commit</code>, and the other RM may already have received it. Not having heard anything is no evidence that no decision exists. The spec gives a prepared RM only one way to leave that state: receiving a message.</p></details>
+<h2>Worked example: reserve a seat and charge a wallet</h2>
+<p>Buying a concert ticket involves two RMs: one for the seats and one for the customer's wallet. Preparing means that each one promises it can carry out a commit, and holds what it needs: the seat, or the money. That promise is what makes “prepared” different from “looks available”.</p>
+<p>Now trace a difficult run with {{fig:normal}}. Both RMs prepare. The TM sends <code>Commit</code>. The seat RM receives it and marks the seat as sold, but the wallet RM has not heard yet. For a while, one RM is committed and the other is prepared. <code>TCConsistent</code> allows this, because it forbids only “committed” next to “aborted”. But if the wallet RM got tired of waiting and aborted, the system would reach the forbidden state: a seat sold, and no money taken.</p>
+<div class="quiz" data-answer="2" data-explain="TMCommit requires tmPrepared = RM, and tmPrepared only grows when the TM receives a Prepared message. RMs prepare when they choose to, and nothing in the spec requires a TM request."><fieldset><legend>In this spec, what lets the TM commit?</legend><label><input type="radio" name="q-transactions" value="0">It has asked every RM "are you prepared?"</label><label><input type="radio" name="q-transactions" value="1">Every RM's <code>rmState</code> equals "prepared", read directly</label><label><input type="radio" name="q-transactions" value="2">It has received a Prepared message from every RM</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>A record is a value with named fields. It is a function whose domain is a set of strings.</li><li>In two-phase commit, each RM tells the transaction manager that it is prepared. The TM then tells every RM to commit or to abort.</li><li>Sending a message adds a record to the set <code>msgs</code>.</li><li>The lines of an action with no primes are its enabling conditions. Put them first.</li><li>TLC finds no error and 288 distinct states for three RMs. With a symmetry set, it needs to examine only 80.</li><li>A prepared RM cannot decide alone. If the TM stops, the RM is stuck, which is the problem that Paxos Commit solves.</li></ul>
+<p class="resources">Compare with the <a target="_blank" rel="noopener noreferrer" href="https://github.com/tlaplus/Examples">official specifications</a> and <a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/video/videos.html">Lamport's lecture page</a>.</p>

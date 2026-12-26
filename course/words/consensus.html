@@ -1,0 +1,116 @@
+<h1>Inside Paxos Commit is one small agreement problem.</h1>
+<p class="lead">You have seen Paxos Commit run one decision for each RM. Each of those decisions solves a problem called <strong>consensus</strong>: a group of processes chooses one value, and two different values are never chosen. This lesson separates consensus from commit. Then it breaks the key rule of consensus, so that you can see why the rule exists.</p>
+<div class="goals" data-need="acceptor,ballot,chosen,quorum,instance"><ul><li>Separate the consensus problem from transaction commit.</li><li>Read the <code>Agreement</code> property of one instance.</li><li>See what goes wrong when a new ballot ignores the votes it is told about.</li><li>Relate one decision to a replicated log.</li></ul></div>
+<!--fig:ins-->
+<p>Read {{fig:ins}} from the left. Each RM has its own instance, with its own acceptor votes. Commit is a small rule on top of the results: if every instance chose <code>"prepared"</code>, the result is Commit, and if any instance chose <code>"aborted"</code>, the result is Abort. All the hard work happens inside the instances, so you can study one of them alone.</p>
+<div class="callout def"><p><dfn>Consensus</dfn> is the problem of getting a group of processes to choose one value, so that two different values are never chosen.</p></div>
+<h2>While you watch</h2>
+<p>Lecture 7 does not teach Paxos itself. Lamport leaves that to the paper. Go back to his remark that the <code>CHOOSE</code> in <code>Phase2a</code> can have several options that all have the same <code>m.val</code>, and try to explain why. The experiment in this lesson gives you the tools to do it. Everything here about a single instance and about Raft is added to the lecture.</p>
+<h2>One instance</h2>
+<p>The module below cuts <code>PaxosCommit</code> down to one instance. There are no RMs and no <code>ins</code> field. The values are just <code>"X"</code> and <code>"Y"</code>, and when there are no reports, a leader may propose either one. Ballots start at 1, because no RM owns ballot 0. Here is what the module promises:</p>
+<pre><code>Chosen(v) == \E b \in Ballot, MS \in Majority :
+               \A a \in MS : [type |-&gt; "2b", bal |-&gt; b, val |-&gt; v, acc |-&gt; a] \in msgs
+Agreement == \A v, w \in Value : Chosen(v) /\ Chosen(w) =&gt; v = w</code></pre>
+<p><code>Chosen</code> is computed from the votes in <code>msgs</code>, so no process needs to know it. A value can be chosen while every process is still unaware of it. Note also that a model where nothing is ever chosen satisfies <code>Agreement</code> too. So to get progress, you need separate assumptions.</p>
+<details class="answer"><summary>Show the complete module</summary><pre><code>----------------------------- MODULE OneDecree ------------------------------
+\* One Paxos consensus instance, cut out of PaxosCommit: the ins field and the
+\* RMs are gone, and with no earlier evidence a leader may propose any value.
+EXTENDS Integers
+Maximum(S) == IF S = {} THEN -1
+                        ELSE CHOOSE n \in S : \A m \in S : n &gt;= m
+CONSTANTS Value, Acceptor, Majority, Ballot
+ASSUME /\ Ballot \subseteq Nat \ {0}
+       /\ \A MS1, MS2 \in Majority : MS1 \cap MS2 # {}
+VARIABLES aState, msgs
+vars == &lt;&lt;aState, msgs&gt;&gt;
+
+Init == /\ aState = [a \in Acceptor |-&gt; [mbal |-&gt; 0, bal |-&gt; -1, val |-&gt; "none"]]
+        /\ msgs = {}
+Send(m) == msgs' = msgs \cup {m}
+
+Phase1a(b) == /\ Send([type |-&gt; "1a", bal |-&gt; b])
+              /\ UNCHANGED aState
+
+Phase1b(a) ==
+  \E m \in msgs :
+    /\ m.type = "1a"
+    /\ aState[a].mbal &lt; m.bal
+    /\ aState' = [aState EXCEPT ![a].mbal = m.bal]
+    /\ Send([type |-&gt; "1b", mbal |-&gt; m.bal, bal |-&gt; aState[a].bal,
+             val |-&gt; aState[a].val, acc |-&gt; a])
+
+Reports(b, MS) == {m \in msgs : /\ m.type = "1b" /\ m.mbal = b /\ m.acc \in MS}
+FromAll(b, MS) == \A a \in MS : \E m \in Reports(b, MS) : m.acc = a
+NotUsed(b) == ~\E m \in msgs : m.type = "2a" /\ m.bal = b
+
+\* The rule that matters: repeat the value of the highest ballot reported.
+Phase2a(b) ==
+  /\ NotUsed(b)
+  /\ \E MS \in Majority, v \in Value :
+       LET maxbal == Maximum({m.bal : m \in Reports(b, MS)})
+       IN  /\ FromAll(b, MS)
+           /\ \/ maxbal = -1
+              \/ \E m \in Reports(b, MS) : m.bal = maxbal /\ m.val = v
+           /\ Send([type |-&gt; "2a", bal |-&gt; b, val |-&gt; v])
+  /\ UNCHANGED aState
+
+\* The broken version: same quorum, but the reports are ignored.
+Phase2aForget(b) ==
+  /\ NotUsed(b)
+  /\ \E MS \in Majority, v \in Value :
+       /\ FromAll(b, MS)
+       /\ Send([type |-&gt; "2a", bal |-&gt; b, val |-&gt; v])
+  /\ UNCHANGED aState
+
+Phase2b(a) ==
+  \E m \in msgs :
+    /\ m.type = "2a"
+    /\ aState[a].mbal &lt;= m.bal
+    /\ aState' = [aState EXCEPT ![a].mbal = m.bal,
+                                ![a].bal  = m.bal,
+                                ![a].val  = m.val]
+    /\ Send([type |-&gt; "2b", bal |-&gt; m.bal, val |-&gt; m.val, acc |-&gt; a])
+
+Next == \/ \E b \in Ballot : Phase1a(b) \/ Phase2a(b)
+        \/ \E a \in Acceptor : Phase1b(a) \/ Phase2b(a)
+NextForget == \/ \E b \in Ballot : Phase1a(b) \/ Phase2aForget(b)
+              \/ \E a \in Acceptor : Phase1b(a) \/ Phase2b(a)
+
+Chosen(v) == \E b \in Ballot, MS \in Majority :
+               \A a \in MS : [type |-&gt; "2b", bal |-&gt; b, val |-&gt; v, acc |-&gt; a] \in msgs
+Agreement == \A v, w \in Value : Chosen(v) /\ Chosen(w) =&gt; v = w
+OneValuePerBallot == \A m1, m2 \in msgs :
+  (m1.type = "2b" /\ m2.type = "2b" /\ m1.bal = m2.bal) =&gt; m1.val = m2.val
+=============================================================================</code></pre><pre><code>INIT Init
+NEXT Next
+CONSTANTS Value = {"X", "Y"}
+          Acceptor = {"A", "B", "C"}
+          Majority = &#123;&#123;"A", "B"}, {"A", "C"}, {"B", "C"}}
+          Ballot = {1, 2}
+INVARIANT Agreement
+INVARIANT OneValuePerBallot
+CHECK_DEADLOCK FALSE</code></pre></details>
+<p>With three acceptors, two values and the ballots <code>{1, 2}</code>, TLC reports <strong>no error, 3921 distinct states</strong>. That run also checks <code>OneValuePerBallot</code>: all votes in one ballot are for the same value. The <code>NotUsed</code> guard allows only one <code>2a</code> message per ballot, and acceptors only repeat what that message says. This is why the <code>CHOOSE</code> that Lamport points at cannot matter. Messages that share the highest ballot always agree.</p>
+<h2>Worked failure: a new ballot forgets the old vote</h2>
+<p>Now replace <code>Phase2a</code> with <code>Phase2aForget</code>. It still needs reports from a majority, but it ignores what they say:</p>
+<pre><code>Phase2aForget(b) ==
+  /\ NotUsed(b)
+  /\ \E MS \in Majority, v \in Value :
+       /\ FromAll(b, MS)
+       /\ Send([type |-&gt; "2a", bal |-&gt; b, val |-&gt; v])
+  /\ UNCHANGED aState</code></pre>
+<p>TLC reports that <code>Agreement</code> is violated, with a trace of <strong>13 states</strong>. {{fig:forget}} shows its last few states and each acceptor's last vote. Step through them with the frame.</p>
+<!--fig:forget-->
+<p>By state 12, A and B have voted Y in ballot 2, so Y is chosen. In the last column, C votes X in ballot 1. B's vote for X in ballot 1 is still in <code>msgs</code>, so {B, C} has also chosen X. Two values are chosen. Look back at state 9. There, B reported “I voted X in ballot 1” to the leader of ballot 2. That report was the warning, and the broken rule ignored it. The real rule would have made ballot 2 propose X, and then both ballots would agree.</p>
+<p>The quorums overlapped the whole time: {A, B} and {B, C} share B. So overlap alone does not save you. Overlap creates a place where evidence can pass from one ballot to the next, and the protocol must also obey that evidence. This is the point {{lesson:replication}} ended on: a place to look is not yet an answer.</p>
+<details class="answer"><summary>Predict: if B restarts and forgets its promise and its last vote, is overlap still enough?</summary><p>No. B would report no vote, and the leader of ballot 2 could then propose Y. That is the same failure by a different path. The spec has no action that loses <code>aState</code>, and that is an assumption: those fields must survive a restart. If your model has a recovery action, it must keep exactly what this argument relies on.</p></details>
+<h2>From one value to a log</h2>
+<p>Paxos Commit runs a fixed set of instances, one for each RM. A replicated service needs something different: an ordered list of operations, called a <strong>log</strong>. So it runs one consensus decision for each position in the log. Replicas then apply the chosen operations in order.</p>
+<div class="callout def"><p>A <dfn class="plain">log</dfn> is an ordered list of operations that every replica applies in the same order.</p></div>
+<!--fig:log-->
+<p>In {{fig:log}}, each column is one decision. S3 is behind, but in every column it has filled, it holds the same value as the others. Agreement at each position is what a replicated log needs. New questions come with it: who proposes the operations, what happens to entries that no majority holds, and what can be thrown away.</p>
+<p><strong>Raft</strong> is a widely used protocol for replicated logs. It splits the problem into three parts: electing a leader, copying the log, and <span class="soon">safety</span>, which means that nothing bad ever happens. A <em>term</em> in Raft plays a role like a ballot. It is not a clock time. To study Raft, follow one committed entry through a leader crash and an election. Ask what stops a newly elected leader from missing that entry. “A majority elected it” is not the whole answer: Raft also limits which logs can win an election. Use Raft's published spec, rather than rebuilding it from a diagram.</p>
+<div class="quiz" data-answer="1" data-explain="Overlap gives the new ballot a chance to hear about old votes. The Phase2a rule must then respect them, and the acceptors must have kept them."><fieldset><legend>Why is quorum intersection useful in consensus?</legend><label><input type="radio" name="q-consensus" value="0">It makes message delays impossible</label><label><input type="radio" name="q-consensus" value="1">It creates a place where evidence can pass between ballots</label><label><input type="radio" name="q-consensus" value="2">It eliminates the need for durable state</label></fieldset><button type="button">Check answer</button><p class="quiz-feedback" aria-live="polite"></p></div>
+<h2>Summary</h2>
+<ul class="summary"><li>Consensus means that a group of processes chooses one value, and never two different values.</li><li>Paxos Commit runs one consensus instance for each RM, and adds a small rule on top of the results.</li><li>A value can be chosen before any process knows it, because “chosen” is computed from the votes.</li><li>If a leader ignores a reported vote, two values can be chosen. TLC shows it in a trace of 13 states.</li><li>Overlapping quorums are not enough. The protocol must also obey what the overlap reports.</li><li>Acceptors must keep their promises and votes across a restart.</li><li>A replicated log runs one consensus decision for each position in the log.</li></ul>
+<p class="resources">Primary sources: <a target="_blank" rel="noopener noreferrer" href="https://lamport.azurewebsites.net/pubs/paxos-simple.pdf">Paxos Made Simple</a> and <a target="_blank" rel="noopener noreferrer" href="https://raft.github.io/raft.pdf">the extended Raft paper</a>. Formal models are in the <a target="_blank" rel="noopener noreferrer" href="https://github.com/tlaplus/Examples">official examples</a>.</p>

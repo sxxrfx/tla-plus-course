@@ -1,0 +1,102 @@
+Who may vote
+chapter 7
+needs 22
+can change a list of voters without letting two groups decide at once
+draws Two lists of a club
+breaks Two majorities that never meet
+write How far two lists may differ
+longer reconfiguration
+problems ps-b3-grow ps-l7-placement
+
+@spec leap
+@set INIT Init
+@set NEXT Next
+@set INVARIANT Meet
+@expect breaks invariant 2
+@label Change A new list is made
+@label Finish The old list is thrown away
+EXTENDS Integers, FiniteSets
+VARIABLES old, new
+vars == <<old, new>>
+
+People == {"Ada", "Ben", "Cem", "Dot"}
+
+Most(q, list) == q \subseteq list /\ Cardinality(q) * 2 > Cardinality(list)  \* Group q is more than half of the list.
+
+Init == old = {"Ada", "Ben"} /\ new = old
+
+Near(a, b) == TRUE                     \* Any list may follow any other.
+
+Change == /\ old = new                 \* When everybody has the same list,
+          /\ new' \in SUBSET People \ {{}}  \* somebody writes a new one. It isn’t empty,
+          /\ Near(old, new')           \* and it is near enough to the old one.
+          /\ old' = old
+Finish == old /= new /\ old' = new /\ new' = new
+
+Next == Change \/ Finish
+
+Meet == \A q, r \in SUBSET People :    \* The promise: a majority of the old list
+          Most(q, old) /\ Most(r, new) => q \cap r /= {}  \* and a majority of the new one share somebody.
+@end
+
+@spec near
+@from leap
+@expect holds 71
+Near(a, b) == Cardinality((a \ b) \cup (b \ a)) <= 1  \* At most one person has come or gone.
+@end
+
+@spec yours
+@from near Near
+@end
+
+A club decides by majority. More than half of the names on the list must say yes. In {lesson 20} you saw why two majorities always share somebody. But that was with *one* list.
+
+Now the club gets a new list. It can’t reach everybody in the same moment. For a while some people have the old list, and some have the new one.
+
+@bench leap club code=Near,Meet run=check
+bad: A majority of one list and a majority of the other, and nobody is in both.
+Any new list is allowed here.
+
+Look at the two lists. Each group counts on its own list, and each finds that it has more than half. So one group can say yes to the red house while the other says yes to the blue one. Nobody has cheated.
+
+= One at a time
+
+What if only one person comes or goes at a time?
+
+@bench near club code=Near run=check
+One name more or one name less. Then the majorities always meet.
+
+You can see why. Take a list of three, so two are a majority. Add one name, and now three of four are a majority. Two of the old and three of the new are five names together, and there are only four people. So one of them must be counted twice.
+
+There is a second rule in this machine, and it is easy to miss. `Change` waits until everybody has the last list. If two changes run at once, the oldest list and the newest one may differ by two names. Then all is lost again.
+
+@ask swap: Ben leaves the club and Dot joins, both in one change. Is that one step or two?
+- One, because the list stays as long as it was | The length isn’t what counts. Two names are different.
++ Two | One goes and one comes. With the lists Ada, Ben and Ada, Dot nothing happens, because both need Ada. With other sizes it goes wrong. So make two changes of it.
+- It is never allowed | It is, as two changes, one after the other.
+
+@exercise near: How far may two lists differ?
+Write `Near(a, b)`: at most one person is on one list and not on the other. `a \ b` is the set of those who are in a and not in b.
+@draw club
+@given
+Change == /\ old = new
+          /\ new' \in SUBSET People \ {{}}
+          /\ Near(old, new')
+          /\ old' = old
+@start
+Near(a, b) == 
+@answer
+Near(a, b) == Cardinality((a \ b) \cup (b \ a)) <= 1
+@hint Those who left are `a \ b`. Those who are new are `b \ a`.
+@hint Put both sets together and count them.
+@in yours holds
+@same Your rule forbids a change that does no harm, or allows one that is too big.
+@wrong Counts only the names on the list
+Near(a, b) == Cardinality(a) - Cardinality(b) \in -1..1
+@wrong Only wants to share somebody
+Near(a, b) == a \cap b /= {}
+@wrong People can only join
+Near(a, b) == a \subseteq b /\ Cardinality(b \ a) <= 1
+@wrong Looks only at those who are new
+Near(a, b) == Cardinality(b \ a) <= 1
+@end
