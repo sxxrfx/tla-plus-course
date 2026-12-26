@@ -213,7 +213,6 @@ export function* explore(model, { most = Infinity, every = 200 } = {}) {
       }
     }
   } catch (x) {
-    if (x instanceof RangeError) x = new Broken('A definition here calls itself without end.')
     if (!(x instanceof Broken)) throw x
     const trace = Array.isArray(where) ? typeof where[0] === 'number' ? [...path(where[0]), { state: where[1], via: where[2] }] : where : typeof where === 'number' ? path(where) : []
     return result({ verdict: 'senseless', message: x.message, at: x.at, module: x.module, trace })
@@ -227,7 +226,7 @@ function nameStep(model, s, t) {
 }
 
 // Run to the end in one go. Every answer is one of:
-//   holds, breaks, empty (no first state), senseless (a line has no value), unreadable, unfinished (too big)
+//   holds, breaks, empty (no first state), senseless (a line has no value), unreadable, unfinished (too big, or too deep)
 export function check(files, root, settings, options) {
   return whatever(() => {
     const work = explore(prepare(files, root, settings), options)
@@ -245,6 +244,7 @@ export function trouble(x) {
   if (x instanceof Unreadable) return { verdict: 'unreadable', message: x.message, at: x.at, module, unsupported: x.unsupported, states: 0, trace: [] }
   if (x instanceof Broken) return { verdict: 'senseless', message: x.message, at: x.at, module, states: 0, trace: [] }
   if (x instanceof TooBig) return { verdict: 'unfinished', message: x.message, states: 0, trace: [] }
-  if (x instanceof RangeError) return { verdict: 'senseless', message: 'A definition here calls itself without end.', at: null, states: 0, trace: [] }
+  // No room for more calls. TLC may have some left, so this says nothing about the spec. Firefox has a name of its own for it.
+  if (x instanceof RangeError || x.name === 'InternalError') return { verdict: 'unfinished', message: 'Something here goes deeper than I can follow, so I can’t say if it holds. Maybe a definition calls itself without end.', states: 0, trace: [] }
   throw x
 }

@@ -95,7 +95,7 @@ export class SetV {
   finite() { return true }
 }
 
-const guard = n => { if (!(n <= LIMIT.set)) throw new TooBig(`A set here has ${n > 1e15 ? 'far too many' : n} members.`) }
+const guard = n => { if (!(n <= LIMIT.set)) throw new TooBig(n < 1e15 ? `A set here has ${n} members, and that is more than I can go through.` : 'A set here has more members than I can go through.') }
 
 export class Few extends SetV {
   constructor(items, sorted = false) { super(); this.items = items; this.sorted = sorted }

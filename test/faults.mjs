@@ -12,6 +12,7 @@ export const FAULTS = [
   at('run.js', 'the search ends one state early', 'for (let i = 0; i < states.length; i++) {\n      if (i % every', 'for (let i = 0; i < Math.max(1, states.length - 1); i++) {\n      if (i % every'),
   at('run.js', 'an ASSUME is not tested', 'if (!yes(a)) return', 'if (false) return'),
   at('run.js', 'a forgotten next value is let through', "if (open.length) throw", 'if (false) throw'),
+  at('run.js', 'too deep for the page counts as a fault of the spec', "x.name === 'InternalError') return { verdict: 'unfinished'", "x.name === 'InternalError') return { verdict: 'senseless'"),
   at('live.js', 'weak fairness is forgotten', 'weak = asks.filter(f => !f.strong)', 'weak = []'),
   at('live.js', 'strong fairness counts as weak', 'weak = asks.filter(f => !f.strong), strong = asks.filter(f => f.strong)', 'weak = asks, strong = []'),
   at('live.js', 'standing still is not allowed', '[...new Set([i, ...next])]', '[...new Set(next.length ? next : [i])]'),

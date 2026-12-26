@@ -32,16 +32,16 @@ No verifier runs on this JavaScript, so the real code is tested against a second
 | `test/lessons.mjs` | every spec, answer and wrong answer in the 36 lessons | all |
 | `test/corpus.mjs` | every spec in `course/specs` | 402 |
 | `test/values.mjs`, `test/grouping.mjs` | random values, and every pair of signs without brackets | 40 values a module, 9,245 pairs |
-| `test/cases.mjs` | faults found once, each with the answer it must give | 40 |
+| `test/cases.mjs` | faults found once, each with the answer it must give | 42 |
 | `test/known.mjs` | TLC's kept answers to corners and random specs, so no Java is needed | about 3,400 |
-| `test/broken.mjs` | the checker with one deliberate mistake at a time (`test/faults.mjs`). Each must be noticed | 35 |
+| `test/broken.mjs` | the checker with one deliberate mistake at a time (`test/faults.mjs`). Each must be noticed | 36 |
 
 ## What a pass doesn't say
 
 - It covers the specs that were run, not every spec. A new sort of mistake could hide in a part none of them uses.
 - Specs are small: up to a few thousand states, and random runs up to about 15 steps.
 - TLC is the measure. Where TLC is wrong, `test/tlc-slips.mjs` lists the case with a reason that needs no tool.
-- `declined` means the page named something it can't read. That keeps the promise, and it is counted so it can't grow unseen.
+- `declined` means the page named something it can't read, or stopped because a spec was too big or too deep for it (a function that calls itself more than about 1,100 times). That keeps the promise, and it is counted so it can't grow unseen.
 - Proofs (`THEOREM … PROOF`) are stepped over. Nothing here checks them.
 
 ## Which code it covers

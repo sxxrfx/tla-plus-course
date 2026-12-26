@@ -30,6 +30,8 @@ const at = (C, n) => C.lesson(n).blocks.find(b => b.k === 'ex' && !b.pick)
   const r = C.does.answer(5, at(C, 5).id, at(C, 5).answer)
   is('an answer that was only copied is right and doesn’t count', [r.ok, r.ours, C.does.state().exercises.length], [true, true, 1])
   is('curly quotes are read as straight ones', open(shelf()).does.check('---- MODULE A ----\nVARIABLE x\nInit == x = “a”\nNext == x’ = x\n====', 'INIT Init\nNEXT Next').verdict, 'holds')
+  { const big = open(shelf()).does.check('---- MODULE A ----\nEXTENDS Integers\nVARIABLE x\nInit == x = 0\nNext == x\' = x\nInv == \\A f \\in [1..9 -> 0..9] : f[1] >= 0\n====', 'INIT Init\nNEXT Next\nINVARIANT Inv')
+    is('a set too big for the page gives no verdict, and the page says why', [big.head, big.ok, big.say], ['Too much to check', false, 'A set here has 1000000000 members, and that is more than I can go through.']) }
   throws('a lesson that isn’t there', () => C.does.lesson(99), /no lesson 99/)
   throws('an exercise that isn’t there', () => C.does.answer(4, 'nothing', ''), /no exercise/)
   throws('a question that isn’t there', () => C.does.ask(4, 'nothing', 0), /no answer/)

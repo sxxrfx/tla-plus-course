@@ -125,7 +125,7 @@ export function openCourse({ lessons: texts, words, films, chapters }, box) {
     return [files, root, s.set]
   }
   const fix = (s, r) => name(s.text) || !r.at || r.module === '.cfg' ? r : { ...r, at: [r.at[0] - 1, ...r.at.slice(1)] }
-  const verdict = r => ({ head: { holds: 'It holds', empty: 'Nothing to check', senseless: 'The checker can’t go on', unreadable: 'This can’t be read', unfinished: 'Too many states' }[r.verdict] ?? (r.kind === 'stuck' ? 'Stuck' : 'Promise broken'), say: tell(r), ok: r.verdict === 'holds' })
+  const verdict = r => ({ head: { holds: 'It holds', empty: 'Nothing to check', senseless: 'The checker can’t go on', unreadable: 'This can’t be read', unfinished: r.message ? 'Too much to check' : 'Too many states' }[r.verdict] ?? (r.kind === 'stuck' ? 'Stuck' : 'Promise broken'), say: tell(r), ok: r.verdict === 'holds' })
 
   const does = {
     state: () => ({ lessons: heads.length, solved: solved(), ready: heads.filter(l => ready(l.id)).map(l => l.id), at: S.now.at, marks: S.now.marks, missed: missed(), exercises: Object.keys(S.now.solved), read: S.now.read, specs: S.now.specs.map(({ id, name, result }) => ({ id, name, result })), look: S.now.look, trouble }),
